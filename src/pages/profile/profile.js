@@ -1,16 +1,16 @@
 import { getProfileValues,updateProfile } from "./profileApi/profileService";
-import {LocationPicker} from "../../components/LocationPicker/LocationPicker";
-import { useAuth } from "../../contexts/AuthContext";
+import {LocationPicker} from "../storeApplication/components/location-picker.js";
+import { useAuth } from "../../setup/app-context-manager/AuthContext";
 import { useParams } from "react-router-dom";
 import { useState } from "react";
-import "./profile.css";
-export function ProfilePage() {
-    const { user } = useAuth();
+import "./profile.style.css";
+export default function ProfilePage() {
+    const { user,accessToken } = useAuth();
     const { userId } = useParams();
     const isOwner = user?.userId === Number(userId);
     const [editMode, setEditMode] = useState(false);
     const [mapOpen,setMapOpen] = useState(false);
-    const values = getProfileValues(userId);
+    const values = getProfileValues(userId,accessToken);
     const prevLocations = values.addresses || [];
     const [form, setForm] = useState({
         fullName:values.profileInfo?.fullName || "N/A",
@@ -37,7 +37,7 @@ export function ProfilePage() {
             setEditMode(true);
             return;
         }
-        await updateProfile(form,prevLocations);
+        await updateProfile(form,prevLocations,accessToken);
         setEditMode(false);
     }
     function addLocation(location){
@@ -63,7 +63,7 @@ export function ProfilePage() {
                 <label>Location</label>
                 <button type="button" className="location-btn" onClick={()=>setMapOpen(true)}>Add Location</button>
                 <div className="location-list">
-                    {locations.map((loc,index)=>(
+                    {form.locations.map((loc,index)=>(
                     <div key={index} className="location-card">
                         <p>
                         {loc.lat.toFixed(4)}, {loc.lng.toFixed(4)}
@@ -75,12 +75,12 @@ export function ProfilePage() {
                     </div>
                     ))}
                 </div>
-                {mapOpen && <LocationPicker onSave={addLocation} onClose={()=>setShowMap(false)}/>}
+                {mapOpen && <LocationPicker onSave={addLocation} onClose={()=>setMapOpen(false)}/>}
             </div>
             <div className="profile-actions">
                 {isOwner && (
                 <>
-                    <button onClick={openLocationMap}>Add location</button>
+                    <button onClick={setMapOpen(true)}>Add location</button>
                     <button>Show marketplace orders</button>
                     <button>Show orders</button>
                     <button>Change password</button>

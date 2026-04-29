@@ -1,4 +1,4 @@
-const API_URL = `${process.env.APP_URL}/auth`;
+const API_URL = process.env.REACT_APP_API_URL+"/api/auth";
 
 export async function loginApi(userIdentifier , password) {
     const res = await fetch(`${API_URL}/login`, {
@@ -9,7 +9,9 @@ export async function loginApi(userIdentifier , password) {
     });
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(`Login failed. Error code: ${res.status}`);
+        const error = new Error("Login failed.");
+        error.status = res.status;
+        throw error;
     }
     return data;
 }
@@ -22,7 +24,9 @@ export async function registerApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(`Registration failed. Error code: ${res.status}`);
+        const error = new Error(`Registration failed.`);
+        error.status = res.status;
+        throw error;
     }
     return data;
 }
@@ -34,7 +38,9 @@ export async function StoreOwnerApplicationApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(`Form failed. Error code: ${res.status}`);
+        const error = new Error(`Form failed.`);
+        error.status = res.status;
+        throw error;
     }
     return data;
 }
@@ -47,7 +53,9 @@ export async function refreshAccessTokenApi(refreshToken) {
     });
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(`Error code: ${res.status}, Refresh token invalid or expired`);
+        const error = new Error(`Refresh token invalid or expired.`);
+        error.status = res.status;
+        throw error;
     }
     return data;
 }
@@ -59,7 +67,9 @@ export async function resetPasswordApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(`Registration failed. Error code: ${res.status}`);
+        const error = new Error(`Reset password failed.`);
+        error.status = res.status;
+        throw error;
     }
     return data;
 }
@@ -71,7 +81,9 @@ export async function forgotPasswordApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        throw new Error(`Forgot password failed. Error code: ${res.status}`);
+        const error = new Error(`Forgot password failed.`);
+        error.status = res.status;
+        throw error;
     }
     return data;
 }

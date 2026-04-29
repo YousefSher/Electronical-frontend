@@ -1,10 +1,7 @@
-import { useAuth } from "../../../setup/app-context-manager/AuthContext";
-const API_URL = `${process.env.APP_URL}/users`;
-const { accessToken, setAccessToken, logout, user } = useAuth();
-import { authFetch } from "../../../setup/fetch";
-
+import { authFetch } from "../../../setup/fetch.js";
+const API_URL = process.env.REACT_APP_API_URL+"/api/users";
 export async function GetProfileInfoApi(){
-    return authFetch(`${API_URL}/profile-info`, {
+    return authFetch(API_URL+"/profile-info", {
         method: "GET"
     });
 }
@@ -35,10 +32,10 @@ export async function GetUserAddressesApi(){
         method: "GET"
     });
 }
-export async function addAddressApi(adress, latitude, longitude){
+export async function addAddressApi(address, latitude, longitude){
     return authFetch(`${API_URL}/addresses`, {
         method: "POST",
-        body: JSON.stringify({ Address: adress, Latitude: latitude, Longitude: longitude })
+        body: JSON.stringify({ Address: address, Latitude: latitude, Longitude: longitude })
     });
 }
 export async function deleteAddressApi(addressId){
@@ -46,7 +43,7 @@ export async function deleteAddressApi(addressId){
         method: "DELETE"
     });
 }
-export async function SetDefaultAddress(addressId){
+export async function SetDefaultAddress( addressId){
     return authFetch(`${API_URL}/addresses/${addressId}`, {
         method: "PUT"
     });

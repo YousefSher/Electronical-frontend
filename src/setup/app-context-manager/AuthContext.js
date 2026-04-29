@@ -1,5 +1,7 @@
 import { createContext, useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { authStore } from "./authStore";
+
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
@@ -10,8 +12,14 @@ export function AuthProvider({ children }) {
     function logout() {
         setUser(null);
         setAccessToken(null);
+        authStore.clear();
         navigate("/login");
     }
+
+    const setToken = (t) => {
+        setAccessToken(t);      // React state (UI)
+        authStore.setToken(t);  // global store (API layer)
+    };
 
     return (
         <AuthContext.Provider
@@ -20,6 +28,7 @@ export function AuthProvider({ children }) {
                 setUser,
                 accessToken,
                 setAccessToken,
+                setToken,
                 logout
             }}
         >

@@ -24,46 +24,28 @@ export async function login(userIdentifier, password) {
 
 export async function register(FullName,Email,UserName,Password,AccountType) {
     const data = await registerApi({FullName,Email,UserName,Password,AccountType});
-    if(data.Success === false){
-        throw new Error(data.Message, data.Errors);
-    }else{  
-        return data;
-    }
+    return data;
 }
 export async function StoreOwnerApplication(UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations) {
     const data = await StoreOwnerApplicationApi({UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations});
-    if(data.Success === false){
-        throw new Error(data.Message);
-    }else{  
-        return data;
-    }
+    return data;
 }
 export async function forgotPassword(email) {
     const data = await forgotPasswordApi({ email });
-    if(data.Success === false){
-        throw new Error(data.Message);
-    }else{  
-        return data;
-    }
+    return data;
 }
 export async function resetPassword(user, NewPassword) {
     const token = user?.jwt; 
     const userId = user?.userId; 
     if (!token) {
-        throw new Error("User might not be authenticated.");
+        const error = new Error("User might not be authenticated.");
+        error.status = 401;
+        throw error;
     }
     const data = await resetPasswordApi({ userId, NewPassword, token });
-    if(data.Success === false){
-        throw new Error(data.Message);
-    }else{  
-        return data;
-    }
+    return data;
 }
 export async function logout() {
-    const data = await logoutApi();
-    if(data.Success === false){
-        throw new Error(data.Message);
-    }else{  
-        return data;
-    }
+    const data = await logoutApi(); 
+    return data;
 }

@@ -5,10 +5,12 @@ import logo from "./../../assets/brand/logo.png";
 import authImage from "./../../assets/images/login_back.png";
 import { login,register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
+import Alert from "../../common/alert/Alert.js";
 export default function Auth() {
     const { setUser, setAccessToken } = useAuth();
     const navigate = useNavigate();
     const [mode, setMode] = useState("login");
+    const [alert, setAlert] = useState(null);
     const [form, setForm] = useState({
         role: "",
         fullName: "",
@@ -32,8 +34,12 @@ export default function Auth() {
                     state: form
                 });
             }else if(mode === "signup" && form.role === "Customer"){
-                await register(form.fullName, form.email, form.username, form.password, form.role);            }
+                await register(form.fullName, form.email, form.username, form.password, form.role);
+                setAlert({ message: "Registration successful! Please check your email.", statusCode: 200 });
+                setMode("login");
+            }
         } catch (error) {
+            setAlert({ message: error.message, statusCode: error.status });
             console.error("Error submitting form:", error);
         }
     }
@@ -55,6 +61,13 @@ export default function Auth() {
                     </span>
                 </div>
                 <div className="login-box">
+                    {alert && (
+                        <Alert
+                            key={alert.message}
+                            message={alert.message}
+                            statusCode={alert.statusCode}
+                        />
+                    )}
                     <div className="logo-title">
                         <img src={logo} alt="logo"/>
                         <h2>
@@ -120,7 +133,9 @@ export default function Auth() {
                         </button>
                     </form>
                     {mode === "login" && (
-                        <p className="reset-password">Reset Password</p>
+                        <Link to="/reset-password">
+                            <button className="reset-password" type="button">Reset Password</button>
+                        </Link>
                     )}
                 </div>
             </div>

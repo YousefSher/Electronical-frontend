@@ -16,7 +16,7 @@ function LocationMarker({ setCoords }) {
   return position ? <Marker position={position} /> : null;
 }
 
-export default function LocationPicker({ onSave, onClose }) {
+export function LocationPicker({ onSave, onClose }) {
 
   const [coords, setCoords] = useState(null);
   const [openingTime, setOpeningTime] = useState("");

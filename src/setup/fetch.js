@@ -1,3 +1,4 @@
+import { authStore } from "./app-context-manager/authStore.js";
 export async function fetchNoAuth(url, options = {}) {
     let response = await fetch(url, {
         ...options,
@@ -9,15 +10,17 @@ export async function fetchNoAuth(url, options = {}) {
     });
     return response;
 }
+
 export async function authFetch(url, options = {}) {
+    const token = authStore.getToken();
     let response = await fetch(url, {
         ...options,
+        credentials: "include",
         headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-            ...options?.headers
-        },
-        credentials: "include"
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...options.headers
+        }
     });
     if (response.status === 401) {
         const refreshRes = await fetch("/auth/refresh-token", {
@@ -25,21 +28,20 @@ export async function authFetch(url, options = {}) {
             credentials: "include"
         });
         if (!refreshRes.ok) {
-            logout();
+            authStore.clear();
             throw new Error("Session expired");
         }
-        const refreshData = await refreshRes.json();
-        setAccessToken(refreshData.JWT);
+        const data = await refreshRes.json();
+        authStore.setToken(data.JWT);
         response = await fetch(url, {
             ...options,
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${refreshData.JWT}`,
-                ...options?.headers
-            },
-            credentials: "include"
+                Authorization: `Bearer ${data.JWT}`,
+                ...options.headers
+            }
         });
     }
-
     return response;
 }
