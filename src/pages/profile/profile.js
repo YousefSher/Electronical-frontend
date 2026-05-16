@@ -1,91 +1,314 @@
-import { getProfileValues,updateProfile } from "./profileApi/profileService";
-import {LocationPicker} from "../storeApplication/components/location-picker.js";
-import { useAuth } from "../../setup/app-context-manager/AuthContext";
-import { useParams } from "react-router-dom";
-import { useState } from "react";
+import { getProfileValues, updateProfile } from "./profileApi/profileService.js";
+import { LocationPicker } from "../storeApplication/components/location-picker.js";
+import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
+import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import "./profile.style.css";
+import Alert from "../../common/alert/Alert.js";
 export default function ProfilePage() {
-    const { user,accessToken } = useAuth();
-    const { userId } = useParams();
-    const isOwner = user?.userId === Number(userId);
+    const { user, loading: authLoading } = useAuth();
+    const navigate = useNavigate();
+    const canEdit = !!user;
     const [editMode, setEditMode] = useState(false);
-    const [mapOpen,setMapOpen] = useState(false);
-    const values = getProfileValues(userId,accessToken);
-    const prevLocations = values.addresses || [];
-    const [form, setForm] = useState({
-        fullName:values.profileInfo?.fullName || "N/A",
-        email:values.profileInfo?.email || "N/A",
-        username:values.profileInfo?.username || "N/A",
-        phone:values.phoneNumber || "N/A",
-        creationDate:values.profileInfo?.creationDate || "N/A",
-        locations:values.addresses || [],
-        defaultLocationId:values.addresses.find(addr => addr.isDefault)?.id  || null
-    });
-    function handleChange(e){
-        const {name,value} = e.target;
-        setForm(prev => ({ ...prev, [name]:value}));
+    const [mapOpen, setMapOpen] = useState(false);
+    const [values, setValues] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [alert, setAlert] = useState(null);
+    const [form, setForm] = useState(null);
+    const [prevData, setPrevData] = useState(null);
+
+    useEffect(() => {
+    if (authLoading) return;
+
+    if (!user) {
+        navigate("/login");
+        return;
     }
-    function removeLocation(id){
-        if(id === form.defaultLocationId){
-            alert("Default location cannot be removed");
+
+    async function fetchProfile() {
+        try {
+            setLoading(true);
+
+            const data = await getProfileValues();
+
+            setValues(data);
+            const addressesArray = Array.isArray(data.addresses)
+                ? data.addresses
+                : data.addresses?.$values || [];
+            const initialForm = {
+                fullName: data.profileInfo?.fullName || "",
+                username: data.profileInfo?.username || "",
+                email: data.profileInfo?.email || "",
+                creationDate: data.profileInfo?.AccountCreationDate || "",
+                phone: data.phoneNumber || "",
+                locations: addressesArray,
+                defaultLocationId:
+                    addressesArray.find(a => a.isDefault)?.id || null
+            };
+
+            setForm(initialForm);
+            setPrevData({
+                phone: data.phoneNumber?.phoneNumber || "",
+                locations: addressesArray
+            });
+
+        } catch (err) {
+            setAlert({ statusCode: 500, message: err.message || "Failed to load profile." });
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    fetchProfile();
+}, [user, authLoading]);
+
+    function handleChange(e) {
+        const { name, value } = e.target;
+        setForm(prev => ({ ...prev, [name]: value }));
+    }
+    function addLocation(location){
+        const newLoc = {
+            id: crypto.randomUUID(),
+            fullAddress: location.fullAddress,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            isDefault: false
+        };
+
+        setForm(prev => ({
+            ...prev,
+            locations: [...prev.locations, newLoc]
+        }));
+
+        setMapOpen(false);
+    }
+
+    function removeLocation(id) {
+        if (id === form.defaultLocationId) {
+            setAlert({ statusCode: 400, message: "Cannot remove default location. Please set another location as default before removing this one." });
             return;
         }
-        setForm(prev => ({ ...prev, locations: prev.locations.filter(loc => loc.id !== id)}));
+        setForm(prev => ({
+            ...prev,
+            locations: prev.locations.filter(loc => loc.id !== id)
+        }));
     }
-    async function handleEdit(){
-        if(!editMode){
+
+    function setDefaultLocation(id) {
+        setForm(prev => ({
+            ...prev,
+            defaultLocationId: id,
+            locations: prev.locations.map(loc => ({ ...loc, isDefault: loc.id === id }))
+        }));
+    }
+
+    async function handleEdit() {
+        if (!editMode) {
             setEditMode(true);
             return;
         }
-        await updateProfile(form,prevLocations,accessToken);
+        try {
+            setAlert(null);
+            await updateProfile(form, prevData);
+            setPrevData({ phone: form.phone, locations: form.locations });
+            setAlert({ statusCode: 200, message: "Profile updated successfully." });
+            setEditMode(false);
+        } catch (err) {
+            setAlert({ statusCode: 500, message: err.message || "Failed to update profile." });
+        }
+    }
+
+    function handleCancelEdit() {
+        const addressesArray = Array.isArray(values.addresses)
+            ? values.addresses
+            : values.addresses?.$values || [];
+
+        setForm({
+            fullName: values.profileInfo?.fullName || "",
+            username: values.profileInfo?.username || "",
+            email: values.profileInfo?.email || "",
+            creationDate: values.profileInfo?.creationDate || "",
+            phone: values.phoneNumber?.phoneNumber || "",
+            locations: addressesArray,
+            defaultLocationId: addressesArray.find(a => a.isDefault)?.id || null
+        });
         setEditMode(false);
+        setAlert(null);
     }
-    function addLocation(location){
-        setForm(prev => ({
-            ...prev,
-            locations:[...prev.locations, location]
-        }));
-    }
+
+    if (loading) return <div className="profile-status">Loading profile...</div>;
+    if (!form) return <div className="profile-status error">Could not load profile.</div>;
+
     return (
-        <div>
-            <label htmlFor="fullName">Full Name</label>
-            <input name="fullName" value={form.fullName} onChange={handleChange} disabled={!editMode} required type="text"/>
-            <label htmlFor="email">Email</label>
-            <input name="email" value={form.email} onChange={handleChange} disabled={!editMode} type="email" required />
-            <label htmlFor="username">Username</label>
-            <input name="username" value={form.username} onChange={handleChange} disabled={!editMode} required type="text" />
-            <label htmlFor="phone">Phone</label>
-            <input name="phone" value={form.phone} onChange={handleChange} disabled={!editMode} required type="number" />
-            <label htmlFor="creationDate">Creation Date</label>
-            <input name="creationDate" value={form.creationDate} onChange={handleChange} disabled={!editMode} required type="date" />
-            <label htmlFor="defaultLocationId">Default Location</label>
-            <div>
-                <label>Location</label>
-                <button type="button" className="location-btn" onClick={()=>setMapOpen(true)}>Add Location</button>
-                <div className="location-list">
-                    {form.locations.map((loc,index)=>(
-                    <div key={index} className="location-card">
-                        <p>
-                        {loc.lat.toFixed(4)}, {loc.lng.toFixed(4)}
-                        </p>
-                        <p>
-                        {loc.openingTime} - {loc.closingTime}
-                        </p>
-                        <button onClick={()=>removeLocation(index)}>Remove</button>
-                    </div>
-                    ))}
+        <div className="profile-container">
+
+            {/* ── Header ── */}
+            <div className="profile-header">
+                <div className="profile-avatar">
+                    {form.fullName?.charAt(0).toUpperCase() || "?"}
                 </div>
-                {mapOpen && <LocationPicker onSave={addLocation} onClose={()=>setMapOpen(false)}/>}
+                <div className="profile-header-info">
+                    <h2>{form.fullName}</h2>
+                    <span className={`role-badge role-${user?.role?.toLowerCase()}`}>
+                        {user?.role}
+                    </span>
+                </div>
             </div>
+
+
+            {alert && (
+                <Alert
+                    key={alert.message}
+                    message={alert.message}
+                    statusCode={alert.statusCode}
+                />
+            )}
+
+            <div className="profile-section">
+                <h3 className="section-title">Personal Information</h3>
+                <div className="profile-grid">
+                    <div className="profile-field">
+                        <label>Full Name</label>
+                        <input
+                            name="fullName"
+                            value={form.fullName}
+                            onChange={handleChange}
+                            disabled={!editMode}
+                            type="text"
+                            placeholder="Full Name"
+                        />
+                    </div>
+                    <div className="profile-field">
+                        <label>Username</label>
+                        <input
+                            name="username"
+                            value={form.username}
+                            onChange={handleChange}
+                            disabled={!editMode}
+                            type="text"
+                            placeholder="Username"
+                        />
+                    </div>
+                    <div className="profile-field">
+                        <label>Email</label>
+                        <input
+                            name="email"
+                            value={form.email}
+                            disabled   // email is never editable
+                            type="email"
+                        />
+                    </div>
+                    <div className="profile-field">
+                        <label>Account Created</label>
+                        <input
+                            name="creationDate"
+                            value={form.creationDate}
+                            disabled   // creation date is never editable
+                            type="text"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {/* ── Phone ── */}
+            <div className="profile-section">
+                <h3 className="section-title">Phone Number</h3>
+                <div className="profile-field phone-field">
+                    <input
+                        name="phone"
+                        value={form.phone}
+                        onChange={handleChange}
+                        disabled={!editMode}
+                        type="tel"
+                        placeholder="Phone number"
+                    />
+                    {editMode && form.phone && (
+                        <button
+                            className="btn-danger-sm"
+                            onClick={() => setForm(prev => ({ ...prev, phone: "" }))}
+                        >
+                            Remove
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* ── Locations ── */}
+            <div className="profile-section">
+                <div className="section-header">
+                    <h3 className="section-title">Saved Locations</h3>
+                    {editMode && (
+                        <button className="btn-secondary" onClick={() => setMapOpen(true)}>
+                            + Add Location
+                        </button>
+                    )}
+                </div>
+                {!form.locations || form.locations.length === 0 ? (
+                    <p className="empty-state">No saved locations.</p>
+                ) : (
+                    <div className="location-list">
+                        {form.locations.map((loc) => (
+                            <div
+                                key={loc.id}
+                                className={`location-card ${loc.isDefault ? "location-default" : ""}`}
+                            >
+                                <div className="location-info">
+                                    <p>{loc.fullAddress || `${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}`}</p>
+                                    {loc.isDefault && <span className="default-badge">Default</span>}
+                                </div>
+                                {editMode && (
+                                    <div className="location-actions">
+                                        {!loc.isDefault && (
+                                            <button
+                                                className="btn-secondary-sm"
+                                                onClick={() => setDefaultLocation(loc.id)}
+                                            >
+                                                Set Default
+                                            </button>
+                                        )}
+                                        {!loc.isDefault && (
+                                            <button
+                                                className="btn-danger-sm"
+                                                onClick={() => removeLocation(loc.id)}
+                                            >
+                                                Remove
+                                            </button>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+                {mapOpen && (
+                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields = {false} />
+                )}
+            </div>
+
+            {/* ── Actions ── */}
             <div className="profile-actions">
-                {isOwner && (
-                <>
-                    <button onClick={setMapOpen(true)}>Add location</button>
-                    <button>Show marketplace orders</button>
-                    <button>Show orders</button>
-                    <button>Change password</button>
-                    <button onClick={handleEdit}>{editMode ? "Save" : "Edit"}</button>
-                </>
+                {canEdit && (
+                    <>
+                        {editMode ? (
+                            <>
+                                <button className="btn-primary" onClick={handleEdit}>Save</button>
+                                <button className="btn-ghost" onClick={handleCancelEdit}>Cancel</button>
+                            </>
+                        ) : (
+                            <button className="btn-primary" onClick={handleEdit}>Edit Profile</button>
+                        )}
+                        <button className="btn-ghost" onClick={() => navigate("/change-password")}>
+                            Change Password
+                        </button>
+                        <button className="btn-ghost" onClick={() => navigate("/orders")}>
+                            My Orders
+                        </button>
+                        {(user?.role === "StoreOwner" || user?.role === "SuperAdmin") && (
+                            <button className="btn-ghost" onClick={() => navigate("/marketplace/orders")}>
+                                Marketplace Orders
+                            </button>
+                        )}
+                    </>
                 )}
             </div>
         </div>

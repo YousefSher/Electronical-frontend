@@ -38,15 +38,16 @@ export default function StoreApplicationStep2(){
             if(locations.length === 0){
                 throw new Error("Please add at least one location");
             }
-
+            let us;
             try {
                 const data = await register(step1Data.fullName, step1Data.email, step1Data.username, step1Data.password, step1Data.role);
+                us= data;
             } catch (error) {
                 Alert({ message: "Error registering"+error.message||"", statusCode: error.status || 500 });
                 navigate("/auth");
             }
             try {
-                await StoreOwnerApplication(data.UserId, form.storeName, form.ownerName, form.nationalId, form.TRN, form.speciality, form.refundPolicy, locations);
+                await StoreOwnerApplication(us.UserId, form.storeName, form.ownerName, form.nationalId, form.TRN, form.speciality, form.refundPolicy, locations);
             } catch (error) {
                 Alert({ message: "Error submitting application: "+error.message||"", statusCode: error.status || 500 });
             }
@@ -133,6 +134,7 @@ export default function StoreApplicationStep2(){
                 <LocationPicker
                     onSave={addLocation}
                     onClose={() => setMapOpen(false)}
+                    timeFields = {true}
                 />
             }
         </div>

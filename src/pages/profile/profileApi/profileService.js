@@ -1,24 +1,102 @@
-import {GetPhoneNumberApi, GetProfileInfoApi,GetUserAddressesApi,UpdatePhoneNumberApi,UpdateProfileInfoApi,addAddressApi, deleteAddressApi} from "./profileApi";
-export const getProfileValues = async (userId,accessToken) => {
+import {
+    GetPhoneNumberApi, GetProfileInfoApi, GetUserAddressesApi,
+    UpdatePhoneNumberApi, UpdateProfileInfoApi, addAddressApi,
+    deleteAddressApi, DeletePhoneNumberApi, SetDefaultAddress
+} from "./profileApi";
+async function safeJson(response) {
+    const text = await response.text();
+
+    if (!text || text.trim() === "") return null;
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return text;
+    }
+}
+export const getProfileValues = async () => {
     const [profileInfo, phoneNumber, addresses] = await Promise.all([
-        GetProfileInfoApi(userId,accessToken),
-        GetPhoneNumberApi(userId,accessToken),
-        GetUserAddressesApi(userId,accessToken)
+        safeJson(await GetProfileInfoApi()),
+        safeJson(await GetPhoneNumberApi()),
+        safeJson(await GetUserAddressesApi())
     ]);
     return { profileInfo, phoneNumber, addresses };
 };
-export const updateProfile = async (data,prevLocations,accessToken) => {
-    const newLocations = data.locations.filter(loc => !prevLocations.some(prev => prev.id === loc.id));
-    const removedLocations = prevLocations.filter(prev => !data.locations.some(loc => loc.id === prev.id));
-    await Promise.all([
-        UpdateProfileInfoApi({
-            fullName:data.fullName,
-            email:data.email,
-            username:data.username,
-            creationDate:data.creationDate
-        },accessToken),
-        UpdatePhoneNumberApi(data.phone,accessToken),
-        ...newLocations.map(loc => addAddressApi(loc, accessToken)),
-        ...removedLocations.map(loc => deleteAddressApi(loc.id, accessToken))
-    ]);
+
+function buildUpdateInfoTask(data, tasks) {
+    if (data.fullName?.trim() && data.username?.trim()) {
+        tasks.push(UpdateProfileInfoApi({
+            fullName: data.fullName.trim(),
+            username: data.username.trim(),
+        }));
+    }
 }
+
+function buildPhoneTask(data, prevPhone, tasks) {
+    const phone = data.phone?.trim();
+    const isValid = phone && /^\+?[0-9]{7,15}$/.test(phone);
+    if (isValid) {
+        tasks.push(UpdatePhoneNumberApi(phone));
+    } else if (!phone && prevPhone) {
+        tasks.push(DeletePhoneNumberApi());
+    }
+}
+
+function getNewLocations(data, prevLocations) {
+    return data.locations.filter(loc =>
+        !prevLocations.some(prev => prev.id === loc.id)
+    );
+}
+function getRemovedLocations(data, prevLocations) {
+    return prevLocations.filter(
+        prev =>
+            !data.locations.some(loc => loc.id === prev.id) &&
+            !prev.isDefault
+    );
+}
+function getChangedDefault(data, prevLocations) {
+    const newDefault = data.locations.find(loc => loc.isDefault);
+    const prevDefault = prevLocations.find(prev => prev.isDefault);
+    if (newDefault && newDefault.id !== prevDefault?.id) {
+        return newDefault;
+    }
+    return null;
+}
+function buildLocationTasks(data, prevLocations, tasks) {
+    console.log("Building location tasks with data:", data, "and prevLocations:", prevLocations);
+    if (!data.locations) return;
+
+    const newLocations = getNewLocations(data, prevLocations);
+    console.log("New locations to add:", newLocations);
+    const removedLocations = getRemovedLocations(data, prevLocations);
+    const changedDefault = getChangedDefault(data, prevLocations);
+    try{
+        newLocations.forEach(loc =>
+            tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude))
+        );
+        console.log("mew locations added to tasks:", newLocations);
+    }catch(e){
+        const errorMessage = e?.message || "An error occurred while adding new locations.";
+        errorMessage.status = e?.status || 500;
+        throw errorMessage;
+    }
+    removedLocations.forEach(loc =>
+        tasks.push(deleteAddressApi(loc.id))
+    );
+    if (changedDefault) {
+        tasks.push(SetDefaultAddress(changedDefault.id));
+    }
+}
+
+export const updateProfile = async (data, prevData) => {
+    if (!data || !prevData) throw new Error("Missing update data.");
+    if (!data.fullName?.trim()) throw new Error("Full name is required.");
+    if (!data.username?.trim()) throw new Error("Username is required.");
+    const tasks = [];
+
+    buildUpdateInfoTask(data, tasks);
+    buildPhoneTask(data, prevData.phone, tasks);
+    buildLocationTasks(data, prevData.locations, tasks);
+
+    await Promise.all(tasks);
+};

@@ -1,7 +1,9 @@
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import { useState } from "react";
 import "leaflet/dist/leaflet.css";
-
+import L from "leaflet";
+import "./location-picker.style.css";
+import markerIcon from "../../../assets/svg/leaflet-marker.png";
 function LocationMarker({ setCoords }) {
 
   const [position, setPosition] = useState(null);
@@ -13,33 +15,43 @@ function LocationMarker({ setCoords }) {
     }
   });
 
-  return position ? <Marker position={position} /> : null;
+  return position ? <Marker position={position} icon={customIcon} /> : null;
 }
-
-export function LocationPicker({ onSave, onClose }) {
+const customIcon = L.icon({
+  iconUrl: markerIcon,
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+});
+export function LocationPicker({ onSave, onClose,timeFields }) {
 
   const [coords, setCoords] = useState(null);
   const [openingTime, setOpeningTime] = useState("");
   const [closingTime, setClosingTime] = useState("");
-
+  const [address, setAddress] = useState("");
   function handleSave() {
 
     if (!coords) {
       alert("Please select a location on the map");
       return;
     }
+    if (!address.trim()) {
+      alert("Please enter an address");
+      return;
+    }
 
-    if (!openingTime || !closingTime) {
+    if ((!openingTime || !closingTime) && timeFields) {
       alert("Please enter opening and closing times");
       return;
     }
 
     onSave({
-      lat: coords.lat,
-      lng: coords.lng,
+      fullAddress: address.trim(),
+      latitude: Number(coords.lat),
+      longitude: Number(coords.lng),
       openingTime,
       closingTime
     });
+    onClose();
   }
 
   return (
@@ -60,7 +72,17 @@ export function LocationPicker({ onSave, onClose }) {
         <LocationMarker setCoords={setCoords} />
 
       </MapContainer>
-
+      <input
+          required
+          type="text"
+          value={address}
+          placeholder="Full Address, must be between 10 and 250 characters"
+          onChange={(e)=>setAddress(e.target.value)}
+          style={{ marginTop: "10px", padding: "4px", width: "80%" }}
+          minLength={10}
+          maxLength={250}
+        />
+        {timeFields && (  
       <div className="location-time-form">
 
         <label>Opening Time</label>
@@ -79,7 +101,7 @@ export function LocationPicker({ onSave, onClose }) {
           onChange={(e)=>setClosingTime(e.target.value)}
         />
 
-      </div>
+      </div>)}
 
       <div className="map-actions">
 

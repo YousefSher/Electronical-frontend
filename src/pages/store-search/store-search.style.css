@@ -1,1 +1,185 @@
 
+/* ── Page layout ── */
+.mp-page {
+    display: flex;
+    gap: 1.5rem;
+    min-height: 100vh;
+    background: #111111;
+    padding: 1.5rem;
+    font-family: 'Segoe UI', sans-serif;
+    color: #f0f0f0;
+    box-sizing: border-box;
+}
+
+/* ── Sidebar ── */
+.mp-sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 14px;
+    padding: 1.25rem;
+    height: fit-content;
+    position: sticky;
+    top: 1.5rem;
+}
+
+.mp-sidebar-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #f0f0f0;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.mp-filter-group {
+    margin-bottom: 1.1rem;
+}
+
+.mp-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #888;
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.mp-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.mp-select {
+    background: #222;
+    border: 1px solid #333;
+    border-radius: 7px;
+    color: #ccc;
+    font-size: 0.78rem;
+    padding: 5px 8px;
+    flex: 1;
+    cursor: pointer;
+    outline: none;
+    transition: border 0.15s;
+}
+.mp-select:focus { border-color: #2563eb; }
+.mp-select.full { width: 100%; }
+
+.mp-input {
+    background: #222;
+    border: 1px solid #333;
+    border-radius: 7px;
+    color: #ccc;
+    font-size: 0.78rem;
+    padding: 5px 8px;
+    flex: 1;
+    width: 0;
+    outline: none;
+    transition: border 0.15s;
+}
+.mp-input:focus { border-color: #2563eb; }
+.mp-input::placeholder { color: #555; }
+
+/* Condition radios */
+.mp-condition-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.mp-radio-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: #ccc;
+    cursor: pointer;
+}
+.mp-radio-label input[type="radio"] {
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+/* ── Main ── */
+.mp-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ── Product grid ── */
+.mp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.mp-empty {
+    color: #555;
+    font-size: 0.9rem;
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 0;
+}
+
+/* ── Pagination ── */
+.mp-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding-top: 0.5rem;
+}
+
+.mp-page-btn {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    color: #ccc;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 6px 13px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.mp-page-btn:hover:not(:disabled) {
+    background: #222;
+    border-color: #2563eb;
+    color: #fff;
+}
+.mp-page-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+    font-weight: 700;
+}
+.mp-page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.mp-ellipsis {
+    color: #555;
+    font-size: 0.85rem;
+    padding: 0 4px;
+    user-select: none;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .mp-page {
+        flex-direction: column;
+        padding: 1rem;
+    }
+    .mp-sidebar {
+        width: 100%;
+        position: static;
+    }
+    .mp-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+}

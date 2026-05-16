@@ -4,6 +4,9 @@ import ProtectedRoute from "./ProtectedRoute.js";
 import ProfilePage from "../../pages/profile/profile.js";
 import AdminPanel from "../../pages/admin/adminPanel.js";
 import StoreApplicationStep2 from "../../pages/storeApplication/store-form.js";
+import ResetPasswordPage from "../../pages/reset-password/ResetPasswordPage.js";
+import ForgotPasswordPage from "../../pages/reset-password/FrogotPasswordPage.js";
+import MarketplacePage from "../../pages/product-search/product-search.js";
 export default function RoutesManager() {
     const Roles = {
         Admin: "Admin",
@@ -15,12 +18,24 @@ export default function RoutesManager() {
         <Routes>
             <Route path="/login" element={<Auth />} />
             <Route path="/" element={<Auth />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password"  element={<ResetPasswordPage />} />
             <Route path="/signup" element={<Auth />} />
             <Route path="/activate" element={<Auth />} />
             <Route path="/store/application-step2" element={<StoreApplicationStep2 />} />
-            <Route path="/profile/:userId" element={
-                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer]}>
+            <Route path="/profile" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <ProfilePage />
+                </ProtectedRoute>} 
+            />
+            <Route path="/products/:searchText" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <MarketplacePage />
+                </ProtectedRoute>} 
+            />
+            <Route path="/products" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <MarketplacePage />
                 </ProtectedRoute>} 
             />
             <Route path="/AdminPanel" element={

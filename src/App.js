@@ -5,9 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
         <RoutesManager />
-      </AuthProvider>
     </BrowserRouter>
   );
 }

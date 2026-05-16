@@ -1,35 +1,74 @@
-import { createContext, useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { createContext, useContext, useState, useEffect, useRef } from "react";
+import { jwtDecode } from "jwt-decode";
 import { authStore } from "./authStore";
+import { refreshAccessTokenApi } from "../auth/authAPI.js";
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-    const navigate = useNavigate();
     const [user, setUser] = useState(null);
     const [accessToken, setAccessToken] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const initialized = useRef(false);
+
+    useEffect(() => {
+        if (initialized.current) return;
+        initialized.current = true;
+
+        async function init() {
+            try {
+                const data = await refreshAccessTokenApi();
+                const token = data?.jwt || data?.JWT;
+                if (token) {
+                    const decoded = jwtDecode(token);
+                    setToken(token);
+                    setUserData({
+                        userId: decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"],
+                        role: decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"],
+                        email: data.email || null,
+                        username: data.username || null,
+                        fullName: data.fullName || null
+                    });
+                }
+            } catch (err) {
+                console.log("No session:", err);
+                setUser(null);
+                setAccessToken(null);
+                authStore.clear();
+            } finally {
+                setLoading(false);
+            }
+        }
+        init();
+    }, []);
+
+    function setToken(t) {
+        setAccessToken(t);
+        authStore.setToken(t);
+    }
+
+    function setUserData(userData) {
+        setUser(userData);
+        authStore.setUserData(userData);
+    }
 
     function logout() {
         setUser(null);
         setAccessToken(null);
         authStore.clear();
-        navigate("/login");
     }
-
-    const setToken = (t) => {
-        setAccessToken(t);      // React state (UI)
-        authStore.setToken(t);  // global store (API layer)
-    };
 
     return (
         <AuthContext.Provider
             value={{
                 user,
                 setUser,
+                setUserData,
                 accessToken,
                 setAccessToken,
                 setToken,
-                logout
+                logout,
+                loading
             }}
         >
             {children}

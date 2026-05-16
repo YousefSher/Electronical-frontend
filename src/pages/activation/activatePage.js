@@ -1,11 +1,14 @@
 import { useParams } from "react-router-dom";
 import "./profile.css";
+import {Alert} from "../../common/alert/Alert.js";
+import { activateApi } from "./API/activateService.js";
 export async function ActivatePage(){
-    const { userId, activationToken } = useParams();
+    const { userId, activationToken } = useParams()
+    const {alert, setAlert} = useState(null);
     try {
         const response = await activateApi(userId, activationToken);
     } catch (error) {
-        alert("Error activating account:", error);
+        alert && setAlert({ message: "Error activating account:", statusCode: error.status });
     }
     return (
         response === true ? (

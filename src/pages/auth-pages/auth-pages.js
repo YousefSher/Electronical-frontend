@@ -1,23 +1,26 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import "./auth-pages.style.css";
 import logo from "./../../assets/brand/logo.png";
 import authImage from "./../../assets/images/login_back.png";
 import { login,register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
-export default function Auth() {
-    const { setUser, setAccessToken } = useAuth();
+export default function Auth(){
+    const { setUserData, setToken, user } = useAuth();
     const navigate = useNavigate();
     const [mode, setMode] = useState("login");
-    const [alert, setAlert] = useState(null);
+    const [alertData, setAlertData] = useState(null);
     const [form, setForm] = useState({
-        role: "",
+        role: "Customer",
         fullName: "",
         email: "",
         username: "",
         password: ""
     });
+    function resetForm(){
+        setForm({ role: "Customer", fullName: "", email: "", username: "", password: "" });
+    }
     function updateField(e){
         setForm({...form, [e.target.name]: e.target.value});
     }
@@ -25,25 +28,28 @@ export default function Auth() {
         e.preventDefault();
         try {
             if(mode === "login"){
-                const userData = await login(form.email, form.password);
-                setUser(userData);
-                setAccessToken(userData.jwt);
-                navigate(`/profile/${userData.userId}`);
-            }else if (mode === "signup" && form.role === "StoreOwner") {
+                const userData = await login(form.email, form.password); 
+                setUserData(userData);
+                setToken(userData.jwt);
+                navigate(`/profile`);
+                resetForm();
+            }else if (mode === "signup" && form.role === "StoreOwner"){
                 navigate("/store/application-step2", {
                     state: form
                 });
+                resetForm();
             }else if(mode === "signup" && form.role === "Customer"){
                 await register(form.fullName, form.email, form.username, form.password, form.role);
-                setAlert({ message: "Registration successful! Please check your email.", statusCode: 200 });
+                    setAlertData({ message: "Registration successful! Please check your email.", statusCode: 200, id: Date.now() });
                 setMode("login");
+                resetForm();
             }
-        } catch (error) {
-            setAlert({ message: error.message, statusCode: error.status });
-            console.error("Error submitting form:", error);
+        }catch (error){
+            setAlertData({ message: error.message, statusCode: error.status, id: Date.now() });
+            console.error("Error submitting form:", { message: error.message||error, statusCode: error.status });
         }
     }
-    return (
+    return(
         <div className="login-container">
             <div className="login-left">
                 <div className="login-tabs">
@@ -61,11 +67,11 @@ export default function Auth() {
                     </span>
                 </div>
                 <div className="login-box">
-                    {alert && (
+                    {alertData && (
                         <Alert
-                            key={alert.message}
-                            message={alert.message}
-                            statusCode={alert.statusCode}
+                            key={alertData.id}
+                            message={alertData.message}
+                            statusCode={alertData.statusCode}
                         />
                     )}
                     <div className="logo-title">
@@ -84,7 +90,7 @@ export default function Auth() {
                                 required
                                     name="role"
                                     onChange={updateField}
-                                    defaultValue="Choose customer or Store Owner"
+                                    defaultValue="Customer"
                                 >
                                     <option value="Customer">Customer</option>
                                     <option value="StoreOwner">Store Owner</option>
@@ -133,8 +139,8 @@ export default function Auth() {
                         </button>
                     </form>
                     {mode === "login" && (
-                        <Link to="/reset-password">
-                            <button className="reset-password" type="button">Reset Password</button>
+                        <Link to="/forgot-password">
+                            Forgot Password?
                         </Link>
                     )}
                 </div>

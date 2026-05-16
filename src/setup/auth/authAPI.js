@@ -1,3 +1,4 @@
+import {authStore} from "../../setup/app-context-manager/authStore.js";
 const API_URL = process.env.REACT_APP_API_URL+"/api/auth";
 
 export async function loginApi(userIdentifier , password) {
@@ -8,8 +9,9 @@ export async function loginApi(userIdentifier , password) {
         body: JSON.stringify({ userIdentifier, password })
     });
     const data = await res.json();
+        console.log("setting:", document.cookie);
     if (!res.ok) {
-        const error = new Error("Login failed.");
+        const error = new Error(data.message||"Login failed.");
         error.status = res.status;
         throw error;
     }
@@ -24,7 +26,7 @@ export async function registerApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(`Registration failed.`);
+        const error = new Error(data.message||`Registration failed.`);
         error.status = res.status;
         throw error;
     }
@@ -38,27 +40,34 @@ export async function StoreOwnerApplicationApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(`Form failed.`);
+        const error = new Error(data.message||`Form failed.`);
         error.status = res.status;
         throw error;
     }
     return data;
 }
-export async function refreshAccessTokenApi(refreshToken) {
-    const res = await fetch(`${API_URL}/refresh-token`, {
+
+export async function refreshAccessTokenApi() {
+    const refreshRes = await fetch("/api/auth/refresh-token", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ token: refreshToken })
+        credentials: "include"
     });
-    const data = await res.json();
-    if (!res.ok) {
-        const error = new Error(`Refresh token invalid or expired.`);
-        error.status = res.status;
+    const text = await refreshRes.text(); 
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        throw new Error("Invalid JSON from server");
+    }
+    if (!refreshRes.ok) {
+        authStore.clear();
+        const error = new Error(data?.message || "Error refreshing token");
+        error.status = refreshRes.status;
         throw error;
     }
     return data;
 }
+
 export async function resetPasswordApi(params) {
     const res = await fetch(`${API_URL}/reset-password`, {
         method: "POST",
@@ -67,7 +76,7 @@ export async function resetPasswordApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(`Reset password failed.`);
+        const error = new Error(data.message||`Reset password failed.`);
         error.status = res.status;
         throw error;
     }
@@ -81,7 +90,7 @@ export async function forgotPasswordApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(`Forgot password failed.`);
+        const error = new Error(data.message||`Forgot password failed.`);
         error.status = res.status;
         throw error;
     }

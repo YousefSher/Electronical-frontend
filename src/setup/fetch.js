@@ -22,8 +22,8 @@ export async function authFetch(url, options = {}) {
             ...options.headers
         }
     });
-    if (response.status === 401) {
-        const refreshRes = await fetch("/auth/refresh-token", {
+    if (response.status ===403) {
+        const refreshRes = await fetch(`${process.env.REACT_APP_API_URL}/api/auth/refresh-token`, {
             method: "POST",
             credentials: "include"
         });
@@ -32,13 +32,19 @@ export async function authFetch(url, options = {}) {
             throw new Error("Session expired");
         }
         const data = await refreshRes.json();
-        authStore.setToken(data.JWT);
+        const newToken = data.jwt || data.JWT;
+        if (!newToken) {
+            authStore.clear();
+            throw new Error("Invalid refresh response");
+        }
+        authStore.setToken(newToken);
+        window.dispatchEvent(new Event("authChanged"));
         response = await fetch(url, {
             ...options,
             credentials: "include",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${data.JWT}`,
+                Authorization: `Bearer ${newToken}`,
                 ...options.headers
             }
         });
