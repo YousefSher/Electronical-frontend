@@ -1,41 +1,48 @@
-import {GetProductPage,GetProductReviews,GetProductQuestions,PostQuestion,PostAnswer} from "./productPageApi";
-const categories = [
-    "Laptops",
-    "Smartphones"
-];
-
+import {identifyProductApi} from "./visualIdentifierApi.js";
+export async function identifyProduct(image){
+    try{
+        const result = await identifyProductApi(image);
+         const data = await res.json();
+        if (!result.ok) {
+            const error = new Error(data.message||"Failed to fetch cart");
+            error.status = result.status || 500;
+            throw error;
+        }
+        return result;
+    }
+    catch(error){
+        console.error("Error identifying product:", error);
+        throw error;
+    }
+}
+const mapValues = {
+    "NeedsBetterInput": 1,
+    "ExactMatch": "Exact Match",
+    "SuggestedMatches": "Suggested Matches",
+    "Unknown": "Unknown"
+}
+export async function identifyProduct(image){
+    const result = await identifyProductApi(image);
+    const theReturn = {
+        outcome: mapValues[result.Outcome] || mapValues.Unknown,
+        value: (result.Value.isEmpty()) ? null : result.Value,
+        identifiedProducts: result.IdentifiedProducts
+    }
+    return theReturn;
+}
 
 /*
-public string Id { get; set; } = string.Empty;
-public string ProductName { get; set; } = string.Empty;
-public string Brand { get; set; } = string.Empty;
-public string CategoryId { get; set; } = string.Empty;
-public string CategoryName { get; set; } = string.Empty;
-public decimal Price { get; set; }
-public string? ProductImage { get; set; }
-public string ProductCondition { get; set; } = string.Empty;
-public int Stock { get; set; }
-public decimal AverageRating { get; set; }
-public int TotalReviews { get; set; }
-public DateTime CreatedDate { get; set; }
-public string StoreId { get; set; } = string.Empty;
-public string StoreName { get; set; } = string.Empty;
+NeedsBetterInput(hasvalue) → ExactMatch → SuggestedMatches(value) → Unknown
+public class ProductRecognitionResultDto
+{
+    Outcome
+    Value
+    IdentifiedProducts
+
+    Name  
+    Brand  
+    Year  
+    Model  
+    ConfidenceScore
+}
 */
-export async function GetProductPageService(productId){
-    return GetProductPage(productId);
-}
-export async function getProductReviews(params){
-    return GetProductReviews(buildQuery(params));
-}
-
-export async function getProductQuestions(params){
-    return GetProductQuestions(buildQuery(params));
-}
-
-export async function postQuestion(productId, questionText){
-    return PostQuestion({ productId, questionText });
-}
-
-export async function postAnswer(questionId, answerText){
-    return PostAnswer({ questionId, answerText });
-}
