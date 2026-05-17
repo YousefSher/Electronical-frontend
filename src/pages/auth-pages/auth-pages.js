@@ -68,11 +68,7 @@ export default function Auth(){
                 </div>
                 <div className="login-box">
                     {alertData && (
-                        <Alert
-                            key={alertData.id}
-                            message={alertData.message}
-                            statusCode={alertData.statusCode}
-                        />
+                        <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
                     )}
                     <div className="logo-title">
                         <img src={logo} alt="logo"/>
