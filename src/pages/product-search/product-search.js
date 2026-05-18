@@ -3,11 +3,8 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import ProductCard from "../../common/item-card/ProductCard.js";
 import "./product-search.style.css";
-
-// ── Placeholder — replace with your real data fetching functions ──
-// import { getProducts, getCategories, getBrands } from "./marketplaceService";
-
-export default function MarketplacePage() {
+import { getProducts} from "./marketplaceService";
+export default function ProductSearch() {
     const { searchText } = useParams();
     const [filters, setFilters] = useState({
         category: "",
@@ -15,15 +12,29 @@ export default function MarketplacePage() {
         brand: "",
         priceMin: "",
         priceMax: "",
-        condition: "all", // "all" | "new" | "refurbished"
+        condition: "all"
     });
     const [currentPage, setCurrentPage] = useState(1);
-    const totalPages = 68; // replace with real value from API
-
-    // Replace with real data from your functions
-    const products = []; // getProducts(filters, currentPage)
-    const categories = []; // getCategories()
-    const brands = []; // getBrands()
+    const totalPages = 68;
+    getProducts({
+            searchTerm:searchText?? "",
+            page:currentPage?? 1,
+            pageSize:10,
+            category:filters.category ?? "",
+            storeName:params.storeName?? "",
+            subCategories:filters.subCategory ?? [],
+            minPrice:filters.priceMin ?? "",
+            maxPrice:filters.priceMax ?? "",
+            brands:filters.brand ?? [],
+            includeOutOfStock:false,
+            sortBy:"price",
+            sortAscending:false,
+            condition:filters.condition ?? "",
+            sectionId:params.sectionId?? "",
+        });
+    const products = [];
+    const categories = [];
+    const brands = [];
 
     function handleFilter(e) {
         const { name, value } = e.target;
