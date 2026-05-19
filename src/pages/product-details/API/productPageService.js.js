@@ -26,7 +26,6 @@ export async function getProductReviews(params){
         throw { message: error.message || "Error thrown while fetching reviews", status: error.status };
     }
 }
-
 export async function getProductQuestions(params){
     try {
     const res = await  GetProductQuestions(buildQuery(params));
@@ -40,10 +39,9 @@ export async function getProductQuestions(params){
         throw { message: error.message || "Error thrown while fetching product questions", status: error.status };
     }
 }
-
-export async function postQuestion(productId, questionText){
+export async function postQuestion(question){
     try {
-    const res = await  PostQuestion({ productId, questionText });
+    const res = await  PostQuestion(question);//{ ProductId:productId, CustomerUserId:userId,Question:questionText });
     const data = await res.json();
     if (!res.ok) {
             const error = new Error(data.message||"Failed to fetch cart");
@@ -55,9 +53,9 @@ export async function postQuestion(productId, questionText){
     }
 }
 
-export async function postAnswer(questionId, answerText){
+export async function postAnswer(answer){
     try {
-    const res = await  PostAnswer({ questionId, answerText });
+    const res = await  PostAnswer(answer);//{ QuestionId:questionId,StoreOwnerUserId:userId, Answer:answerText });
     const data = await res.json();
     if (!res.ok) {
             const error = new Error(data.message||"Failed to post answer");
