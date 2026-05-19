@@ -1,41 +1,70 @@
 import {GetProductPage,GetProductReviews,GetProductQuestions,PostQuestion,PostAnswer} from "./productPageApi";
-const categories = [
-    "Laptops",
-    "Smartphones"
-];
 
-
-/*
-public string Id { get; set; } = string.Empty;
-public string ProductName { get; set; } = string.Empty;
-public string Brand { get; set; } = string.Empty;
-public string CategoryId { get; set; } = string.Empty;
-public string CategoryName { get; set; } = string.Empty;
-public decimal Price { get; set; }
-public string? ProductImage { get; set; }
-public string ProductCondition { get; set; } = string.Empty;
-public int Stock { get; set; }
-public decimal AverageRating { get; set; }
-public int TotalReviews { get; set; }
-public DateTime CreatedDate { get; set; }
-public string StoreId { get; set; } = string.Empty;
-public string StoreName { get; set; } = string.Empty;
-*/
 export async function GetProductPageService(productId){
-    return GetProductPage(productId);
+    try {
+        const res = await  GetProductPage(productId);
+        const data = await res.json();
+        if (!res.ok) {
+            const error = new Error(data.message||"Failed to fetch product page");
+            error.status = res.status || 500;
+            throw error;
+        }
+    }catch (error) {
+        throw { message: error.message || "Error thrown while fetching product page", status: error.status };
+    }
 }
 export async function getProductReviews(params){
-    return GetProductReviews(buildQuery(params));
+    try {
+    const res = await  GetProductReviews(buildQuery(params));
+    const data = await res.json();
+    if (!res.ok) {
+            const error = new Error(data.message||"Failed to fetch product reviews");
+            error.status = res.status || 500;
+            throw error;
+        }
+    }catch (error) {
+        throw { message: error.message || "Error thrown while fetching reviews", status: error.status };
+    }
 }
 
 export async function getProductQuestions(params){
-    return GetProductQuestions(buildQuery(params));
+    try {
+    const res = await  GetProductQuestions(buildQuery(params));
+    const data = await res.json();
+    if (!res.ok) {
+            const error = new Error(data.message||"Failed to fetch product questions");
+            error.status = res.status || 500;
+            throw error;
+        }
+    }catch (error) {
+        throw { message: error.message || "Error thrown while fetching product questions", status: error.status };
+    }
 }
 
 export async function postQuestion(productId, questionText){
-    return PostQuestion({ productId, questionText });
+    try {
+    const res = await  PostQuestion({ productId, questionText });
+    const data = await res.json();
+    if (!res.ok) {
+            const error = new Error(data.message||"Failed to fetch cart");
+            error.status = res.status || 500;
+            throw error;
+        }
+    }catch (error) {
+        throw { message: error.message || "Error thrown while posting question", status: error.status };
+    }
 }
 
 export async function postAnswer(questionId, answerText){
-    return PostAnswer({ questionId, answerText });
+    try {
+    const res = await  PostAnswer({ questionId, answerText });
+    const data = await res.json();
+    if (!res.ok) {
+            const error = new Error(data.message||"Failed to post answer");
+            error.status = res.status || 500;
+            throw error;
+        }
+    }catch (error) {
+        throw { message: error.message || "Error thrown while posting answer", status: error.status };
+    }
 }

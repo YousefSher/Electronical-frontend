@@ -18,49 +18,49 @@ export default function ProfilePage() {
     const [prevData, setPrevData] = useState(null);
 
     useEffect(() => {
-    if (authLoading) return;
+        if (authLoading) return;
 
-    if (!user) {
-        navigate("/login");
-        return;
-    }
-
-    async function fetchProfile() {
-        try {
-            setLoading(true);
-
-            const data = await getProfileValues();
-
-            setValues(data);
-            const addressesArray = Array.isArray(data.addresses)
-                ? data.addresses
-                : data.addresses?.$values || [];
-            const initialForm = {
-                fullName: data.profileInfo?.fullName || "",
-                username: data.profileInfo?.username || "",
-                email: data.profileInfo?.email || "",
-                creationDate: data.profileInfo?.AccountCreationDate || "",
-                phone: data.phoneNumber || "",
-                locations: addressesArray,
-                defaultLocationId:
-                    addressesArray.find(a => a.isDefault)?.id || null
-            };
-
-            setForm(initialForm);
-            setPrevData({
-                phone: data.phoneNumber?.phoneNumber || "",
-                locations: addressesArray
-            });
-
-        } catch (err) {
-            setAlert({ statusCode: 500, message: err.message || "Failed to load profile." });
-        } finally {
-            setLoading(false);
+        if (!user) {
+            navigate("/login");
+            return;
         }
-    }
 
-    fetchProfile();
-}, [user, authLoading]);
+        async function fetchProfile() {
+            try {
+                setLoading(true);
+
+                const data = await getProfileValues();
+
+                setValues(data);
+                const addressesArray = Array.isArray(data.addresses)
+                    ? data.addresses
+                    : data.addresses?.$values || [];
+                const initialForm = {
+                    fullName: data.profileInfo?.fullName || "",
+                    username: data.profileInfo?.username || "",
+                    email: data.profileInfo?.email || "",
+                    creationDate: data.profileInfo?.AccountCreationDate || "",
+                    phone: data.phoneNumber || "",
+                    locations: addressesArray,
+                    defaultLocationId:
+                        addressesArray.find(a => a.isDefault)?.id || null
+                };
+
+                setForm(initialForm);
+                setPrevData({
+                    phone: data.phoneNumber?.phoneNumber || "",
+                    locations: addressesArray
+                });
+
+            } catch (err) {
+                setAlert({ statusCode: 500, message: err.message || "Failed to load profile." });
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        fetchProfile();
+    }, [user, authLoading]);
 
     function handleChange(e) {
         const { name, value } = e.target;

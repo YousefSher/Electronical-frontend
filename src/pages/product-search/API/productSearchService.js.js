@@ -1,4 +1,4 @@
-import {BrowseProducts,getCategoriesApi} from "./productSearchApi";
+import {BrowseProducts} from "./productSearchApi";
 const categories = [
     "Laptops",
     "Smartphones"
@@ -36,9 +36,9 @@ export async function searchProducts(params){
             storeName:params.storeName?? "",
             sectionId:params.sectionId?? "",
         }));
-        const categoriesTree = await getCategoriesTreeFromProducts(res.products);
+        const categories = await getCategoriesFromProducts(res.products);
         const brands = await getBrands(res.products);
-        return { ...res, categoriesTree, brands };
+        return { ...res, categories, brands };
         if (!res.ok) {
             const error = new Error(data.message||"Failed to fetch categories");
             error.status = res.status || 500;
@@ -51,17 +51,14 @@ export async function searchProducts(params){
 async function getBrands(products) {
     return Array.from(new Set(products.map(p => p.brand))).map(brand => ({ id: brand, name: brand }))
 }
-async function getCategoriesTreeFromProducts(products) {
-    const categoriesTree = new Map();
+async function getCategoriesFromProducts(products) {
+    const categories = new Set();
     products.forEach(product => {
         if (product.category) {
-            if (!categoriesTree.has(product.category)) {
-                categoriesTree.set(product.category, new Set());
-            }
-            categoriesTree.get(product.category).add(product.subCategory ?? null);
+            categories.add(product.category);
         }
     });
-    return Array.from(categoriesTree, ([key, value]) => ({ key, value }));
+    return Array.from(categories);
 }
 
 export async function getCategories(){

@@ -1,5 +1,5 @@
 import "./ProductCard.css";
-
+import Progress from "../progress-circle/progress";
 export default function ProductCard({ product }) {
     const {
         Id,
@@ -17,12 +17,18 @@ export default function ProductCard({ product }) {
         StoreId,
         StoreName
     } = product;
+    let score = 0;let storeImage=require(`../../assets/images/default-store-img.jpg`);
+    // try {
+    //     {score,storeImage}=await getStoreScore(StoreId);
+    // }catch (err) {
+    //     storeImage = require(`../../assets/images/default-store-img.jpg`);score=0;
+    //     console.error("Error fetching store score:", err);
+    // }
 
     return (
         <div className="pc-card">
-            {/* Image */}
             <div className="pc-image-wrap">
-                <img src={image} alt={title} className="pc-image" />
+                <img src={ProductImage} alt={ProductName} className="pc-image" />
                 <button
                     className={`pc-fav-btn ${isFavorite ? "active" : ""}`}
                     onClick={onToggleFavorite}
@@ -31,32 +37,27 @@ export default function ProductCard({ product }) {
                     ★
                 </button>
             </div>
-
-            {/* Store row */}
             <div className="pc-store-row">
                 <div className="pc-store-left">
-                    <img src={storeAvatar} alt={storeName} className="pc-avatar" />
-                    <span className="pc-store-name">{storeName}</span>
+                    <img src={storeImage} alt={StoreName} className="pc-avatar" />
+                    <span className="pc-store-name">{StoreName}</span>
                 </div>
-                <div className="pc-rating">{rating}</div>
+                <div className="pc-store-right">
+                    <Progress progress={score} size={100} /> 
+                </div>
+                <div className="pc-rating">{AverageRating}</div>
             </div>
-
-            {/* Tags + price */}
             <div className="pc-meta">
-                <span className="pc-price">${price}</span>
+                <span className="pc-price">${Price}</span>
                 <div className="pc-tags">
                     {tags.map((tag) => (
                         <span key={tag} className="pc-tag">{tag}</span>
                     ))}
                 </div>
             </div>
-
-            {/* Title */}
-            <p className="pc-title">{title}</p>
-
-            {/* Footer */}
+            <p className="pc-title">{ProductName}</p>
             <div className="pc-footer">
-                <span className="pc-listed">Listed {listedAt}</span>
+                <span className="pc-listed">Listed {CreatedDate}</span>
                 <button className="pc-cart-btn" onClick={onAddToCart}>
                     Add to cart
                 </button>
