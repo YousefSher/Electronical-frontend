@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
                     });
                 }
             } catch (err) {
-                console.log("No session:", err);
+                console.log("No session");
                 setUser(null);
                 setAccessToken(null);
                 authStore.clear();
@@ -51,10 +51,16 @@ export function AuthProvider({ children }) {
         authStore.setUserData(userData);
     }
 
-    function logout() {
-        setUser(null);
-        setAccessToken(null);
-        authStore.clear();
+    async function logout() {
+        try {
+            await logoutApi();
+        } catch (err) {
+            console.log("Logout API call failed");
+        } finally {
+            setUser(null);
+            setAccessToken(null);
+            authStore.clear();
+        }
     }
 
     return (
@@ -74,14 +80,7 @@ export function AuthProvider({ children }) {
         </AuthContext.Provider>
     );
 }
-export async function logout(){
-    try{
-        await logoutApi();
-        AuthProvider.logout();
-    } catch(err){
-        alert("Logout failed");
-    }
-}
+
 export function useAuth() {
     return useContext(AuthContext);
 }

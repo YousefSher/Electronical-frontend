@@ -10,9 +10,10 @@ import visual_identifier from "../../assets/images/visual_product_finder.jpg";
 import progress_circle from "../../assets/images/trust_score_progress_circle.jpg";
 import NavBar from "../../common/Navbar/Navbar.js";
 export default function Home(){
+    const { user, logout } = useAuth();
     return (
         <>
-        <NavBar ({ user, onLogout })/>
+        <NavBar user={user} onLogout={logout} />
         <div className="home-container">
             <div className="section home-banner" style={{backgroundImage: `url(${home_banner})`}}>
                 <p>

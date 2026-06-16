@@ -47,12 +47,42 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <RefurbishmentMarket />
                 </ProtectedRoute>} 
-            /> */}
+            />
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <ImageSearch />
                 </ProtectedRoute>} 
             />
+            <Route path="/messaging" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Messaging />
+                </ProtectedRoute>}  
+            />
+            <Route path="/messaging/:chat" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Messaging />
+                </ProtectedRoute>} 
+            />
+            <Route path="/discussions" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <DiscussionBoard />
+                </ProtectedRoute>} 
+            />
+            <Route path="/cart" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Cart />
+                </ProtectedRoute>} 
+            />
+            <Route path="/inbox" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Inbox />
+                </ProtectedRoute>} 
+            />
+            <Route path="/store/:id" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <StorePage />
+                </ProtectedRoute>} 
+            /> */}
             <Route path="/admin-panel" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.SuperAdmin]}>
                     <AdminPanel />

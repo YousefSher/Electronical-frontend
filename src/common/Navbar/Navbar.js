@@ -67,15 +67,15 @@ export default function Navbar({ user, onLogout }) {
                 </div>
             </div>
             <div className="navbar-bottom">
-                <Link to="/chatbot" className="navbar-pill"><span>#</span> Chat bot</Link>
+                <Link to="/messaging/chatbot" className="navbar-pill"><span>#</span> Chat bot</Link>
                 <Link to="/discussions" className="navbar-pill"><span>#</span> Discussions</Link>
-                <Link to="/refurbishment" className="navbar-pill"><span>#</span> Refurbishment Market</Link>
+                <Link to="/refurbishment-market" className="navbar-pill"><span>#</span> Refurbishment Market</Link>
                 <Link to="/messaging" className="navbar-pill"><span>#</span> Messaging</Link>
                 {user.role == "Admin" && (
-                    <Link to="/admin-panel" className="navbar-pill"><span>#</span> adminPanel</Link>
+                    <Link to="/admin-panel" className="navbar-pill"><span>#</span> Admin Panel</Link>
                 )}
                 {user.role == "StoreOwner" && (
-                    <Link to="/store-page" className="navbar-pill"><span>#</span> storePage</Link>
+                    <Link to="/store-page" className="navbar-pill"><span>#</span> Store Page</Link>
                 )}
                 <Link to="/cart" className="navbar-pill"><FontAwesomeIcon icon={faCartShopping} />Cart</Link>
                 <Link to="/inbox" className="navbar-pill"><FontAwesomeIcon icon={faBell} />Inbox</Link>
