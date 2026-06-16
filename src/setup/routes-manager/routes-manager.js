@@ -3,7 +3,7 @@ import Auth from "./../../pages/auth-pages/auth-pages.js";
 import ProtectedRoute from "./ProtectedRoute.js";
 import ProfilePage from "../../pages/profile/profile.js";
 import AdminPanel from "../../pages/admin/adminPanel.js";
-import StoreApplicationStep2 from "../../pages/storeApplication/store-form.js";
+import StoreApplicationStep2 from "../../pages/store-application/store-form.js";
 import ResetPasswordPage from "../../pages/reset-password/ResetPasswordPage.js";
 import ForgotPasswordPage from "../../pages/reset-password/FrogotPasswordPage.js";
 import MarketplacePage from "../../pages/product-search/product-search.js";
@@ -38,7 +38,22 @@ export default function RoutesManager() {
                     <MarketplacePage />
                 </ProtectedRoute>} 
             />
-            <Route path="/AdminPanel" element={
+            <Route path="/home" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Home />
+                </ProtectedRoute>} 
+            />
+            {/* <Route path="/refurbishment-market" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <RefurbishmentMarket />
+                </ProtectedRoute>} 
+            /> */}
+            <Route path="/visual-finder" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <ImageSearch />
+                </ProtectedRoute>} 
+            />
+            <Route path="/admin-panel" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.SuperAdmin]}>
                     <AdminPanel />
                 </ProtectedRoute>} 

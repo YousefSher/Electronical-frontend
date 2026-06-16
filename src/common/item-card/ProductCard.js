@@ -1,6 +1,6 @@
 import "./ProductCard.css";
 import Progress from "../progress-circle/progress";
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, isFavorite, onToggleFavorite, onAddToCart }){
     const {
         Id,
         ProductName,
@@ -49,15 +49,15 @@ export default function ProductCard({ product }) {
             </div>
             <div className="pc-meta">
                 <span className="pc-price">${Price}</span>
-                <div className="pc-tags">
+                {/* <div className="pc-tags">
                     {tags.map((tag) => (
                         <span key={tag} className="pc-tag">{tag}</span>
                     ))}
-                </div>
+                </div> */}
             </div>
             <p className="pc-title">{ProductName}</p>
             <div className="pc-footer">
-                <span className="pc-listed">Listed {CreatedDate}</span>
+                <span className="pc-listed">Listed {new Date(CreatedDate).toLocaleDateString()}</span>
                 <button className="pc-cart-btn" onClick={onAddToCart}>
                     Add to cart
                 </button>

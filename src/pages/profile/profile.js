@@ -1,5 +1,5 @@
 import { getProfileValues, updateProfile } from "./profileApi/profileService.js";
-import { LocationPicker } from "../storeApplication/components/location-picker.js";
+import { LocationPicker } from "../store-application/components/location-picker.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";

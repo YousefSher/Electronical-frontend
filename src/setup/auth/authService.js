@@ -75,7 +75,3 @@ export async function resetPassword(user, NewPassword) {
     const data = await resetPasswordApi({ userId, NewPassword, token });
     return data;
 }
-export async function logout() {
-    const data = await logoutApi(); 
-    return data;
-}

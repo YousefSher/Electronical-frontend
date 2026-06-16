@@ -1,8 +1,7 @@
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
 import { authStore } from "./authStore";
-import { refreshAccessTokenApi } from "../auth/authAPI.js";
-
+import { refreshAccessTokenApi,logoutApi } from "../auth/authAPI.js";
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
@@ -75,7 +74,14 @@ export function AuthProvider({ children }) {
         </AuthContext.Provider>
     );
 }
-
+export async function logout(){
+    try{
+        await logoutApi();
+        AuthProvider.logout();
+    } catch(err){
+        alert("Logout failed");
+    }
+}
 export function useAuth() {
     return useContext(AuthContext);
 }

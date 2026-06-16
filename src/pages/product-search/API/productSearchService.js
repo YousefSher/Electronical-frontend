@@ -20,30 +20,31 @@ function buildQuery(params) {
 export async function searchProducts(params){
     try{
         const res = await BrowseProducts(buildQuery({
-            searchTerm:params.searchTerm?? "",
-            page:params.page?? 1,
-            pageSize:Math.min(params.pageSize ?? 10, MAX_PAGE_SIZE),
-            category:params.category ?? "",
-            subCategories:params.subCategories?? [],
-            minPrice:params.minPrice,
-            maxPrice:params.maxPrice,
-            brands:params.brands?? [],
-            includeOutOfStock:params.includeOutOfStock ?? false,
-            sortBy:params.sortBy?? "price",
-            sortAscending:params.sortAscending?? false,
-            condition:params.condition?? "",
-            storeId:params.storeId?? "",
-            storeName:params.storeName?? "",
-            sectionId:params.sectionId?? "",
+            SearchTerm:params.searchTerm?? "",
+            Page:params.page?? 1,
+            PageSize:Math.min(params.pageSize ?? 10, MAX_PAGE_SIZE),
+            Category:params.category ?? "",
+            SubCategories:params.subCategories?? [],
+            MinPrice:params.minPrice,
+            MaxPrice:params.maxPrice,
+            Brands:params.brands?? [],
+            IncludeOutOfStock:params.includeOutOfStock ?? false,
+            SortBy:params.sortBy?? "price",
+            SortAscending:params.sortAscending?? false,
+            Condition:params.condition?? "",
+            StoreId:params.storeId?? "",
+            StoreName:params.storeName?? "",
+            SectionId:params.sectionId?? "",
         }));
         const categories = await getCategoriesFromProducts(res.products);
         const brands = await getBrands(res.products);
-        return { ...res, categories, brands };
         if (!res.ok) {
-            const error = new Error(data.message||"Failed to fetch categories");
+            const error = new Error(res.message || "Failed to fetch products");
             error.status = res.status || 500;
             throw error;
         }
+        return { ...res, categories, brands };
+        
     }catch(error){
             throw { message: error.message || "Error thrown while fetching categories", status: error.status };
     }
@@ -61,17 +62,17 @@ async function getCategoriesFromProducts(products) {
     return Array.from(categories);
 }
 
-export async function getCategories(){
-    try {
-        const res = await getCategoriesApi();
-        if (!res.ok) {
-            const error = new Error(data.message||"Failed to fetch categories");
-            error.status = res.status || 500;
-            throw error;
-        }
-        return res;
-    } catch (error) {
-        throw { message: error.message || "Error thrown while fetching categories", status: error.status };
-    }
-}
+// export async function getCategories(){
+//     try {
+//         const res = await getCategoriesApi();
+//         if (!res.ok) {
+//             const error = new Error(res.message||"Failed to fetch categories");
+//             error.status = res.status || 500;
+//             throw error;
+//         }
+//         return res;
+//     } catch (error) {
+//         throw { message: error.message || "Error thrown while fetching categories", status: error.status };
+//     }
+// }
 

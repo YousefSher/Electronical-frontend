@@ -2,13 +2,13 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import ProductCard from "../../common/item-card/ProductCard.js";
 import "./product-search.style.css";
-import { getProducts } from "./marketplaceService";
+import { searchProducts } from "./API/productSearchService.js";
 
 export default function ProductSearch() {
     const { searchText, storeName } = useParams();
     const [filters, setFilters] = useState({
         category: "",
-        subCategory: "",
+        //subCategory: "",
         brand: "",
         priceMin: "",
         priceMax: "",
@@ -28,25 +28,25 @@ export default function ProductSearch() {
         async function fetch() {
             setLoading(true);
             try {
-                const res = await getProducts({
-                    searchTerm:searchText?? "",
-                    page:currentPage,
-                    pageSize:10,
-                    category:filters.category?? "",
-                    storeName:storeName?? "",
-                    subCategories:filters.subCategory? [filters.subCategory] : [],
-                    minPrice:filters.priceMin?? "",
-                    maxPrice:filters.priceMax?? "",
-                    brands:filters.brands ? [filters.brand] : [],
-                    includeOutOfStock: filters.includeOutOfStock ?? false,
-                    sortBy:filters.sortBy?? "price",
-                    sortAscending:filters.sortAscending?? false,
-                    condition:filters.condition?? "",
+                const { products, categories, brands } = await searchProducts({
+                    SearchTerm:searchText?? "",
+                    Page:currentPage,
+                    PageSize:10,
+                    Category:filters.category?? "",
+                    StoreName:storeName?? "",
+                    //subCategories:filters.subCategories? [filters.subCategories] : [],
+                    MinPrice:filters.priceMin?? "",
+                    MaxPrice:filters.priceMax?? "",
+                    Brands:filters.brands ? [filters.brand] : [],
+                    IncludeOutOfStock: filters.includeOutOfStock ?? false,
+                    SortBy:filters.sortBy?? "price",
+                    SortAscending:filters.sortAscending?? false,
+                    Condition:filters.condition?? "",
                 });
-                setProducts(res.products ?? []);
-                setCategories(res.categories ?? []);
-                setBrands(res.brands ?? []);
-                setHasNextPage(res.hasNextPage ?? false);
+                setProducts(products ?? []);
+                setCategories(categories ?? []);
+                setBrands(brands ?? []);
+                setHasNextPage(hasNextPage ?? false);
             } catch (err) {
                 console.error(err);
             } finally {
@@ -73,15 +73,15 @@ export default function ProductSearch() {
                 <h3 className="product-search-sidebar-title">Filter & Sort the results</h3>
 
                 <div className="product-search-filter-group">
-                    <label className="product-search-label">Category & Sub-category</label>
+                    <label className="product-search-label">Category</label>
                     <div className="product-search-row">
                         <select name="category" value={filters.category} onChange={handleFilter} className="product-search-select">
                             <option value="">Category</option>
                             {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
-                        <select name="subCategory" value={filters.subCategory} onChange={handleFilter} className="product-search-select">
+                        {/* <select name="subCategory" value={filters.subCategory} onChange={handleFilter} className="product-search-select">
                             <option value="">Sub-Category</option>
-                        </select>
+                        </select> */}
                     </div>
                 </div>
 

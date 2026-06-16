@@ -1,18 +1,13 @@
-import {
-    getProductQuestions,
-    getProductReviews,
-    GetProductPageService,
-    postAnswer,
-    postQuestion
+import{getProductQuestions,getProductReviews,GetProductPageService,postAnswer,postQuestion
 } from "./API/productPageService.js";
-import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
-import { useNavigate, useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
+import{ useAuth } from "../../setup/app-context-manager/AuthContext.js";
+import{ useNavigate, useParams } from "react-router-dom";
+import{ useState, useEffect } from "react";
 import "./product-details.style.css";
 import Alert from "../../common/alert/Alert.js";
-export default function ProductDetails() {
-    const { user, loading: authLoading } = useAuth();
-    const { productId } = useParams();
+export default function ProductDetails(){
+    const{ user, loading: authLoading } = useAuth();
+    const{ productId } = useParams();
     const navigate = useNavigate();
     const [product, setProduct] = useState(null);
     const [reviews, setReviews] = useState([]);
@@ -22,14 +17,14 @@ export default function ProductDetails() {
     const [question, setQuestion] = useState("");
     const [answers, setAnswers] = useState({});
     const [quantity, setQuantity] = useState(1);
-    useEffect(() => {
+    useEffect(() =>{
         if (authLoading) return;
-        if (!user) {
+        if (!user){
             navigate("/login");
             return;
         }
-        async function fetchDetails() {
-            try {
+        async function fetchDetails(){
+            try{
                 const [
                     questionsData,
                     reviewsData,
@@ -42,44 +37,44 @@ export default function ProductDetails() {
                 setQnas(questionsData || []);
                 setReviews(reviewsData || []);
                 setProduct(productData);
-            } catch (err) {
+            } catch (err){
                 setAlert({
                     statusCode: err?.statusCode || 500,
                     message: err?.message || "Failed to load product."
                 });
-            } finally {
+            } finally{
                 setLoading(false);
             }
         }
         fetchDetails();
     }, [productId, authLoading, user, navigate]);
-    if (loading) {
+    if (loading){
         return <div className="details-loading">Loading...</div>;
     }
-    if (!product) {
+    if (!product){
         return <div className="details-loading">Product not found.</div>;
     }
     const storeMode =
         user?.role === "StoreOwner" &&
-        user?.userId === product.storeId;
-    async function handleQuestionSubmit() {
+        user?.userId === product.StoreId;
+    async function handleQuestionSubmit(){
         if (!question.trim()) return;
-        try {
+        try{
             await postQuestion(productId, question);
             const updatedQuestions = await getProductQuestions(productId);
             setQnas(updatedQuestions);
             setQuestion("");
-        } catch (err) {
+        } catch (err){
             setAlert({
                 statusCode: err?.statusCode || 500,
                 message: err?.message || "Failed to post question."
             });
         }
     }
-    async function handleAnswerSubmit(questionId) {
+    async function handleAnswerSubmit(questionId){
         const answerText = answers[questionId];
         if (!answerText?.trim()) return;
-        try {
+        try{
             await postAnswer(questionId, answerText);
             const updatedQuestions = await getProductQuestions(productId);
             setQnas(updatedQuestions);
@@ -87,24 +82,24 @@ export default function ProductDetails() {
                 ...prev,
                 [questionId]: ""
             }));
-        } catch (err) {
+        } catch (err){
             setAlert({
                 statusCode: err?.statusCode || 500,
                 message: err?.message || "Failed to post answer."
             });
         }
     }
-    function renderStars(rating) {
+    function renderStars(rating){
         const rounded = Math.round(rating);
         return "⭐".repeat(rounded);
     }
     return (
         <div className="details-container">
-            {alert && (
+           {alert && (
                 <Alert
                     statusCode={alert.statusCode}
                     message={alert.message}
-                    key={Date.now}
+                    key={Date.now()}
                 />
             )}
             <div className="details-product-row">
@@ -112,39 +107,39 @@ export default function ProductDetails() {
                     <div className="img-box">
                         <img
                             src={
-                                product.productImage ||
+                                product.ProductImage ||
                                 "https://placehold.co/700x500"
                             }
-                            alt={product.productName}
+                            alt={product.ProductName}
                         />
                     </div>
                 </div>
                 <div className="details-right">
                     <div className="info-box">
                         <h1 className="product-title">
-                            {product.productName}
+                            {product.ProductName}
                         </h1>
                         <div className="rating-row">
                             <span>
-                                {renderStars(product.averageRating)}
+                                {renderStars(product.AverageRating)}
                             </span>
                             <span className="reviews-count">
-                                {product.averageRating.toFixed(1)} | {" "}
-                                {product.totalReviews} reviews
+                                {product.AverageRating.toFixed(1)} |{" "}
+                                {product.TotalReviews} reviews
                             </span>
                         </div>
                         <div className="seller-row">
                             Sold By:
                             <span className="seller-name">
                                 {" "}
-                                {product.storeName}
+                               {product.StoreName}
                             </span>
                         </div>
                         <div className="price">
-                            ${product.price}
+                            ${product.Price}
                         </div>
                         <p>
-                            {product.description}
+                           {product.description}
                         </p>
                         <div className="product-meta">
                             <div className="meta-item">
@@ -152,7 +147,7 @@ export default function ProductDetails() {
                                     Condition
                                 </span>
                                 <span>
-                                    {product.productCondition}
+                                    {product.ProductCondition}
                                 </span>
                             </div>
                             <div className="meta-item">
@@ -160,7 +155,7 @@ export default function ProductDetails() {
                                     Brand
                                 </span>
                                 <span>
-                                    {product.brand}
+                                   {product.Brand}
                                 </span>
                             </div>
                             <div className="meta-item">
@@ -168,27 +163,25 @@ export default function ProductDetails() {
                                     Category
                                 </span>
                                 <span>
-                                    {product.categoryName}
+                                   {product.CategoryName}
                                 </span>
                             </div>
                             <div className="meta-item">
                                 <span className="meta-label">
                                     Stock
                                 </span>
-                                <span>
-                                    Available stock {product.stock}
-                                </span>
+                                <span>Available stock: {product.Stock}</span>
                             </div>
-                            {product.attributes?.map((attr, index) => (
+                           {product.Attributes?.map((attr, index) => (
                                 <div
                                     className="meta-item"
                                     key={index}
                                 >
                                     <span className="meta-label">
-                                        {attr.attributeName}
+                                       {attr.AttributeName}
                                     </span>
                                     <span>
-                                        {attr.attributeValue}
+                                       {attr.AttributeValue}
                                     </span>
                                 </div>
                             ))}
@@ -198,11 +191,9 @@ export default function ProductDetails() {
                                 className="quantity-input"
                                 type="number"
                                 min="1"
-                                max={product.stock}
+                                max={product.Stock}
                                 value={quantity}
-                                onChange={(e) =>
-                                    setQuantity(e.target.value)
-                                }
+                                onChange={(e) => setQuantity(Number(e.target.value))}
                             />
                             <button className="add-cart-btn">
                                 Add to cart
@@ -214,16 +205,18 @@ export default function ProductDetails() {
             <div className="customer-row">
                 <div className="customer-reviews">
                     <h2>Store Reviews</h2>
-                    {reviews.length === 0 && (
+                   {reviews.length === 0 && (
                         <p>No reviews yet.</p>
                     )}
-                    {reviews.map((review) => (
-                        <div className="review-card" key={review.id}>
+                   {reviews.map((review) => (
+                        <div className="review-card" key={review.Id}>
                             <div className="review-top">
-                                <strong>{review.userName}</strong>
-                                <span>{renderStars(review.rating)}</span>
+                                <strong>{review.CustomerUserName}</strong>
+                                <span>{renderStars(review.Rating)}</span>
+                                <span>{review.ReviewDate}</span>
+                                <span>{}</span>
                             </div>
-                            <p>{review.comment}</p>
+                            <p>{review.ReviewText}</p>
                         </div>
                     ))}
                 </div>
@@ -237,19 +230,19 @@ export default function ProductDetails() {
                         <p>No questions yet.</p>
                     )}
                     {qnas.map((qna) => (
-                        <div className="qa-card" key={qna.id}>
+                        <div className="qa-card" key={qna.Id}>
                             <p>
-                                <strong>{qna.userName}:</strong>{" "}{qna.question}
+                                <strong>{qna.CustomerName}:</strong>{" "}{qna.Question}
                             </p>
-                            {qna.answer ? (
+                            {qna.Answer ? (
                                 <p className="answer">
-                                    <strong>{product.storeName}:</strong>{" "}{qna.answer}
+                                    <strong>{product.StoreName}:</strong>{" "}{qna.Answer}
                                 </p>
                             ) : (
                                 storeMode && (
                                     <div className="answer-form">
-                                        <textarea placeholder="Write answer..." value={answers[qna.id] || ""}onChange={(e) =>setAnswers(prev => ({...prev,[qna.id]:e.target.value}))}/>
-                                        <button onClick={() =>handleAnswerSubmit(qna.id)}>Post Answer</button>
+                                        <textarea placeholder="Write answer..." value={answers[qna.Id] || ""}onChange={(e) =>setAnswers(prev => ({...prev,[qna.Id]:e.target.value}))}/>
+                                        <button onClick={() =>handleAnswerSubmit(qna.Id)}>Post Answer</button>
                                     </div>
                                 )
                             )}
