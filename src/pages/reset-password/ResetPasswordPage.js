@@ -1,4 +1,3 @@
-// ResetPasswordPage.jsx
 import { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { resetPassword } from "./API/resetPasswordService";
@@ -16,8 +15,6 @@ export default function ResetPasswordPage() {
     const [done, setDone] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
-
-    // Invalid link — missing params
     if (!userId || !token) {
         return (
             <div className="rp-container">
@@ -107,7 +104,6 @@ export default function ResetPasswordPage() {
                                 {showConfirm ? "Hide" : "Show"}
                             </button>
                         </div>
-                        {/* Live match indicator */}
                         {form.confirmPassword && (
                             <span className={`rp-match ${form.newPassword === form.confirmPassword ? "match" : "no-match"}`}>
                                 {form.newPassword === form.confirmPassword ? "✓ Passwords match" : "✕ Passwords do not match"}

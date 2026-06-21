@@ -6,12 +6,11 @@
     align-items:center;
     padding:48px 16px;
     font-family:'Segoe UI',sans-serif;
-    color:#1a2e3b; 
+    color:#0745a9; 
 }
 .visual-identifier-logo{ 
     width:52px;
     height:52px;
-    background:#1a7aad; 
     color:#fff; 
     border-radius:50%; 
     font-size:22px; 
@@ -21,14 +20,19 @@
     justify-content:center; 
     margin-bottom:16px;
 }
+.visual-identifier-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 .visual-identifier-title{ 
 font-size:24px;
     font-weight:700;
-    color:#1a7aad;
+    color:#3b82f6;
     margin:0 0 6px;
     }
 .visual-identifier-sub{
-    color:#5a7a8a;
+    color:#3b82f6;
     font-size:14px; 
     margin:0 0 24px;
     text-align:center;
@@ -44,7 +48,7 @@ border-radius:12px;
     }
 
 .visual-identifier-dropzone:hover{
-    border-color:#1a7aad;
+    border-color:#3b82f6;
     background:#eaf4fb;
     }
 .visual-identifier-icon{
@@ -59,22 +63,22 @@ max-width:280px;
     }
 
 .visual-identifier-btn{
-    background:#1a7aad;
+    background:#3b82f6;
     color:#fff;
     border:none; 
     padding:11px 36px;
-    border-radius:30px; 
+    border-radius:20px; 
     font-size:15px;
-        font-weight:700; 
-        cursor:pointer; 
-        box-shadow:0 4px 14px rgba(26,122,173,0.3);
-        margin-bottom:24px;
-        }
+    font-weight:700; 
+    cursor:pointer; 
+    box-shadow:0 4px 14px rgba(39, 114, 183, 0.3);
+    margin-bottom:24px;
+}
 .visual-identifier-btn:hover{
-    background:#155f8a;
+    background:#2a5eb1;
     }
 .visual-identifier-loading{ 
-color:#1a7aad;
+color:#3b82f6;
     font-weight:600;
     margin:8px 0 24px; 
 }
@@ -87,7 +91,7 @@ color:#1a7aad;
 .visual-identifier-outcome-title{
     display:block;
     font-weight:700;
-    color:#1a7aad;
+    color:#3b82f6;
     font-size:15px;
         margin-bottom:6px;
         }
@@ -96,7 +100,7 @@ color:#1a7aad;
     color:#b0c8d8;
     }
 .visual-identifier-step--on{
-    color:#1a7aad;
+    color:#3b82f6;
     font-weight:700;
     }
 .visual-identifier-arrow{
@@ -104,7 +108,7 @@ color:#1a7aad;
     }
 
 .visual-identifier-value{
-    color:#1a2e3b;
+    color:#2262c9;
     font-size:14px; 
     margin:0 0 24px;
     text-align:center; 
@@ -118,7 +122,7 @@ color:#1a7aad;
     font-size:13px;
     }
 .visual-identifier-table th{ 
-color:#5a7a8a;
+color:rgb(99, 116, 124);
     font-weight:600;
     padding:8px 12px; 
     border-bottom:2px solid #e0eef5; 
@@ -133,7 +137,7 @@ padding:10px 12px;
 }
 .visual-identifier-search-btn{
     background:transparent; 
-    border:none; color:#1a7aad; 
+    border:none; color:#3b82f6; 
     font-weight:600; 
     cursor:pointer;
     font-size:13px;

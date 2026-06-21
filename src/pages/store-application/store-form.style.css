@@ -43,7 +43,6 @@ margin: 0;
 padding: 0;
 }
 
-/* ── Page background ── */
 .store-application-page {
 min-height: 100vh;
 background: #0a0f1e;
@@ -57,7 +56,6 @@ padding: 40px 20px 60px;
 font-family: 'DM Sans', sans-serif;
 }
 
-/* ── Header ── */
 .form-header {
 display: flex;
 align-items: center;
@@ -107,7 +105,6 @@ font-weight: 500;
 color: #374151;
 }
 
-/* ── Inputs & selects ── */
 .grid input,
 .grid select {
 width: 100%;
@@ -159,7 +156,6 @@ transition: background 0.15s;
 background: #e9edf5;
 }
 
-/* ── Location list & cards ── */
 .location-list {
 display: flex;
 flex-direction: column;
@@ -198,8 +194,6 @@ transition: background 0.15s;
 .location-card button:hover {
 background: #fee2e2;
 }
-
-/* ── Submit button ── */
 .submit-btn {
 display: block;
 width: 100%;

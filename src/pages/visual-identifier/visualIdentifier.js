@@ -2,17 +2,13 @@ import { useState, useRef } from "react";
 import React from "react";
 import { identifyProduct } from "./API/visualIdentifierService";
 import "./visualIdentifier.css";
-import logo from "../../assets/brand/logo.png";
+import logo from "../../assets/brand/Electronica_logo_no_background.png";
 import imageIcon from "../../assets/svg/image-icon.jpg";
-/*const MOCK_RESULT = {
-    type: "SuggestedMatches",
-    value: "Image is slightly blurry, results may vary.",
-    products: [
-        { name: "Samsung 980 Pro", brand: "Samsung", year: "2021", model: "MZ-V8P1T0B", score: "97%" },
-        { name: "Samsung 970 Evo Plus", brand: "Samsung", year: "2019", model: "MZ-V7S1T0B", score: "81%" },
-    ]
-};*/
+import { useAuth } from "../../setup/app-context-manager/AuthContext";
+import NavBar from "../../common/Navbar/Navbar.js";
+
 export default function ImageSearch() {
+    const { user,logout } = useAuth();
     const [preview, setPreview] = useState(null);
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -31,11 +27,16 @@ export default function ImageSearch() {
     };
     const showTable = result && (result.type === "ExactMatch" || result.type === "SuggestedMatches");
     return (
+        <>
+        <NavBar user={user} onLogout={logout} />
         <div className="visual-identifier-page">
             <div className="visual-identifier-logo"><img src={logo} alt="Logo" /></div>
             <h1 className="visual-identifier-title">Upload Image</h1>
             <p className="visual-identifier-sub">
-                {result ? "Agree to continue?" : "Just click the icon and choose the item image, find items quicker without typing"}
+                {result ? "" : "Just click the icon and choose the item image, find items quicker without typing"}
+            </p>
+            <p className="visual-identifier-sub">
+                Upload an image <strong>(JPEG, PNG, or WEBP) with a maximum size of 2 MB</strong><br />If the device has any visible text <strong>(like a model number or brand)</strong>, make sure it’s clearly shown in the image for more accurate identification
             </p>
             <div className="visual-identifier-dropzone" onClick={() => fileRef.current.click()} onDrop={e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); }} onDragOver={e => e.preventDefault()}>
                 {preview ? <img src={preview} alt="preview" className="visual-identifier-preview" /> : <span className="visual-identifier-icon"><img src={imageIcon} alt="Image Icon" /></span>}
@@ -67,5 +68,6 @@ export default function ImageSearch() {
                 </table>}
             </>}
         </div>
+        </>
     );
 }

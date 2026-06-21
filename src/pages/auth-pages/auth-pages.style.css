@@ -10,7 +10,7 @@
     height:100vh;
 }
 .login-left{
-    width:40%;
+    width:50%;
     background:#f6f6f6;
     display:flex;
     flex-direction:column;
@@ -76,7 +76,7 @@
     cursor:pointer;
 }
 .login-right{
-    width:60%;
+    width:50%;
     display:flex;
     justify-content:center;
     align-items:center;

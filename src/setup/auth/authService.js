@@ -10,7 +10,7 @@ export async function login(userIdentifier, password) {
     }
     const data = await loginApi(userIdentifier, password);
     if (!data.success) {
-        const error = new Error(data.message||"\Login failed. Please check your credentials and try again.");
+        const error = new Error(data.Message + data.Errors?.join(", ") || "Login failed. Please check your credentials and try again.");
         error.status = 401;
         throw error;
     }
@@ -27,14 +27,21 @@ export async function login(userIdentifier, password) {
 }
 
 export async function register(FullName,Email,UserName,Password,AccountType) {
-    if(!FullName || !Email || !UserName || !Password || !AccountType){
-        const error = new Error("All fields are required.");
-        error.status = 400;
+    try {
+        if(!FullName || !Email || !UserName || !Password || !AccountType){
+            const error = new Error("All fields are required.");
+            error.status = 400;
+            throw error;
+        }
+        const data = await registerApi({FullName,Email,UserName,Password,AccountType});
+
+        return data;
+    } catch (err) {
+        const error = new Error(err.message + err.errors?.join(", ") || "register failed. Please check your credentials and try again.");
+        console.error("Registration error:", err);
+        error.status = error.status || 400;
         throw error;
     }
-    const data = await registerApi({FullName,Email,UserName,Password,AccountType});
-
-    return data;
 }
 export async function StoreOwnerApplication(UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations) {
     if(!UserId || !StoreName || !OwnerName || !OwnerNationalID || !TRN || !Specialty || !RefundPolicy || !Locations){
@@ -44,7 +51,7 @@ export async function StoreOwnerApplication(UserId, StoreName, OwnerName, OwnerN
     }
     const data = await StoreOwnerApplicationApi({UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations});
     if(!data.success){
-        const error = new Error(data.message||"Form failed.");
+        const error = new Error(data.message + data.errors?.join(", ") || "Form failed.");
         error.status = 400;
         throw error;
     }

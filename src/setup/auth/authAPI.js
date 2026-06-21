@@ -1,6 +1,6 @@
 import {authStore} from "../../setup/app-context-manager/authStore.js";
+import { authFetch } from "../fetch.js";
 const API_URL = process.env.REACT_APP_API_URL+"/api/auth";
-
 export async function loginApi(userIdentifier , password) {
     const res = await fetch(`${API_URL}/login`, {
         method: "POST",
@@ -26,7 +26,7 @@ export async function registerApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(data.message||`Registration failed.`);
+        const error = new Error(data.message + data.errors?.join(", ") || `Registration failed.`);
         error.status = res.status;
         throw error;
     }
@@ -40,7 +40,7 @@ export async function StoreOwnerApplicationApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(data.message||`Form failed.`);
+        const error = new Error(data.message + data.errors?.join(", ") || `Form failed.`);
         error.status = res.status;
         throw error;
     }
@@ -75,11 +75,6 @@ export async function resetPasswordApi(params) {
         body: JSON.stringify(params),
     });
     const data = await res.json();
-    if (!res.ok) {
-        const error = new Error(data.message||`Reset password failed.`);
-        error.status = res.status;
-        throw error;
-    }
     return data;
 }
 export async function forgotPasswordApi(params) {
@@ -97,9 +92,8 @@ export async function forgotPasswordApi(params) {
     return data;
 }
 export async function logoutApi() {
-    await fetch(`${API_URL}/logout`, {
-        method: "DELETE",
-        credentials: "include",
+    await authFetch(`${API_URL}/logout`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
     });
 }

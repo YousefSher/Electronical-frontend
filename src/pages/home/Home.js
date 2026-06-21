@@ -7,10 +7,28 @@ import home_banner from "../../assets/images/Electronica_home_banner.jpg";
 import refurbishment_marketplace from "../../assets/images/refurbishment_marketplace.jpg";
 import store_trust from "../../assets/images/store_trust_score.jpg";
 import visual_identifier from "../../assets/images/visual_product_finder.jpg";
-import progress_circle from "../../assets/images/trust_score_progress_circle.jpg";
+import progress_circle from "../../assets/images/trust_score_progress_circle.png";
 import NavBar from "../../common/Navbar/Navbar.js";
+import ProductCard from "../../common/item-card/ProductCard.js";
+
 export default function Home(){
     const { user, logout } = useAuth();
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(false);
+    useEffect(() => {
+        async function fetch() {
+            setLoading(true);
+            try {
+                //const res = await getTopProducts(5);
+                //setProducts(res.products ?? []); 
+            } catch (err) {
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetch();
+    }, []);
     return (
         <>
         <NavBar user={user} onLogout={logout} />
@@ -23,11 +41,15 @@ export default function Home(){
                     </span>
                 </p>
             </div>
-            {/* <div className="section top-products">
+            <div className="section top-products">
                 <h2 className="title"><span>Top</span> Performing Products</h2>
                 <div className="grid">
+                    {products.length === 0
+                        ? <p className="product-search-empty">No products found.</p>
+                        : products.map(product => <ProductCard key={product.id} product={product} />)
+                    }
                 </div>
-            </div> */}
+            </div>
 
             <div className="section promo refurbishment-market" style={{backgroundImage: `url(${refurbishment_marketplace})`}}>
                 <div className="content">

@@ -7,6 +7,9 @@ import StoreApplicationStep2 from "../../pages/store-application/store-form.js";
 import ResetPasswordPage from "../../pages/reset-password/ResetPasswordPage.js";
 import ForgotPasswordPage from "../../pages/reset-password/FrogotPasswordPage.js";
 import MarketplacePage from "../../pages/product-search/product-search.js";
+import Home from "../../pages/home/Home.js";
+import StoreSearch from "../../pages/store-search/store-search.js";
+import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 export default function RoutesManager() {
     const Roles = {
         Admin: "Admin",
@@ -17,12 +20,23 @@ export default function RoutesManager() {
     return (
         <Routes>
             <Route path="/login" element={<Auth />} />
-            <Route path="/" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password"  element={<ResetPasswordPage />} />
             <Route path="/signup" element={<Auth />} />
             <Route path="/activate" element={<Auth />} />
             <Route path="/store/application-step2" element={<StoreApplicationStep2 />} />
+            <Route path="/store-search" element={<StoreSearch />} />
+            <Route path="/store-search/:searchText" element={<StoreSearch />} />
+            <Route path="/" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Home />
+                </ProtectedRoute>} 
+            />
+            <Route path="/home" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <Home />
+                </ProtectedRoute>} 
+            />
             <Route path="/profile" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <ProfilePage />
@@ -43,14 +57,14 @@ export default function RoutesManager() {
                     <Home />
                 </ProtectedRoute>} 
             />
-            {/* <Route path="/refurbishment-market" element={
-                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
-                    <RefurbishmentMarket />
-                </ProtectedRoute>} 
-            />
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <ImageSearch />
+                </ProtectedRoute>} 
+            />
+            {/* <Route path="/refurbishment-market" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <RefurbishmentMarket />
                 </ProtectedRoute>} 
             />
             <Route path="/messaging" element={

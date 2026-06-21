@@ -16,13 +16,13 @@ export default function Navbar({ user, onLogout }) {
     const [itemSearch, setItemSearch] = useState("");
     const navigate = useNavigate();
     function handleStoreSearch(e) {
-        if (e.key === "Enter" && storeSearch.trim()) {
+        if (e.key === "Enter") {
             navigate(`/store-search/${storeSearch.trim()}`);
         }
     }
     function handleItemSearch(e) {
-        if (e.key === "Enter" && itemSearch.trim()) {
-            navigate(`/search/${itemSearch.trim()}`);
+        if (e.key === "Enter") {
+            navigate(`/products/${itemSearch.trim()}`);
         }
     }
     return (
@@ -33,7 +33,7 @@ export default function Navbar({ user, onLogout }) {
                 </Link>
                 <div className="navbar-search-group">
                     <div className="navbar-search-box">
-                        <FontAwesomeIcon icon={faStore} className="navbar-search-icon" />
+                            <FontAwesomeIcon icon={faStore} className="navbar-search-icon" />
                         <input
                             type="text"
                             placeholder="Store Search"
@@ -55,30 +55,41 @@ export default function Navbar({ user, onLogout }) {
                 </div>
 
                 <div className="navbar-actions">
-                    <Link to="/upload-image" className="navbar-btn navbar-btn--blue">
+                    <Link to="/visual-finder" className="navbar-btn navbar-btn--blue">
                         <FontAwesomeIcon icon={faCamera} /> Upload Image
                     </Link>
+                    {user && (<>
                     <button className="navbar-btn navbar-btn--dark" onClick={onLogout}>
                         Log out
                     </button>
                     <Link to="/profile" className="navbar-btn navbar-btn--dark">
                         <FontAwesomeIcon icon={faUser} /> {user?.username ?? "Username"}
                     </Link>
+                    </>)}
+                    {!user && (
+                        <Link to="/login" className="navbar-btn navbar-btn--dark">
+                            Log In / Sign Up
+                        </Link>
+                    )}
                 </div>
             </div>
             <div className="navbar-bottom">
-                <Link to="/messaging/chatbot" className="navbar-pill"><span>#</span> Chat bot</Link>
-                <Link to="/discussions" className="navbar-pill"><span>#</span> Discussions</Link>
                 <Link to="/refurbishment-market" className="navbar-pill"><span>#</span> Refurbishment Market</Link>
-                <Link to="/messaging" className="navbar-pill"><span>#</span> Messaging</Link>
-                {user.role == "Admin" && (
-                    <Link to="/admin-panel" className="navbar-pill"><span>#</span> Admin Panel</Link>
+                {user && (
+                    <>
+                        <Link to="/messaging/chatbot" className="navbar-pill"><span>#</span> Chat bot</Link>
+                        <Link to="/discussions" className="navbar-pill"><span>#</span> Discussions</Link>
+                        <Link to="/messaging" className="navbar-pill"><span>#</span> Messaging</Link>
+                        {user.role == "Admin" && (
+                            <Link to="/admin-panel" className="navbar-pill"><span>#</span> Admin Panel</Link>
+                        )}
+                        {user.role == "StoreOwner" && (
+                            <Link to="/store-page" className="navbar-pill"><span>#</span> Store Page</Link>
+                        )}
+                        <Link to="/cart" className="navbar-pill"><FontAwesomeIcon icon={faCartShopping} />Cart</Link>
+                        <Link to="/inbox" className="navbar-pill"><FontAwesomeIcon icon={faBell} />Inbox</Link>
+                    </>
                 )}
-                {user.role == "StoreOwner" && (
-                    <Link to="/store-page" className="navbar-pill"><span>#</span> Store Page</Link>
-                )}
-                <Link to="/cart" className="navbar-pill"><FontAwesomeIcon icon={faCartShopping} />Cart</Link>
-                <Link to="/inbox" className="navbar-pill"><FontAwesomeIcon icon={faBell} />Inbox</Link>
             </div>
         </nav>
     );

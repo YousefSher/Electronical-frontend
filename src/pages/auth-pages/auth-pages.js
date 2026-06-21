@@ -34,6 +34,7 @@ export default function Auth(){
                 navigate(`/profile`);
                 resetForm();
             }else if (mode === "signup" && form.role === "StoreOwner"){
+                console.log("Submitting role:", form.role);
                 navigate("/store/application-step2", {
                     state: form
                 });

@@ -5,8 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "./profile.style.css";
 import Alert from "../../common/alert/Alert.js";
+import NavBar from "../../common/Navbar/Navbar.js";
 export default function ProfilePage() {
-    const { user, loading: authLoading } = useAuth();
+    const { user, loading: authLoading,logout } = useAuth();
     const navigate = useNavigate();
     const canEdit = !!user;
     const [editMode, setEditMode] = useState(false);
@@ -140,9 +141,9 @@ export default function ProfilePage() {
     if (!form) return <div className="profile-status error">Could not load profile.</div>;
 
     return (
+        <>
+        <NavBar user={user} logout = {logout} />
         <div className="profile-container">
-
-            {/* ── Header ── */}
             <div className="profile-header">
                 <div className="profile-avatar">
                     {form.fullName?.charAt(0).toUpperCase() || "?"}
@@ -194,7 +195,7 @@ export default function ProfilePage() {
                         <input
                             name="email"
                             value={form.email}
-                            disabled   // email is never editable
+                            disabled
                             type="email"
                         />
                     </div>
@@ -203,14 +204,12 @@ export default function ProfilePage() {
                         <input
                             name="creationDate"
                             value={form.creationDate}
-                            disabled   // creation date is never editable
+                            disabled
                             type="text"
                         />
                     </div>
                 </div>
             </div>
-
-            {/* ── Phone ── */}
             <div className="profile-section">
                 <h3 className="section-title">Phone Number</h3>
                 <div className="profile-field phone-field">
@@ -232,8 +231,6 @@ export default function ProfilePage() {
                     )}
                 </div>
             </div>
-
-            {/* ── Locations ── */}
             <div className="profile-section">
                 <div className="section-header">
                     <h3 className="section-title">Saved Locations</h3>
@@ -284,8 +281,6 @@ export default function ProfilePage() {
                     <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields = {false} />
                 )}
             </div>
-
-            {/* ── Actions ── */}
             <div className="profile-actions">
                 {canEdit && (
                     <>
@@ -312,5 +307,6 @@ export default function ProfilePage() {
                 )}
             </div>
         </div>
+        </>
     );
 }

@@ -141,12 +141,9 @@ return (
         </button>
     </div>
 
-    {/* Card */}
     <div className="admin-panel__card">
         <StatusBanner type="error"   message={error}      />
         <StatusBanner type="success" message={successMsg} />
-
-        {/* Skeleton while first load */}
         {loading && requests.length === 0 ? (
         Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="admin-panel__skeleton-row" />

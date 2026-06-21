@@ -29,15 +29,7 @@ export async function updateItemQuantity(productId, quantity) {
         throw { message: error.message || "Error thrown while updating item", status: error.status };
     }
 }
-/*
-update and get
-public class CartResponse
-    {
-        public string CartId { get; set; } = string.Empty;
-        public List<CartItemResponse> Items { get; set; } = new();
-        public decimal TotalPrice { get; set; }
-    }
-*/
+
 export async function clearCart() {
     try {
         const res = await ClearCartApi();

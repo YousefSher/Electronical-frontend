@@ -101,6 +101,7 @@ body{
 }
 .btn:hover{ background: #3b82f6; color: #ffffff; }
 .btn{ border: 1.5px solid #3b82f6; color: #3b82f6; }
+
 @media (max-width: 600px){
     .logo{ font-size: 34px; }
     .logo .e-badge{ width: 38px; height: 38px; font-size: 24px; }

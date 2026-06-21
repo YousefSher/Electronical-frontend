@@ -55,7 +55,6 @@
     color: #9ca3af;
 }
 
-/* ── Actions ── */
 .navbar-actions {
     display: flex;
     align-items: center;
@@ -93,10 +92,11 @@
     color: #ffffff;
 }
 
-/* ── Bottom row ── */
+
 .navbar-bottom {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     padding: 10px 24px;
     flex-wrap: wrap;
