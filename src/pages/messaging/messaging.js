@@ -207,7 +207,7 @@ function NotificationDetail({ notification }) {
 
 // ─── Chat panel ───────────────────────────────────────────────────────────────
 
-function ChatPanel({ conversation, currentUserId, incomingMessage }) {
+function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMessage }) {
     const [messages, setMessages] = useState([]);
     const [messageInput, setMessageInput] = useState("");
     const [loading, setLoading] = useState(false);
@@ -226,7 +226,7 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
         const messageExists = messages.some(msg =>
             msg.content === incomingMessage.message &&
             msg.sender === incomingMessage.senderId &&
-            Math.abs(new Date(msg.timestamp).getTime() - new Date(incomingMessage.sentDate || Date.now()).getTime()) < 1000
+            Math.abs(new Date(msg.timestamp + 'Z').getTime() - new Date(incomingMessage.sentDate + 'Z' || Date.now()).getTime()) < 1000
         );
 
         if (messageExists) return;
@@ -241,7 +241,10 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
         }], currentUserId)[0];
 
         setMessages(prev => [...prev, newMessage]);
-    }, [incomingMessage, conversation, currentUserId, messages]);
+
+        // Clear incomingMessage after processing to prevent duplicates on tab switch
+        setIncomingMessage(null);
+    }, [incomingMessage, conversation, currentUserId, messages, setIncomingMessage]);
 
     useEffect(() => {
         if (!conversation) return;
@@ -267,6 +270,13 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
         }
         loadConversation();
     }, [conversation?.otherUserId, currentUserId]);
+
+    // Clear incomingMessage when conversation changes to prevent duplicates on tab switch
+    useEffect(() => {
+        if (!conversation) {
+            setIncomingMessage(null);
+        }
+    }, [conversation, setIncomingMessage]);
 
     function normalizeMessages(raw, userId) {
         return (raw || []).map((msg) => ({
@@ -412,7 +422,7 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
                         <div className="chat-bubble">
                             <p>{msg.content}</p>
                             <span className="chat-bubble-time">
-                                {new Date(msg.timestamp).toLocaleTimeString([], {
+                                {new Date(msg.timestamp.endsWith('Z') ? msg.timestamp : msg.timestamp + 'Z').toLocaleTimeString([], {
                                     hour: "2-digit",
                                     minute: "2-digit",
                                 })}
@@ -622,6 +632,7 @@ export default function MessagingPage() {
                         conversation={selectedConversation}
                         currentUserId={user?.userId}
                         incomingMessage={incomingMessage}
+                        setIncomingMessage={setIncomingMessage}
                     />
                 ) : (
                     <NotificationDetail notification={selectedNotification} />
