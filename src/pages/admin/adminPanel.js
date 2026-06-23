@@ -210,7 +210,7 @@ return (
     </div>
     <div class="admin-panel-card">
         <div class="banner">
-            <!-- alert -->
+            {/* <!-- alert --> */}
         </div>
         <table>
             <thead>
