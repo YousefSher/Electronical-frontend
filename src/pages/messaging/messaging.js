@@ -347,6 +347,8 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
         } catch (err) {
             console.error("Failed to send:", err);
             setMessages((prev) => prev.filter((m) => m.id !== tempId));
+            // Show error message to user
+            alert(err.message || "Failed to send message");
         }
     }
     function handleKeyDown(e) {

@@ -28,6 +28,37 @@ export async function authFetch(url, options = {}) {
 
     // Handle token expiration (401 or 403)
     if (response.status === 401 || response.status === 403) {
+        // Check if this is a business logic restriction (not auth failure)
+        // by reading the error message from the response
+        try {
+            const errorText = await response.text();
+            const errorData = JSON.parse(errorText);
+            const errorMessage = errorData.message || errorData.Message || "";
+
+            // If the error message indicates a business logic restriction (not auth issue),
+            // don't try to refresh token - just return the error response
+            const businessLogicErrors = [
+                "cannot message",
+                "not allowed",
+                "permission denied",
+                "restricted",
+                "order",
+                "30 days"
+            ];
+
+            const isBusinessLogicError = businessLogicErrors.some(keyword =>
+                errorMessage.toLowerCase().includes(keyword)
+            );
+
+            if (isBusinessLogicError) {
+                // Return the original response with the error message
+                return response;
+            }
+        } catch (e) {
+            // If we can't parse the error, proceed with token refresh
+            console.log("Could not parse error response, proceeding with token refresh");
+        }
+
         // Prevent multiple simultaneous refresh attempts
         if (isRefreshing) {
             // Wait for the current refresh to complete
