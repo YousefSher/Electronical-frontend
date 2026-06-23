@@ -17,7 +17,8 @@ import "./messaging.style.css";
 
 function timeAgo(dateStr) {
     if (!dateStr) return "";
-    const date = new Date(dateStr);
+    // Append 'Z' to treat the date as UTC (backend sends UTC time)
+    const date = new Date(dateStr + 'Z');
     const now = new Date();
     const diff = now.getTime() - date.getTime();
     const mins = Math.floor(diff / 60000);
@@ -187,7 +188,7 @@ function NotificationDetail({ notification }) {
                 <div className="notification-detail-info">
                     <h2 className="notification-detail-title">{notification.title}</h2>
                     <p className="notification-detail-time">
-                        {notification.createdDate ? new Date(notification.createdDate).toLocaleString() : ""}
+                        {notification.createdDate ? new Date(notification.createdDate + 'Z').toLocaleString() : ""}
                     </p>
                 </div>
             </div>
