@@ -34,6 +34,7 @@ export default function Auth(){
     function updateField(e){
         setForm({...form, [e.target.name]: e.target.value});
     }
+
     async function handleSubmit(e){
         e.preventDefault();
         try {
@@ -44,16 +45,13 @@ export default function Auth(){
                 navigate(`/profile`);
                 resetForm();
             }else if (mode === "signup" && form.role === "StoreOwner"){
-                console.log("Submitting role:", form.role);
-                let registeredUser;
-                try {
-                    registeredUser = await register(step1Data.fullName, step1Data.email, step1Data.username, step1Data.password, step1Data.role);
-                    setTimeout(() => navigate("/store/application-step2", {
-                        state: { form, registeredUser }
-                    }), 2000);
-                } catch (error) {
-                    setAlertData({ message: "Error registering: " + (error.message || ""), statusCode: error.status || 500, id: Date.now() });
-                }
+                registeredUser = await register(form.fullName, form.email, form.username, form.password, form.role);
+                const userData = await login(form.email, form.password); 
+                setUserData(userData);
+                setToken(userData.jwt);
+                setAlertData({ message: "Account created! Redirecting to store application...", statusCode: 200, id: Date.now() });
+                resetForm();
+                setTimeout(() => navigate("/application-step"), 1000);
             }else if(mode === "signup" && form.role === "Customer"){
                 await register(form.fullName, form.email, form.username, form.password, form.role);
                     setAlertData({ message: "Registration successful! Please check your email.", statusCode: 200, id: Date.now() });

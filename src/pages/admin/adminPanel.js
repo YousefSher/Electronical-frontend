@@ -45,7 +45,9 @@ const [loading, setLoading]= useState(false);
 const [actionLoading, setActionLoading] = useState(null);
 const [page, setPage] = useState(1);
 const [totalCount, setTotalCount]= useState(0);
+const [totalUsers, setTotalUsers]= useState(0);
 const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+const totalUsersPages = Math.ceil(totalUsers / PAGE_SIZE);
 
 const fetchRequests = useCallback(async (targetPage) => {
     setLoading(true);
@@ -71,7 +73,7 @@ const fetchUsers = useCallback(async (targetPage) => {
     try {
         const data = await getPendingRequest(targetPage, PAGE_SIZE);
         setRequests(data);
-        setTotalCount(data.length?? 0);
+        setTotalUsers(data.length?? 0);
     } catch (err) {
         setAlertData({ 
             message: err.message|| "Failed to load pending requests.",
