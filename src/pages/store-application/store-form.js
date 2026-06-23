@@ -11,12 +11,9 @@ export default function StoreApplicationStep2(){
     const location = useLocation();
     const navigate = useNavigate();
     const { user } = useAuth();
-    
     const [alertData, setAlertData] = useState(null);
     const [locations, setLocations] = useState([]);
     const [mapOpen, setMapOpen] = useState(false);
-    
-    // ✅ All camelCase to match input names
     const [form, setForm] = useState({
         storeName: "",
         ownerName: user?.username || "",
@@ -25,29 +22,23 @@ export default function StoreApplicationStep2(){
         speciality: "",
         refundPolicy: ""
     });
-
     const registeredUser = location.state?.registeredUser;
     const userId = user?.userId || registeredUser?.UserId;
-
     useEffect(() => {
         if (user === null && registeredUser === undefined) {
             const timer = setTimeout(() => navigate("/login"), 1000);
             return () => clearTimeout(timer);
         }
     }, [user, registeredUser, navigate]);
-
     function updateField(e){
         setForm({ ...form, [e.target.name]: e.target.value });
     }
-
     function addLocation(location) {
         setLocations(prev => [...prev, location]);
     }
-
     function removeLocation(index){
         setLocations(prev => prev.filter((_, i) => i !== index));
     }
-
     async function handleSubmit(e){
         e.preventDefault();
 
@@ -55,29 +46,22 @@ export default function StoreApplicationStep2(){
             setAlertData({ message: "Please add at least one location", statusCode: 400, id: Date.now() });
             return;
         }
-
-        // ✅ Format locations with correct field names
         const formattedLocations = locations.map(loc => ({
             latitude: loc.latitude,
             longitude: loc.longitude,
             openingTime: loc.openingTime.length === 5 ? loc.openingTime + ":00" : loc.openingTime,
             closingTime: loc.closingTime.length === 5 ? loc.closingTime + ":00" : loc.closingTime
         }));
-
-        // ✅ Payload with correct casing to match backend DTO
         const payload = {
             UserId: userId,
             StoreName: form.storeName,
             OwnerName: form.ownerName,
             OwnerNationalID: form.nationalId,
             TRN: form.trn,
-            Specialty: parseInt(form.speciality),  // ✅ convert to number
+            Specialty: parseInt(form.speciality),
             RefundPolicy: form.refundPolicy,
             Locations: formattedLocations
         };
-
-        console.log("SENDING:", payload);
-
         try {
             await StoreOwnerApplication(
                 payload.UserId,
@@ -109,12 +93,10 @@ export default function StoreApplicationStep2(){
             {alertData && (
                 <Alert statusCode={alertData.statusCode} message={alertData.message} key={alertData.id} />
             )}
-
             <div className="form-header">
                 <img src={logo} alt="logo"/>
                 <p>Fill up the Store application form to become a partner and create the account!</p>
             </div>
-
             <form className="store-form" onSubmit={handleSubmit}>
                 <div className="grid">
                     <div>
