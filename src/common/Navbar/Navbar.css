@@ -121,3 +121,21 @@
 .navbar-pill:hover {
     background: #1f2937;
 }
+
+.navbar-pill--highlight {
+    background: #dc2626;
+    animation: pulse 2s infinite;
+}
+
+.navbar-pill--highlight:hover {
+    background: #b91c1c;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+    }
+}

@@ -52,7 +52,7 @@ export async function refreshAccessTokenApi() {
         method: "POST",
         credentials: "include"
     });
-    const text = await refreshRes.text(); 
+    const text = await refreshRes.text();
     let data;
     try {
         data = JSON.parse(text);
@@ -60,7 +60,10 @@ export async function refreshAccessTokenApi() {
         throw new Error("Invalid JSON from server");
     }
     if (!refreshRes.ok) {
-        authStore.clear();
+        // Only clear auth store on 401/403 (session expired), not on 400 (no refresh token)
+        if (refreshRes.status === 401 || refreshRes.status === 403) {
+            authStore.clear();
+        }
         const error = new Error(data?.message || "Error refreshing token");
         error.status = refreshRes.status;
         throw error;
