@@ -36,11 +36,20 @@ export async function StoreOwnerApplicationApi(params) {
     const res = await fetch(`${API_URL}/register/store-owner`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(params),
+        body: JSON.stringify({
+            UserId: params.UserId,
+            StoreName: params.StoreName,
+            OwnerName: params.OwnerName,
+            OwnerNationalID: params.OwnerNationalID,
+            TRN: params.TRN,
+            Specialty: params.Specialty,
+            RefundPolicy: params.RefundPolicy,
+            Locations: params.Locations
+        }),
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(data.message + data.errors?.join(", ") || `Form failed.`);
+        const error = new Error(JSON.stringify(data));
         error.status = res.status;
         throw error;
     }

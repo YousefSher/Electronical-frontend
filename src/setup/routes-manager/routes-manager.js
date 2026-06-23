@@ -10,6 +10,12 @@ import MarketplacePage from "../../pages/product-search/product-search.js";
 import Home from "../../pages/home/Home.js";
 import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
+import Messaging from "../../pages/messaging/messaging.js";
+// import RefurbishmentMarket from "../../pages/refurbishment-market/RefurbishmentMarket.js";
+// import DiscussionBoard from "../../pages/discussion-board/DiscussionBoard.js";
+// import Cart from "../../pages/cart/Cart.js";
+// import Inbox from "../../pages/inbox/Inbox.js";
+// import StorePage from "../../pages/store-page/StorePage.js";
 export default function RoutesManager() {
     const Roles = {
         Admin: "Admin",
@@ -62,15 +68,15 @@ export default function RoutesManager() {
                     <ImageSearch />
                 </ProtectedRoute>} 
             />
-            {/* <Route path="/refurbishment-market" element={
-                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
-                    <RefurbishmentMarket />
-                </ProtectedRoute>} 
-            />
             <Route path="/messaging" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <Messaging />
                 </ProtectedRoute>}  
+            />
+            {/* <Route path="/refurbishment-market" element={
+                <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
+                    <RefurbishmentMarket />
+                </ProtectedRoute>} 
             />
             <Route path="/messaging/:chat" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>

@@ -19,4 +19,9 @@ export async function MarkAsReadApi(OtherUserId) {
         method: "PUT"
     });
 }
-
+export async function AskBotApi(Prompt,IsNewChat) {
+    return authFetch(`${API_URL}/ask`, {
+        method: "POST",
+        body: JSON.stringify({ Prompt, IsNewChat })
+    });
+}

@@ -56,3 +56,34 @@ export async function MarkAsRead(otherUserId) {
         throw err;
     }
 }
+export async function ChatBotConversation(Prompt, IsNewChat) {
+    try {
+        const response = await AskBotApi(Prompt, IsNewChat);
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            const error = new Error(data.message || "Failed to get bot conversation");
+            error.status = response.status;
+            throw error;
+        }
+        return data.data;
+    } catch (err) {
+        throw err;
+    }
+}
+/*
+returns
+public class AIRecommendationResponse
+{
+    public string ExplanationText { get; set; } = string.Empty;
+    List<RecommendedProductDto> Recommendations;
+}
+public class RecommendedProductDto
+{
+    public String Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string? Brand { get; set; }
+    public decimal Price { get; set; }
+    public decimal? Rating { get; set; }
+    public List<string> Specs { get; set; } = new();
+}
+*/

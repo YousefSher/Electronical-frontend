@@ -1,36 +1,51 @@
-import { useState } from "react";
-import {LocationPicker} from "./components/location-picker.js";
+import { useState, useEffect } from "react";
+import { LocationPicker } from "./components/location-picker.js";
 import logo from "../../assets/brand/logo.png";
 import { useLocation, useNavigate } from "react-router-dom";
-import { register, StoreOwnerApplication } from "../../setup/auth/authService.js";
+import { StoreOwnerApplication } from "../../setup/auth/authService.js";
 import Alert from "../../common/alert/Alert.js";
+import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import "./store-form.style.css";
+
 export default function StoreApplicationStep2(){
     const location = useLocation();
-    const step1Data = location.state;
     const navigate = useNavigate();
+    const { user } = useAuth();
+    
     const [alertData, setAlertData] = useState(null);
     const [locations, setLocations] = useState([]);
+    const [mapOpen, setMapOpen] = useState(false);
+    
+    // ✅ All camelCase to match input names
     const [form, setForm] = useState({
-        storeName: step1Data?.username ?? "",
-        ownerName: step1Data?.fullName ?? "",
+        storeName: "",
+        ownerName: user?.username || "",
         nationalId: "",
-        TRN: "",
+        trn: "",
         speciality: "",
         refundPolicy: ""
     });
-    const [mapOpen, setMapOpen] = useState(false);
-    if (!step1Data) {
-        navigate("/auth");
-        return null;
-    }
+
+    const registeredUser = location.state?.registeredUser;
+    const userId = user?.userId || registeredUser?.UserId;
+
+    useEffect(() => {
+        if (user === null && registeredUser === undefined) {
+            const timer = setTimeout(() => navigate("/login"), 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [user, registeredUser, navigate]);
 
     function updateField(e){
-        setForm({...form, [e.target.name]: e.target.value});
+        setForm({ ...form, [e.target.name]: e.target.value });
     }
 
     function addLocation(location) {
         setLocations(prev => [...prev, location]);
+    }
+
+    function removeLocation(index){
+        setLocations(prev => prev.filter((_, i) => i !== index));
     }
 
     async function handleSubmit(e){
@@ -41,72 +56,134 @@ export default function StoreApplicationStep2(){
             return;
         }
 
-        let registeredUser;
-        try {
-            registeredUser = await register(step1Data.fullName, step1Data.email, step1Data.username, step1Data.password, step1Data.role);
-        } catch (error) {
-            setAlertData({ message: "Error registering: " + (error.message || ""), statusCode: error.status || 500, id: Date.now() });
-            return;
-        }
+        // ✅ Format locations with correct field names
+        const formattedLocations = locations.map(loc => ({
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+            openingTime: loc.openingTime.length === 5 ? loc.openingTime + ":00" : loc.openingTime,
+            closingTime: loc.closingTime.length === 5 ? loc.closingTime + ":00" : loc.closingTime
+        }));
+
+        // ✅ Payload with correct casing to match backend DTO
+        const payload = {
+            UserId: userId,
+            StoreName: form.storeName,
+            OwnerName: form.ownerName,
+            OwnerNationalID: form.nationalId,
+            TRN: form.trn,
+            Specialty: parseInt(form.speciality),  // ✅ convert to number
+            RefundPolicy: form.refundPolicy,
+            Locations: formattedLocations
+        };
+
+        console.log("SENDING:", payload);
 
         try {
-            await StoreOwnerApplication(registeredUser.UserId, form.storeName, form.ownerName, form.nationalId, form.TRN, form.speciality, form.refundPolicy, locations);
-            setAlertData({ message: "Registration successful! Please check your email to activate your account.", statusCode: 200, id: Date.now() });
+            await StoreOwnerApplication(
+                payload.UserId,
+                payload.StoreName,
+                payload.OwnerName,
+                payload.OwnerNationalID,
+                payload.TRN,
+                payload.Specialty,
+                payload.RefundPolicy,
+                payload.Locations
+            );
+            setAlertData({ 
+                message: "Registration successful! Please check your email to activate your account.", 
+                statusCode: 200, 
+                id: Date.now() 
+            });
+            setTimeout(() => navigate("/"), 2000);
         } catch (error) {
-            setAlertData({ message: "Error submitting application: " + (error.message || ""), statusCode: error.status || 500, id: Date.now() });
+            setAlertData({ 
+                message: error.message,
+                statusCode: error.status || 500, 
+                id: Date.now() 
+            });
         }
-    }
-
-    function removeLocation(index){
-        setLocations(prev => prev.filter((_, i) => i !== index));
     }
 
     return(
         <div className="store-application-page">
             {alertData && (
-                <Alert
-                    statusCode={alertData.statusCode}
-                    message={alertData.message}
-                    key={alertData.id}
-                />
+                <Alert statusCode={alertData.statusCode} message={alertData.message} key={alertData.id} />
             )}
 
             <div className="form-header">
                 <img src={logo} alt="logo"/>
-                <p>Fill up the Store application form to become a partner and create the account !</p>
+                <p>Fill up the Store application form to become a partner and create the account!</p>
             </div>
+
             <form className="store-form" onSubmit={handleSubmit}>
                 <div className="grid">
                     <div>
                         <label>Store name</label>
-                        <input name="storeName" placeholder="Store name" onChange={updateField} required type="text" maxLength={50} value={form.storeName}/>
+                        <input 
+                            name="storeName" 
+                            placeholder="Store name" 
+                            onChange={updateField} 
+                            required 
+                            type="text" 
+                            maxLength={50} 
+                            value={form.storeName}
+                        />
                     </div>
                     <div>
                         <label>Owner name</label>
-                        <input name="ownerName" placeholder="Owner name" onChange={updateField} required type="text" maxLength={50} value={form.ownerName}/>
+                        <input 
+                            name="ownerName" 
+                            placeholder="Owner name" 
+                            onChange={updateField} 
+                            required 
+                            type="text" 
+                            maxLength={50} 
+                            value={form.ownerName}
+                        />
                     </div>
                     <div>
-                        <label>Owner national Id</label>
-                        <input name="nationalId" placeholder="Owner national id" required type="number" length="14" onChange={updateField} value={form.nationalId}/>
+                        <label>Owner national ID</label>
+                        <input 
+                            name="nationalId" 
+                            placeholder="14-digit ID" 
+                            onChange={updateField} 
+                            required 
+                            type="text" 
+                            maxLength={14} 
+                            value={form.nationalId}
+                        />
                     </div>
                     <div>
                         <label>Tax Registration Number</label>
-                        <input name="TRN" placeholder="Tax Registration Number" required type="number" length="9" onChange={updateField} value={form.TRN}/>
+                        <input 
+                            name="trn" 
+                            placeholder="9-digit TRN" 
+                            onChange={updateField} 
+                            required 
+                            type="text" 
+                            maxLength={9} 
+                            value={form.trn}
+                        />
                     </div>
                     <div>
                         <label>Speciality</label>
-                        <select name="speciality" value={form.speciality} onChange={updateField} required>
+                        <select 
+                            name="speciality" 
+                            value={form.speciality} 
+                            onChange={updateField} 
+                            required
+                        >
                             <option value="" disabled>Select speciality</option>
-                            <option value={0}>New</option>
-                            <option value={1}>Refurbished</option>
-                            <option value={2}>Accessories</option>
+                            <option value="0">New</option>
+                            <option value="1">Refurbished</option>
+                            <option value="2">Both</option>
                         </select>
                     </div>
                     <div>
-                        <label>Location</label>
-                        <button
-                            type="button"
-                            className="location-btn"
+                        <label>Locations</label>
+                        <button 
+                            type="button" 
+                            className="location-btn" 
                             onClick={() => setMapOpen(true)}
                         >
                             Add Location
@@ -116,7 +193,12 @@ export default function StoreApplicationStep2(){
                                 <div key={index} className="location-card">
                                     <p>{loc.latitude.toFixed(4)}, {loc.longitude.toFixed(4)}</p>
                                     <p>{loc.openingTime} - {loc.closingTime}</p>
-                                    <button onClick={() => removeLocation(index)}>Remove</button>
+                                    <button 
+                                        type="button" 
+                                        onClick={() => removeLocation(index)}
+                                    >
+                                        Remove
+                                    </button>
                                 </div>
                             ))}
                         </div>
@@ -127,25 +209,25 @@ export default function StoreApplicationStep2(){
                             name="refundPolicy"
                             placeholder="Describe your store's refund policy..."
                             onChange={updateField}
-                            required
                             maxLength={500}
                             rows={4}
+                            value={form.refundPolicy}
                         />
                     </div>
                 </div>
 
-                <button className="submit-btn">
+                <button type="submit" className="submit-btn">
                     Send Form
                 </button>
             </form>
 
-            {mapOpen &&
+            {mapOpen && (
                 <LocationPicker
                     onSave={addLocation}
                     onClose={() => setMapOpen(false)}
                     timeFields={true}
                 />
-            }
+            )}
         </div>
     );
 }

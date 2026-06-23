@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, Link,useLocation } from "react-router-dom";
 import "./auth-pages.style.css";
 import logo from "./../../assets/brand/logo.png";
 import authImage from "./../../assets/images/login_back.png";
@@ -7,6 +7,7 @@ import { login,register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
 export default function Auth(){
+    const location = useLocation();
     const { setUserData, setToken, user } = useAuth();
     const navigate = useNavigate();
     const [mode, setMode] = useState("login");
@@ -18,6 +19,15 @@ export default function Auth(){
         username: "",
         password: ""
     });
+    const step1Data = location.state?.step1Data;
+    const alertR = location.state?.alertData;
+    useEffect(() => {
+        if (alertR) setAlertData(alertR);
+        if (step1Data) {
+            setForm({...step1Data});
+            setMode("signup");
+        }
+    }, []);
     function resetForm(){
         setForm({ role: "Customer", fullName: "", email: "", username: "", password: "" });
     }
@@ -35,10 +45,15 @@ export default function Auth(){
                 resetForm();
             }else if (mode === "signup" && form.role === "StoreOwner"){
                 console.log("Submitting role:", form.role);
-                navigate("/store/application-step2", {
-                    state: form
-                });
-                resetForm();
+                let registeredUser;
+                try {
+                    registeredUser = await register(step1Data.fullName, step1Data.email, step1Data.username, step1Data.password, step1Data.role);
+                    setTimeout(() => navigate("/store/application-step2", {
+                        state: { form, registeredUser }
+                    }), 2000);
+                } catch (error) {
+                    setAlertData({ message: "Error registering: " + (error.message || ""), statusCode: error.status || 500, id: Date.now() });
+                }
             }else if(mode === "signup" && form.role === "Customer"){
                 await register(form.fullName, form.email, form.username, form.password, form.role);
                     setAlertData({ message: "Registration successful! Please check your email.", statusCode: 200, id: Date.now() });
@@ -86,8 +101,7 @@ export default function Auth(){
                                 <select
                                 required
                                     name="role"
-                                    onChange={updateField}
-                                    defaultValue="Customer"
+                                    value={form.role} onChange={updateField}
                                 >
                                     <option value="Customer">Customer</option>
                                     <option value="StoreOwner">Store Owner</option>
@@ -96,6 +110,7 @@ export default function Auth(){
                                 <input
                                 required
                                     name="fullName"
+                                    value={form.fullName}
                                     placeholder="Full name"
                                     onChange={updateField}
                                 />
@@ -105,6 +120,7 @@ export default function Auth(){
                                     type="email"
                                     name="email"
                                     placeholder="Email Address"
+                                    value={form.email}
                                     onChange={updateField}
                                 />
                                 <label>Username</label>
@@ -112,6 +128,7 @@ export default function Auth(){
                                 required
                                     name="username"
                                     placeholder="Username"
+                                    value={form.username}
                                     onChange={updateField}
                                 />
                             </>
@@ -119,15 +136,16 @@ export default function Auth(){
                         {mode === "login" && (
                             <input
                                 name="email"
+                                value={form.email}
                                 placeholder="Enter your username or email"
                                 onChange={updateField}
                             />
                         )}
                         <label>Password</label>
                         <input
-                        required
                             type="password"
                             name="password"
+                            value={form.password}
                             placeholder="Password"
                             onChange={updateField}
                         />
