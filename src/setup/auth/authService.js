@@ -46,11 +46,13 @@ export async function register(FullName,Email,UserName,Password,AccountType) {
 export async function StoreOwnerApplication(UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations) {
     if(!UserId || !StoreName || !OwnerName || !OwnerNationalID || !TRN || !Specialty || !RefundPolicy || !Locations){
         const error = new Error("All fields are required.");
+        console.error("All fields are required.");
         error.status = 400;
         throw error;
     }
-    const data = await StoreOwnerApplicationApi({UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations});
+    const data = await StoreOwnerApplicationApi(UserId, StoreName, OwnerName, OwnerNationalID, TRN, Specialty, RefundPolicy, Locations);
     if(!data.success){
+        console.error("Full error1:", data);
         const error = new Error(data.message + data.errors?.join(", ") || "Form failed.");
         error.status = 400;
         throw error;

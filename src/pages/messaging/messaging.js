@@ -213,7 +213,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
     const [hasMore, setHasMore] = useState(false);
     const [nextCursor, setNextCursor] = useState({ id: null, date: null });
     const messagesEndRef = useRef(null);
-
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
@@ -316,7 +315,7 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
         setMessages((prev) => [...prev, optimistic]);
         const text = messageInput;
         setMessageInput("");
-
+        setLoading(true);
         try {
             const resp = await SendMessage(conversation.otherUserId, text);
             setMessages((prev) =>
@@ -339,7 +338,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage }) {
             setMessages((prev) => prev.filter((m) => m.id !== tempId));
         }
     }
-
     function handleKeyDown(e) {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();

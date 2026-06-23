@@ -63,7 +63,7 @@ export default function StoreSearch() {
                         <option value="">All Specialties</option>
                         <option value="New">New</option>
                         <option value="Refurbished">Refurbished</option>
-                        <option value="Accessories">Accessories</option>
+                        <option value="Both">Accessories</option>
                     </select>
                 </div>
                 <div className="product-search-filter-group">
