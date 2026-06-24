@@ -1,12 +1,10 @@
 import { activateApi } from "./activateApi";
-export async function activateApi(userId, activationToken){
+export async function activate(userId, activationToken){
     const response = await activateApi(userId, activationToken);
-    const data = await response.json();
-    if (!response.ok || data.success === false){
-        const message =
-            data.message ||
-            data.errors?.[0]?.message ||
-            "Failed to activate account";
+    const text = await response.text();
+    console.log(text);
+    if (!response.ok || response.success === false){
+        const message = text || "Failed to activate account";
         throw new Error(`${response.status}: ${message}`);
     }
 
