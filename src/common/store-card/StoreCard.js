@@ -1,8 +1,8 @@
 import "./StoreCard.style.css";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faStar, faPhone, faLocationDot} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faStar, faPhone, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import ProgressCircle from "../progress-circle/progress.js";
-export default function StoreCard({ store }){
+export default function StoreCard({ store }) {
     const {
         StoreId,
         Name,
@@ -32,7 +32,7 @@ export default function StoreCard({ store }){
                         <FontAwesomeIcon icon={faStar} /> {AverageRating}
                     </span>
                     <div className="store-card-trust-score">
-                        <ProgressCircle progress = {TrustScore} size ={10}/>
+                        <ProgressCircle progress={TrustScore} size={10} />
                     </div>
                 </div>
                 <div className="store-card-row">

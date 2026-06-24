@@ -1,39 +1,41 @@
-.pc-card{
-    background: #1a1a1a;
+/* ProductCard — Light Theme */
+.pc-card {
+    background: #fff;
     border-radius: 14px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    border: 1px solid #2a2a2a;
+    border: 1px solid #e2e8f0;
     transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
 }
-.pc-card:hover{
+.pc-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    box-shadow: 0 8px 24px rgba(37,99,235,0.10);
+    border-color: #bfdbfe;
 }
-.pc-image-wrap{
+.pc-image-wrap {
     position: relative;
     width: 100%;
     aspect-ratio: 16/10;
     overflow: hidden;
-    background: #111;
+    background: #f1f5f9;
 }
-.pc-image{
+.pc-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform 0.3s ease;
 }
-.pc-card:hover .pc-image{
-    transform: scale(1.04);
-}
-.pc-fav-btn{
+.pc-card:hover .pc-image { transform: scale(1.04); }
+
+.pc-fav-btn {
     position: absolute;
     top: 10px;
     left: 10px;
-    background: rgba(0,0,0,0.55);
+    background: rgba(255,255,255,0.85);
     border: none;
-    color: #555;
+    color: #94a3b8;
     font-size: 1.1rem;
     width: 32px;
     height: 32px;
@@ -43,38 +45,41 @@
     align-items: center;
     justify-content: center;
     transition: color 0.15s, background 0.15s;
+    backdrop-filter: blur(4px);
 }
 .pc-fav-btn.active,
-.pc-fav-btn:hover{ color: #f59e0b; background: rgba(0,0,0,0.75); }
-.pc-store-row{
+.pc-fav-btn:hover { color: #f59e0b; background: #fff; }
+
+.pc-store-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 10px 12px 0;
 }
-.pc-store-left{
+.pc-store-left {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.pc-store-right{
+.pc-store-right {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.pc-avatar{
+.pc-avatar {
     width: 28px;
     height: 28px;
     border-radius: 50%;
     object-fit: cover;
-    background: #333;
+    background: #e2e8f0;
+    border: 1px solid #e2e8f0;
 }
-.pc-store-name{
+.pc-store-name {
     font-size: 0.78rem;
-    color: #aaa;
+    color: #64748b;
     font-weight: 500;
 }
-.pc-rating{
+.pc-rating {
     background: #2563eb;
     color: #fff;
     font-size: 0.72rem;
@@ -82,37 +87,33 @@
     padding: 2px 8px;
     border-radius: 999px;
 }
-.pc-meta{
+.pc-meta {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     padding: 8px 12px 0;
 }
-.pc-price{
-    font-size: 0.9rem;
+.pc-price {
+    font-size: 0.95rem;
     font-weight: 700;
-    color: #f0f0f0;
+    color: #0f172a;
 }
-.pc-tags{
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-}
-.pc-tag{
-    background: #2a2a2a;
-    color: #aaa;
+.pc-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.pc-tag {
+    background: #eff6ff;
+    color: #1d4ed8;
     font-size: 0.68rem;
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
-    border: 1px solid #333;
+    border: 1px solid #bfdbfe;
     text-transform: capitalize;
 }
-.pc-title{
+.pc-title {
     font-size: 0.88rem;
     font-weight: 600;
-    color: #f0f0f0;
+    color: #111827;
     padding: 6px 12px 0;
     margin: 0;
     line-height: 1.4;
@@ -121,18 +122,18 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-.pc-footer{
+.pc-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 10px 12px 12px;
     margin-top: auto;
 }
-.pc-listed{
+.pc-listed {
     font-size: 0.72rem;
-    color: #666;
+    color: #94a3b8;
 }
-.pc-cart-btn{
+.pc-cart-btn {
     background: #2563eb;
     color: #fff;
     border: none;
@@ -143,6 +144,4 @@
     cursor: pointer;
     transition: background 0.15s;
 }
-.pc-cart-btn:hover{
-    background: #1d4ed8;
-}
+.pc-cart-btn:hover { background: #1d4ed8; }

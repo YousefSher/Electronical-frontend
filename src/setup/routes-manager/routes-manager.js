@@ -15,7 +15,7 @@ import Messaging from "../../pages/messaging/messaging.js";
 // import DiscussionBoard from "../../pages/discussion-board/DiscussionBoard.js";
 // import Cart from "../../pages/cart/Cart.js";
 // import Inbox from "../../pages/inbox/Inbox.js";
-// import StorePage from "../../pages/store-page/StorePage.js";
+import StorePage from "../../pages/store-page/store-page.js";
 export default function RoutesManager() {
     const Roles = {
         Admin: "Admin",
@@ -101,12 +101,12 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <Inbox />
                 </ProtectedRoute>} 
-            />
+            /> */}
             <Route path="/store/:id" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.StoreOwner,Roles.Customer,Roles.SuperAdmin]}>
                     <StorePage />
                 </ProtectedRoute>} 
-            /> */}
+            />
             <Route path="/admin-panel" element={
                 <ProtectedRoute roles={[Roles.Admin,Roles.SuperAdmin]}>
                     <AdminPanel />

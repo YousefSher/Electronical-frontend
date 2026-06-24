@@ -43,7 +43,7 @@ export async function searchProducts(params){
             error.status = res.status || 500;
             throw error;
         }
-        return { ...res, categories, brands };
+        return { ...res, products: res.items ?? [], categories, brands, hasNextPage: res.page < res.totalPages };
         
     }catch(error){
             throw { message: error.message || "Error thrown while fetching categories", status: error.status };
