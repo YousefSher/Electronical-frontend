@@ -45,7 +45,7 @@ export default function Auth(){
                 navigate(`/profile`);
                 resetForm();
             }else if (mode === "signup" && form.role === "StoreOwner"){
-                registeredUser = await register(form.fullName, form.email, form.username, form.password, form.role);
+                let registeredUser = await register(form.fullName, form.email, form.username, form.password, form.role);
                 const userData = await login(form.email, form.password); 
                 setUserData(userData);
                 setToken(userData.jwt);
