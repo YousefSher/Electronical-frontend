@@ -48,7 +48,7 @@ export async function getUsersApi(role = null, page = 1, pageSize = 10, searchTe
 export async function addCategoriesApi(categoryList){
     return authFetch(`${API_URL}/categories`, {
         method: "POST",
-        body: JSON.stringify({ categoryList })
+        body: JSON.stringify(categoryList)
     });
 }
 const activateApi = {
@@ -59,7 +59,8 @@ const activateApi = {
     getUserProfileApi,
     getUsersApi,
     rejectStoreOwnerRequestApi,
-    removeAdminRoleApi
+    removeAdminRoleApi,
+    addCategoriesApi
 };
 
 export default activateApi;

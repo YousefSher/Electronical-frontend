@@ -6,7 +6,8 @@ import {
     assignAdminRole,
     removeAdminRole,
     getUsers,
-    getUserProfile
+    getUserProfile,
+    AddCategories
 } from "./components/adminLogic";
 import RequestsTable from "./components/RequestsTable";
 import UserTable from "./components/UsersTable";
@@ -65,6 +66,12 @@ export default function AdminPanel() {
     const [totalUsers,setTotalUsers] = useState(0);
     const totalPages= Math.ceil(totalCount / PAGE_SIZE);
     const totalUsersPages = Math.ceil(totalUsers / PAGE_SIZE);
+    const [alertData2, setAlertData2] = useState(null);
+     // category states
+    const [categoryName,  setCategoryName]  = useState("");
+    const [parentName,    setParentName]    = useState("");
+    const [newCategories, setNewCategories] = useState([]);
+    const [categoriesLoading, setCategoriesLoading] = useState(false);
     const fetchRequests = useCallback(async (targetPage) => {
     setRequestsLoading(true);
         setAlertData(null);
@@ -181,6 +188,7 @@ export default function AdminPanel() {
             setActionLoading(null);
         }
     }, [usersFilter, fetchUsers]);
+    //category actions
     const handleViewProfile = useCallback(async (userId) => {
         try {
             const data = await getUserProfile(userId);
@@ -194,6 +202,39 @@ export default function AdminPanel() {
             });
         }
     }, []);
+    const handleAddCategory = () => {
+        if (!categoryName.trim()) {
+            setAlertData2({ message: "Category name is required.", statusCode: 400, id: Date.now() });
+            return;
+        }
+        setNewCategories(prev => [
+            ...prev,
+            { name: categoryName.trim(), parentName: parentName.trim() || null }
+        ]);
+        setCategoryName("");
+        setParentName("");
+        setAlertData2(null);
+    };
+    const handleRemoveCategory = (index) => {
+        setNewCategories(prev => prev.filter((_, i) => i !== index));
+    };
+    const handleSubmitCategories = async () => {
+        if (newCategories.length === 0) {
+            setAlertData2({ message: "Add at least one category before submitting.", statusCode: 400, id: Date.now() });
+            return;
+        }
+        setCategoriesLoading(true);
+        setAlertData2(null);
+        try {
+            await AddCategories(newCategories);
+            setAlertData2({ message: "Categories added successfully.", statusCode: 200, id: Date.now() });
+            setNewCategories([]);
+        } catch (err) {
+            setAlertData2({ message: err.message || "Failed to add categories.", statusCode: err.status || 400, id: Date.now() });
+        } finally {
+            setCategoriesLoading(false);
+        }
+    };
     return (
         <>
         <NavBar user={user} onLogout={logout} />
@@ -294,12 +335,63 @@ export default function AdminPanel() {
                     />
                 )}
             </div>
-                {mapOpen && (
-                    <Profile
-                        onClose={() => setMapOpen(false)}
-                        Params={profile}
-                    />
+            <div className="admin-panel-card">
+                {alertData1 && (
+                    <Alert key={alertData1.id} message={alertData1.message} statusCode={alertData1.statusCode} />
                 )}
+                <div className="admin-panel-card">
+                    <div>
+                        <h1 className="admin-panel-title">Add a list of Categories</h1>
+                    </div>
+                    {alertData2 && <Alert key={alertData2.id} message={alertData2.message} statusCode={alertData2.statusCode} />}
+                    <div className="category-list">
+                        <label>Name <span style={{ color: "red" }}>*</span></label>
+                        <input
+                            type="text"
+                            value={categoryName}
+                            onChange={(e) => setCategoryName(e.target.value)}
+                            placeholder="e.g. Electronics"
+                        />
+                        <label>Parent Category (optional)</label>
+                        <input
+                            type="text"
+                            value={parentName}
+                            onChange={(e) => setParentName(e.target.value)}
+                            placeholder="e.g. Technology"
+                        />
+                        <button
+                            type="button"
+                            className="categories-btn"
+                            onClick={handleAddCategory}
+                        >
+                            + Add to List
+                        </button>
+                    </div>
+                    {newCategories.length > 0 && (
+                        <>
+                            <div className="category-queue">
+                                {newCategories.map((c, index) => (
+                                    <div key={index} className="category-row">
+                                        <p>{c.name}</p>
+                                        <p>{c.parentName ?? "—"}</p>
+                                        <button type="button" onClick={() => handleRemoveCategory(index)}>
+                                            Remove
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                            <button
+                                type="button"
+                                className="categories-btn"
+                                onClick={handleSubmitCategories}
+                                disabled={categoriesLoading}
+                            >
+                                {categoriesLoading ? "Submitting…" : `Submit ${newCategories.length} Categor${newCategories.length !== 1 ? "ies" : "y"}`}
+                            </button>
+                        </>
+                    )}
+                </div>
+            </div>
         </div>
         </>
     );
