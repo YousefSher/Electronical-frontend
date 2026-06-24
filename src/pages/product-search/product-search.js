@@ -3,7 +3,8 @@ import { useParams } from "react-router-dom";
 import ProductCard from "../../common/item-card/ProductCard.js";
 import "./product-search.style.css";
 import { searchProducts } from "./API/productSearchService.js";
-
+import NavBar from "../../common/Navbar/Navbar.js";
+import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 export default function ProductSearch() {
     const { searchText, storeName } = useParams();
     const [filters, setFilters] = useState({
@@ -23,7 +24,7 @@ export default function ProductSearch() {
     const [brands, setBrands] = useState([]);
     const [hasNextPage, setHasNextPage] = useState(false);
     const [loading, setLoading] = useState(false);
-
+    const {user,logout} = useAuth();
     useEffect(() => {
         async function fetch() {
             setLoading(true);
@@ -68,6 +69,8 @@ export default function ProductSearch() {
     }
 
     return (
+        <>
+        <NavBar user={user} onLogout={logout} />
         <div className="product-search-page">
             <aside className="product-search-sidebar">
                 <h3 className="product-search-sidebar-title">Filter & Sort the results</h3>
@@ -131,5 +134,6 @@ export default function ProductSearch() {
                 </div>
             </main>
         </div>
+        </>
     );
 }

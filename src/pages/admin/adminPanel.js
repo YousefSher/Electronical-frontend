@@ -335,14 +335,13 @@ export default function AdminPanel() {
                     />
                 )}
             </div>
+            <div>
+                <h1 className="admin-panel-title">Add a list of Categories</h1>
+            </div>
             <div className="admin-panel-card">
                 {alertData1 && (
                     <Alert key={alertData1.id} message={alertData1.message} statusCode={alertData1.statusCode} />
                 )}
-                <div className="admin-panel-card">
-                    <div>
-                        <h1 className="admin-panel-title">Add a list of Categories</h1>
-                    </div>
                     {alertData2 && <Alert key={alertData2.id} message={alertData2.message} statusCode={alertData2.statusCode} />}
                     <div className="category-list">
                         <label>Name <span style={{ color: "red" }}>*</span></label>
@@ -392,7 +391,6 @@ export default function AdminPanel() {
                     )}
                 </div>
             </div>
-        </div>
         </>
     );
 }
