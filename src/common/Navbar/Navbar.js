@@ -19,7 +19,6 @@ export default function Navbar({ user, onLogout }) {
     const [hasUnread, setHasUnread] = useState(false);
     const navigate = useNavigate();
 
-    // Check unread status
     useEffect(() => {
         async function checkUnreadStatus() {
             if (!user) return;
@@ -52,13 +51,13 @@ export default function Navbar({ user, onLogout }) {
     }, [user]);
 
     function handleStoreSearch(e) {
-        if (e.key === "Enter" && storeSearch.trim()) {
+        if (e.key === "Enter") {
             navigate(`/store-search/${storeSearch.trim()}`);
         }
     }
 
     function handleItemSearch(e) {
-        if (e.key === "Enter" && itemSearch.trim()) {
+        if (e.key === "Enter") {
             navigate(`/products/${itemSearch.trim()}`);
         }
     }

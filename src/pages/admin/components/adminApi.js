@@ -1,25 +1,24 @@
 import { fetchNoAuth,authFetch } from "../../../setup/fetch";
-const API_URL = process.env.REACT_APP_API_URL + "/admin";
-export async function getPendingStoreOwnerRequestsApi(page = 1, pageSize = 10){
+const API_URL = process.env.REACT_APP_API_URL + "/api/admin";
+export async function getPendingStoreOwnerRequestsApi(page = 1, pageSize = 10) {
+    console.log(process.env.REACT_APP_API_URL);
     return authFetch(
-        `${API_URL}/users/profile?&page=${page}&pageSize=${pageSize}`,
-        {
-            method: "GET"
-        }
+        `${API_URL}/store-owner-requests?page=${page}&pageSize=${pageSize}`,
+        { method: "GET" }
     );
 }
 export async function getPendingStoreOwnerRequestByIdApi(requestId){
-    return authFetch(`${API_URL}/pending-store-owner-requests/${requestId}`, {
+    return authFetch(`${API_URL}/store-owner-requests/${requestId}`, {
         method: "GET"
     });
 }
 export async function acceptStoreOwnerRequestApi(requestId){
-    return authFetch(`${API_URL}/pending-store-owner-requests/${requestId}/accept`, {
+    return authFetch(`${API_URL}/store-owner-requests/${requestId}/accept`, {
         method: "PUT"
     });
 }
 export async function rejectStoreOwnerRequestApi(requestId){
-    return authFetch(`${API_URL}/pending-store-owner-requests/${requestId}/reject`, {
+    return authFetch(`${API_URL}/store-owner-requests/${requestId}/reject`, {
         method: "PUT"
     });
 }
@@ -46,6 +45,12 @@ export async function getUsersApi(role = null, page = 1, pageSize = 10, searchTe
     }
     );
 }
+export async function addCategoriesApi(categoryList){
+    return authFetch(`${API_URL}/categories`, {
+        method: "POST",
+        body: JSON.stringify(categoryList)
+    });
+}
 const activateApi = {
     acceptStoreOwnerRequestApi,
     assignAdminRoleApi,
@@ -54,7 +59,8 @@ const activateApi = {
     getUserProfileApi,
     getUsersApi,
     rejectStoreOwnerRequestApi,
-    removeAdminRoleApi
+    removeAdminRoleApi,
+    addCategoriesApi
 };
 
 export default activateApi;

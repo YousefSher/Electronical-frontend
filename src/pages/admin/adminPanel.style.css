@@ -2,7 +2,6 @@ body{
     font-family: Arial, sans-serif;
     background:#f4f7ff;
     margin:0;
-    padding:30px;
 }
 
 .admin-panel{
@@ -82,7 +81,14 @@ th{
     cursor:pointer;
     border-radius:6px;
 }
-
+.categories-btn{
+    background:#0773de;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    cursor:pointer;
+    border-radius:6px;
+}
 .reject-btn{
     background:#fd4a5c;
     color:white;
@@ -101,4 +107,27 @@ th{
 
 .pagination button{
     padding:8px 14px;
+}
+.admin-panel-card input{
+width: 100%;
+padding: 12px 14px;
+border: none;
+border-radius: 8px;
+background: #f3f4f6;
+color: #111827;
+font-family: 'DM Sans', sans-serif;
+font-size: 14px;
+outline: none;
+transition: background 0.15s, box-shadow 0.15s;
+appearance: none;
+-webkit-appearance: none;
+}
+
+.admin-panel-card input::placeholder {
+color: #9ca3af;
+}
+
+.admin-panel-card input:focus{
+background: #e9edf5;
+box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
 }

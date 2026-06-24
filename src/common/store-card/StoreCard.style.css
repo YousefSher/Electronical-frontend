@@ -2,16 +2,19 @@
     display: flex;
     align-items: center;
     gap: 24px;
-    background: #c3c8cf;
-    border: 2px solid #9e9e9e;
+    background: #2e2e2e;
+    border: 2px solid #2a2a2a;
+    border-radius: 12px;
     padding: 16px 24px;
     font-family: 'DM Sans', sans-serif;
-    color: #211f1f;
+    color: #ffffff;
+    transition: border-color 0.2s;
 }
 
 .store-card:hover {
-    background: #e1dede;
-    border-color: #c3c8cf;
+    border-color: #5c5c5c;
+    background: #4d4d4d;
+
 }
 
 .store-card-logo {
@@ -35,54 +38,63 @@
 .store-card-body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
     flex: 1;
 }
 
 .store-card-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
 }
 
 .store-card-name {
-    font-size: 17px;
+    font-size: 20px;
     font-weight: 700;
     margin: 0;
+    color: #ffffff;
+}
+
+.store-card-metrics {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
 }
 
 .store-card-rating {
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #fbbf24;
+    gap: 6px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #f59e0b;
+    background: #f59e0b22;
+    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    justify-content: center;
 }
 
-.store-card-row {
+.store-card-badges-row {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13.5px;
-    color: #d1d5db;
+    flex-wrap: wrap;
 }
 
-.store-card-row--split {
-    gap: 32px;
-}
-
-.store-card-icon {
-    color: #9ca3af;
+.store-card-badges-label {
     font-size: 13px;
-    width: 14px;
+    font-weight: 600;
+    color: #9ca3af;
 }
 
-.store-card-review {
-    margin-top: 6px;
-    font-size: 13.5px;
-    color: #e5e7eb;
-    font-style: italic;
+.store-card-badge {
+    font-size: 13px;
+    font-weight: 600;
+    color: #3b82f6;
+    cursor: default;
 }
 
 @media (max-width: 560px) {
@@ -97,8 +109,7 @@
         height: 90px;
     }
 
-    .store-card-row--split {
-        flex-direction: column;
-        gap: 4px;
+    .store-card-header {
+        flex-wrap: wrap;
     }
 }

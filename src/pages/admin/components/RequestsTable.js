@@ -4,6 +4,7 @@ import "./table.css";
 export default function RequestsTable({ data, summaryKeys, onAccept, onReject }) {
     const [selected, setSelected] = useState(null);
     if (!data || data.length === 0) return <p>No pending requests</p>;
+    if (!data[0]) return <p>No pending requests</p>;
     const allKeys = Object.keys(data[0]);
     return (
         <>
@@ -16,14 +17,21 @@ export default function RequestsTable({ data, summaryKeys, onAccept, onReject })
             </thead>
             <tbody>
             {data.map((row, i) => (
-                <tr key={i}>
-                {summaryKeys.map(k => <td key={k}>{row[k] ?? ""}</td>)}
+            <tr key={i}>
+                {summaryKeys.map(k => (
+                <td key={k}>{row[k] ?? ""}</td>
+                ))}
+
+                {!row.Roles?.includes("SuperAdmin") ? (
                 <td>
                     <button onClick={() => setSelected(row)}>More Info</button>
                     <button onClick={() => onAccept(row)}>Accept Request</button>
                     <button onClick={() => onReject(row)}>Reject Request</button>
                 </td>
-                </tr>
+                ) : (
+                <td />
+                )}
+            </tr>
             ))}
             </tbody>
         </table>

@@ -1,0 +1,31 @@
+.map-modal{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:20px;
+border-radius:10px;
+width:600px;
+z-index:1000;
+}
+
+.map-actions{
+display:flex;
+justify-content:space-between;
+margin-top:10px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    border-bottom:1px solid #ddd;
+    text-align:left;
+}
+
+th{
+    background:#f3f3f3;
+}
