@@ -292,7 +292,7 @@ export default function ProfilePage() {
                             ) : (
                                 <button className="btn-primary" onClick={handleEdit}>Edit Profile</button>
                             )}
-                            <button className="btn-ghost" onClick={() => navigate("/change-password")}>
+                            <button className="btn-ghost" onClick={() => navigate("/forgot-password")}>
                                 Change Password
                             </button>
                             <button className="btn-ghost" onClick={() => navigate("/orders")}>

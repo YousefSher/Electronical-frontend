@@ -19,6 +19,8 @@ import MessagingPage from "../../pages/messaging/messaging.js";
 // ── Your Imports (Mine) ──
 import StorePage from "../../pages/store-page/store-page.js";
 
+import { ActivateMessage } from "../../pages/activation/activateMessage.js";
+import { ActivatePage } from "../../pages/activation/activatePage.js";
 export default function RoutesManager() {
     const Roles = {
         Admin: "Admin",
@@ -36,7 +38,8 @@ export default function RoutesManager() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/signup" element={<Auth />} />
-            <Route path="/activate" element={<Auth />} />
+            <Route path="/activate" element={<ActivatePage />} />
+            <Route path="/activate-message" element={<ActivateMessage />} />
 
             {/* ── Store application ── */}
             <Route path="/store/application-step2" element={<StoreApplicationStep2 />} />

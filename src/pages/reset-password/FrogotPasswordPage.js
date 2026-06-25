@@ -28,13 +28,12 @@ export default function ForgotPasswordPage() {
         return (
             <div className="rp-container">
                 <div className="rp-box">
-                    <div className="rp-icon success-icon">✓</div>
                     <h2>Check your email</h2>
                     <p className="rp-subtitle">
                         We sent a reset link to <strong>{email}</strong>.
                         Check your inbox and follow the link to reset your password.
                     </p>
-                    <Link to="/auth" className="btn-primary rp-btn">Back to Login</Link>
+                    <Link to="/login" className="btn-primary rp-btn">Back to Login</Link>
                 </div>
             </div>
         );
