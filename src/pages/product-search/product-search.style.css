@@ -5,8 +5,12 @@
     background: #f4f4f4;
     padding: 1.5rem;
     font-family: 'Segoe UI', sans-serif;
-    color: #f0f0f0;
+    color: #000000;
     box-sizing: border-box;
+}
+.brands-filter{
+    color: #424242;
+    font-size: 0.78rem;
 }
 .product-search-sidebar {
     width: 220px;

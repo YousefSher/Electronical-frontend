@@ -5,21 +5,22 @@ import "./product-search.style.css";
 import { searchProducts, getStoreTrustScore,getCategoryAndSubcategoriesList } from "./API/productSearchService.js";
 import NavBar from "../../common/Navbar/Navbar.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
-
+import Alert from "../../common/alert/Alert.js";
 export default function ProductSearch() {
     const { searchText, storeName } = useParams();
     const { user, logout } = useAuth();
-
+    const [alertData,setAlertData] = useState(null);
     const [filters, setFilters] = useState({
-        category: "",
-        subCategory: "",
-        brand: "",
-        priceMin: "",
-        priceMax: "",
-        condition: "",
-        includeOutOfStock: false,
         sortBy: "price",
         sortAscending: false,
+        brands: [],
+        categories: [],
+        subCategories: [],
+        minPrice: "",
+        maxPrice: "",
+        condition: "",
+        storeName: "",
+        includeOutOfStock: false
     });
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
@@ -29,35 +30,42 @@ export default function ProductSearch() {
     const [loading, setLoading] = useState(false);
     const [trustScores, setTrustScores] = useState({});
     useEffect(() => {
-        getCategoryAndSubcategoriesList()
-            .then(setCategories)
+        try{
+            getCategoryAndSubcategoriesList()
+            .then(data => setCategories(Array.isArray(data) ? data : data.items ?? data.categories ?? []))
             .catch(console.error);
+        }catch (err) {
+            setAlertData({ message: err.message || "Error setting category filter", statusCode: err.status || 500, id: Date.now() });
+        }
     }, []);
-    const subCategories = categories.find(c => c.name === filters.category)?.children ?? [];
+    const selectedCategory = filters.categories?.[0] ?? "";
+
+    const subCategories =
+        categories.find(c => c.name === selectedCategory)?.children ?? [];
     useEffect(() => {
-        async function fetch() {
+        async function fetch(){
             setLoading(true);
             try {
                 const res = await searchProducts({
                     searchTerm: searchText ?? "",
                     page: currentPage,
                     pageSize: 10,
-                    category: filters.category ?? "",
-                    subCategories: filters.subCategory ? [filters.subCategory] : [],
-                    storeName: storeName ?? "",
-                    minPrice: filters.priceMin || null,
-                    maxPrice: filters.priceMax || null,
-                    brands: filters.brand ? [filters.brand] : [],
+                    categories: filters.categories ?? [],
+                    subCategories: filters.subCategories ? [filters.subCategories] :[],
+                    storeName: filters.storeName ?? "",
+                    minPrice: filters.minPrice === "" ? null : Number(filters.minPrice),
+                    maxPrice: filters.maxPrice === "" ? null : Number(filters.maxPrice),
+                    brands: filters.brands ?? [],
                     includeOutOfStock: filters.includeOutOfStock ?? false,
                     sortBy: filters.sortBy ?? "price",
                     sortAscending: filters.sortAscending ?? false,
                     condition: filters.condition === "all" ? "" : (filters.condition ?? ""),
                 });
                 setProducts(res.products ?? res.items ?? []);
-                setBrands(res.brands ?? []);
+                if(!brands)setBrands(res.brands ?? []);
                 setTotalPages(res.totalPages ?? 1);
             } catch (err) {
-                console.error(err);
+                setAlertData({ message: err.message || "Error searching", statusCode: err.status || 500, id: Date.now() });
             } finally {
                 setLoading(false);
             }
@@ -67,10 +75,14 @@ export default function ProductSearch() {
     useEffect(() => {
         const uniqueStoreIds = [...new Set(products.map(p => p.storeId).filter(Boolean))];
         uniqueStoreIds.forEach(storeId => {
-            if (trustScores[storeId] !== undefined) return; // already fetched, skip
-            getStoreTrustScore(storeId)
+            if (trustScores[storeId] !== undefined) return;
+            try{
+                getStoreTrustScore(storeId)
                 .then(score => setTrustScores(prev => ({ ...prev, [storeId]: score })))
                 .catch(() => setTrustScores(prev => ({ ...prev, [storeId]: 0 })));
+            }catch (err) {
+                setAlertData({ message: err.message || "Error getting trust score for a store", statusCode: err.status || 400, id: Date.now() });
+            }
         });
     }, [products, trustScores]);
     function handleFilter(e) {
@@ -79,7 +91,11 @@ export default function ProductSearch() {
         setCurrentPage(1);
     }
     function handleParentCategory(e) {
-        setFilters(prev => ({ ...prev, category: e.target.value, subCategory: "" }));
+        setFilters(prev => ({
+            ...prev,
+            categories: e.target.value ? [e.target.value] : [],
+            subCategories: []
+        }));
         setCurrentPage(1);
     }
     function handleCondition(val) {
@@ -89,16 +105,28 @@ export default function ProductSearch() {
     function handleCart(product) {
         console.log("Add to cart:", product);
     }
+    function handleSubCategory(e) {
+        const value = e.target.value;
 
+        setFilters(prev => ({
+            ...prev,
+            subCategories: value ? [value] : []
+        }));
+
+        setCurrentPage(1);
+    }
     return (
         <>
             <NavBar user={user} onLogout={logout} />
             <div className="product-search-page">
+                {alertData && (
+                    <Alert statusCode={alertData.statusCode} message={alertData.message} key={alertData.id} />
+                )}
                 <aside className="product-search-sidebar">
                     <h3 className="product-search-sidebar-title">Filter & Sort the results</h3>
                     <div className="product-search-filter-group">
-                        <label className="product-search-label">Category</label>
-                        <select name="category" value={filters.category} onChange={handleParentCategory} className="product-search-select full">
+                        <label className="product-search-label">Categories</label>
+                        <select name="category" value={filters.categories} onChange={handleParentCategory} className="product-search-select full">
                             <option value="">All Categories</option>
                             {categories.map(c => (
                                 <option key={c.name} value={c.name}>{c.name}</option>
@@ -107,29 +135,48 @@ export default function ProductSearch() {
                         {subCategories.length > 0 && (
                             <>
                                 <label className="product-search-label">Subcategory</label>
-                                <select name="subCategory" value={filters.subCategory} onChange={handleFilter} className="product-search-select full">
+                                <select
+                                    name="subCategory"
+                                    value={filters.subCategories?.[0] ?? ""}
+                                    onChange={handleSubCategory}
+                                    className="product-search-select full"
+                                >
                                     <option value="">All</option>
+
                                     {subCategories.map(c => (
-                                        <option key={c.name} value={c.name}>{c.name}</option>
+                                        <option key={c.name} value={c.name}>
+                                            {c.name}
+                                        </option>
                                     ))}
                                 </select>
                             </>
                         )}
                     </div>
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Brand</label>
-                        <select name="brand" value={filters.brand} onChange={handleFilter} className="product-search-select full">
-                            <option value="">All Brands</option>
-                            {brands.map(b => (
-                                <option key={b.name ?? b} value={b.name ?? b}>{b.name ?? b}</option>
-                            ))}
-                        </select>
+                    <div className="product-search-filter-group brands-filter">
+                        <h4>Brands</h4>
+                        {brands.map((brand) => (
+                            <label key={brand.name}>
+                                <input
+                                    type="checkbox"
+                                    checked={filters.brands.includes(brand.name)}
+                                    onChange={(e) => {
+                                        setFilters(prev => ({
+                                            ...prev,
+                                            brands: e.target.checked
+                                                ? [...prev.brands, brand.name]
+                                                : prev.brands.filter(b => b !== brand.name)
+                                        }));
+                                    }}
+                                />
+                                {brand.name}
+                            </label>
+                        ))}
                     </div>
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Price range</label>
                         <div className="product-search-row">
-                            <input name="priceMin" type="number" placeholder="Min" value={filters.priceMin} onChange={handleFilter} className="product-search-input" />
-                            <input name="priceMax" type="number" placeholder="Max" value={filters.priceMax} onChange={handleFilter} className="product-search-input" />
+                            <input name="minPrice" type="number" placeholder="Min" value={filters.minPrice} onChange={handleFilter} className="product-search-input" />
+                            <input name="maxPrice" type="number" placeholder="Max" value={filters.maxPrice} onChange={handleFilter} className="product-search-input" />
                         </div>
                     </div>
                     <div className="product-search-filter-group">
@@ -146,6 +193,21 @@ export default function ProductSearch() {
                                     <span>{c.charAt(0).toUpperCase() + c.slice(1)}</span>
                                 </label>
                             ))}
+                        </div>
+                    </div>
+                    <div className="product-search-filter-group">
+                        <label className="product-search-label">Store Name</label>
+                        <div className="product-search-condition-row">
+                            <label className="product-search-radio-label">
+                                <input
+                                    type="text"
+                                    value={filters.storeName}
+                                    onChange={(e) => {
+                                        setFilters(prev => ({ ...prev, storeName: e.target.value }));
+                                        setCurrentPage(1);
+                                    }}
+                                />
+                            </label>
                         </div>
                     </div>
                     <div className="product-search-filter-group">

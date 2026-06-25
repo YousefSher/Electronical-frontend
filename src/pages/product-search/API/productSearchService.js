@@ -18,23 +18,8 @@ function getBrands(products) {
 
 export async function searchProducts(params) {
     try {
-        const res = await BrowseProductsApi({
-            SearchTerm: params.searchTerm ?? "",
-            Page: params.page ?? 1,
-            PageSize: Math.min(params.pageSize ?? 10, MAX_PAGE_SIZE),
-            Categories: params.category ? [params.category] : [],
-            SubCategories: params.subCategories ?? [],
-            MinPrice: params.minPrice ?? null,
-            MaxPrice: params.maxPrice ?? null,
-            Brands: params.brands ?? [],
-            IncludeOutOfStock: params.includeOutOfStock ?? false,
-            SortBy: params.sortBy ?? "price",
-            SortAscending: params.sortAscending ?? false,
-            Condition: params.condition ?? "",
-            StoreId: params.storeId ?? "",
-            StoreName: params.storeName ?? "",
-            SectionId: params.sectionId ?? "",
-        });
+        console.log(params);
+        const res = await BrowseProductsApi(params);
 
         if (!res.ok) {
             const errData = await safeJson(res);
@@ -59,10 +44,18 @@ export async function searchProducts(params) {
 }
 export async function getCategoryAndSubcategoriesList() {
     try {
-        const categories = await getCategoriesApi();
+        const response = await getCategoriesApi();
+        if (!response.ok) {
+            throw new Error("Failed to fetch categories");
+        }
+        const categories = await response.json();
+        console.log(categories);
         return categories ?? [];
     } catch (error) {
-        throw { message: error.message || "Failed to fetch categories", status: error.status };
+        throw {
+            message: error.message || "Failed to fetch categories",
+            status: error.status
+        };
     }
 }
 export async function getStoreTrustScore(storeId) {
