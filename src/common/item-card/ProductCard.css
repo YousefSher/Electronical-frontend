@@ -158,12 +158,4 @@
     cursor: pointer;
     transition: background 0.15s;
 }
-<<<<<<< HEAD
-.pc-cart-btn:hover:not(:disabled) { background: #1d4ed8; }
-.pc-cart-btn:disabled {
-    background: #94a3b8;
-    cursor: not-allowed;
-}
-=======
 .pc-cart-btn:hover { background: #1d4ed8; }
->>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
