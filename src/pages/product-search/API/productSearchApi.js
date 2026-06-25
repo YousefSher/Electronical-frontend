@@ -1,6 +1,7 @@
 import { authFetch,fetchNoAuth } from "../../../setup/fetch.js";
 const API_URL = process.env.REACT_APP_API_URL+"/api/productbrowse";
 
+<<<<<<< HEAD
 export async function BrowseProductsApi(params) {
     const query = new URLSearchParams();
 
@@ -15,6 +16,10 @@ export async function BrowseProductsApi(params) {
     });
 
     return fetchNoAuth(`${API_URL}/products?${query.toString()}`, {
+=======
+export async function BrowseProducts(query){//FromQuery
+    return fetchNoAuth(API_URL+"/products?" + (query?.toString() ?? ""), {
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
         method: "GET"
     });
 }

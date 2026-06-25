@@ -3,7 +3,11 @@ import "./ProductCard.css";
 import ProgressCircle from "../progress-circle/progress";
 import defaultStore from "../../assets/images/default-store-img.jpg";
 import defaulProductImage from "../../assets/images/default-product-img.png";
+<<<<<<< HEAD
 export default function ProductCard({ product, onAddToCart=null, trustScore=null }) {
+=======
+export default function ProductCard({ product, onAddToCart = null, trustScore = null }) {
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
     const productName = product.productName ?? product.ProductName;
     const brand = product.brand ?? product.Brand;
     const price = product.price ?? product.Price;
@@ -56,7 +60,11 @@ export default function ProductCard({ product, onAddToCart=null, trustScore=null
                         ? `Listed ${new Date(createdDate).toLocaleDateString()}`
                         : ""}
                 </span>
+<<<<<<< HEAD
                 
+=======
+
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
                 {onAddToCart !== null && (
                     <button
                         className="pc-cart-btn"

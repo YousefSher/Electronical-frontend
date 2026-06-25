@@ -40,6 +40,12 @@ export async function searchProducts(params) {
         };
     } catch (error) {
         throw { message: error.message || "Error fetching products", status: error.status };
+=======
+        return { ...res, products: res.items ?? [], categories, brands, hasNextPage: res.page < res.totalPages };
+        
+    }catch(error){
+            throw { message: error.message || "Error thrown while fetching categories", status: error.status };
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
     }
 }
 export async function getCategoryAndSubcategoriesList() {

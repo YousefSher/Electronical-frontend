@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./table.css";
-export default function UserTable({ users, onAssign, onRevoke, onViewProfile }) {
+export default function UserTable({ users, onAssign, onRevoke, onViewProfile, currentUserRole }) {
     if (!users || users.length === 0) return <p>No users found</p>;
     const allKeys = Object.keys(users[0]);
     return (
@@ -35,18 +35,20 @@ export default function UserTable({ users, onAssign, onRevoke, onViewProfile }) 
                                         : "—"}
                                 </td>
                                 <td>
-                                    {user.roles?.includes("SuperAdmin") ? null : (
-                                    isAdmin ? (
-                                        <button onClick={() => onRevoke(user.userId)}>
-                                        Revoke Admin
-                                        </button>
-                                    ) : (
-                                        <button onClick={() => onAssign(user.userId)}>
-                                        Make Admin
-                                        </button>
-                                    )
-                                    )}
-                                    <button onClick={() => onViewProfile(user.userId)}>Profile</button>
+                                    <div style={{ display: "flex", gap: "8px" }}>
+                                        {currentUserRole === "SuperAdmin" && !user.roles?.includes("SuperAdmin") && (
+                                            isAdmin ? (
+                                                <button className="reject-btn" onClick={() => onRevoke(user.userId)}>
+                                                    Revoke Admin
+                                                </button>
+                                            ) : (
+                                                <button className="accept-btn" onClick={() => onAssign(user.userId)}>
+                                                    Make Admin
+                                                </button>
+                                            )
+                                        )}
+                                        <button className="categories-btn" style={{ background: "#475569" }} onClick={() => onViewProfile(user.userId)}>Profile</button>
+                                    </div>
                                 </td>
                             </tr>
                         );

@@ -51,29 +51,28 @@ function Pagination({ page, totalPages, onPageChange, disabled }) {
 
 export default function AdminPanel() {
     const [mapOpen, setMapOpen] = useState(false);
-    const { logout,user } = useAuth();
-    const [alertData,setAlertData] = useState(null);
-    const [alertData1,setAlertData1] = useState(null);
-    const [profile,setProfile] = useState(null);
+    const { logout, user } = useAuth();
+    const [alertData, setAlertData] = useState(null);
+    const [alertData1, setAlertData1] = useState(null);
+    const [profile, setProfile] = useState(null);
     const [requests, setRequests] = useState([]);
-    const [users,setUsers] = useState([]);
-    const [requestsLoading,setRequestsLoading] = useState(false);
-    const [usersLoading,setUsersLoading]= useState(false);
-    const [actionLoading,setActionLoading]= useState(null);
+    const [users, setUsers] = useState([]);
+    const [requestsLoading, setRequestsLoading] = useState(false);
+    const [usersLoading, setUsersLoading] = useState(false);
+    const [actionLoading, setActionLoading] = useState(null);
     const [page, setPage] = useState(1);
-    const [usersFilter,setUsersFilter] = useState({ role: "", page: 1, searchTerm: "" });
-    const [totalCount,setTotalCount] = useState(0);
-    const [totalUsers,setTotalUsers] = useState(0);
-    const totalPages= Math.ceil(totalCount / PAGE_SIZE);
+    const [usersFilter, setUsersFilter] = useState({ role: "", page: 1, searchTerm: "" });
+    const [totalCount, setTotalCount] = useState(0);
+    const [totalUsers, setTotalUsers] = useState(0);
+    const totalPages = Math.ceil(totalCount / PAGE_SIZE);
     const totalUsersPages = Math.ceil(totalUsers / PAGE_SIZE);
     const [alertData2, setAlertData2] = useState(null);
-     // category states
-    const [categoryName,  setCategoryName]  = useState("");
-    const [parentName,    setParentName]    = useState("");
+    const [categoryName, setCategoryName] = useState("");
+    const [parentName, setParentName] = useState("");
     const [newCategories, setNewCategories] = useState([]);
     const [categoriesLoading, setCategoriesLoading] = useState(false);
     const fetchRequests = useCallback(async (targetPage) => {
-    setRequestsLoading(true);
+        setRequestsLoading(true);
         setAlertData(null);
         try {
             const raw = await getPendingRequest(targetPage, PAGE_SIZE);
@@ -93,28 +92,28 @@ export default function AdminPanel() {
     useEffect(() => {
         fetchRequests(page);
     }, [page, fetchRequests]);
-        const fetchUsers = useCallback(async (filter) => {
-            setUsersLoading(true);
-            setAlertData1(null);
-            try {
-                const data = await getUsers(
-                    filter.role|| null,
-                    filter.page,
-                    PAGE_SIZE,
-                    filter.searchTerm || null
-                );
-                setUsers(data.users ?? data.items ?? data);
-                setTotalUsers(data.totalCount ?? data.length ?? 0);
-            } catch (err) {
-                setAlertData1({
-                    message:err.message || "Failed to load users.",
-                    statusCode: err.status||500,
-                    id:Date.now(),
-                });
-            } finally {
-                setUsersLoading(false);
-            }
-        }, []);
+    const fetchUsers = useCallback(async (filter) => {
+        setUsersLoading(true);
+        setAlertData1(null);
+        try {
+            const data = await getUsers(
+                filter.role || null,
+                filter.page,
+                PAGE_SIZE,
+                filter.searchTerm || null
+            );
+            setUsers(data.users ?? data.items ?? data);
+            setTotalUsers(data.totalCount ?? data.length ?? 0);
+        } catch (err) {
+            setAlertData1({
+                message: err.message || "Failed to load users.",
+                statusCode: err.status || 500,
+                id: Date.now(),
+            });
+        } finally {
+            setUsersLoading(false);
+        }
+    }, []);
     useEffect(() => {
         fetchUsers(usersFilter);
     }, [usersFilter, fetchUsers]);
@@ -188,7 +187,6 @@ export default function AdminPanel() {
             setActionLoading(null);
         }
     }, [usersFilter, fetchUsers]);
-    //category actions
     const handleViewProfile = useCallback(async (userId) => {
         try {
             const data = await getUserProfile(userId);
@@ -237,143 +235,157 @@ export default function AdminPanel() {
     };
     return (
         <>
-        <NavBar user={user} onLogout={logout} />
-        <div className="admin-panel">
-            <div className="admin-panel-header">
-                <div>
-                    <p className="admin-panel-breadcrumb">Admin / Store Requests</p>
-                    <h1 className="admin-panel-title">Pending Requests</h1>
-                    <p className="admin-panel-subtitle">
-                        {totalCount} request{totalCount !== 1 ? "s" : ""} awaiting review
-                    </p>
-                </div>
-                <button
-                    className="admin-panel-refresh-btn"
-                    onClick={() => fetchRequests(page)}
-                    disabled={requestsLoading}
-                >
-                    {requestsLoading ? "Loading…" : "↻ Refresh"}
-                </button>
-            </div>
-
-            <div className="admin-panel-card">
-                {alertData && (
-                    <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
-                )}
-                {requestsLoading && requests.length === 0 ? (
-                    Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="admin-panel-skeleton-row" />
-                    ))
-                ) : !requestsLoading && requests.length === 0 && !alertData ? (
-                    <div className="admin-panel-empty">
-                        No pending requests — you're all caught up!
+            <NavBar user={user} onLogout={logout} />
+            <div className="admin-panel">
+                <div className="admin-panel-header">
+                    <div>
+                        <h1 className="admin-panel-title">Pending Store Application Requests</h1>
+                        <p className="admin-panel-subtitle">
+                            {totalCount} request{totalCount !== 1 ? "s" : ""} awaiting review
+                        </p>
                     </div>
-                ) : (
-                    <div className="admin-panel-table-wrap">
-                        <RequestsTable
-                            data={requests}
-                            summaryKeys={DEFAULT_SUMMARY_KEYS}
-                            onAccept={handleAccept}
-                            onReject={handleReject}
-                        />
-                    </div>
-                )}
-                {totalPages > 1 && (
-                    <Pagination
-                        page={page}
-                        totalPages={totalPages}
-                        onPageChange={setPage}
+                    <button
+                        className="admin-panel-refresh-btn"
+                        onClick={() => fetchRequests(page)}
                         disabled={requestsLoading}
-                    />
-                )}
-            </div>
-            <div className="admin-panel-header">
-                <div>
-                    <p className="admin-panel-breadcrumb">Admin / Users</p>
-                    <h1 className="admin-panel-title">Users</h1>
-                    <p className="admin-panel-subtitle">
-                        {totalUsers} user{totalUsers !== 1 ? "s" : ""}
-                    </p>
+                    >
+                        {requestsLoading ? "Loading…" : "↻ Refresh"}
+                    </button>
                 </div>
-                <button
-                    className="admin-panel-refresh-btn"
-                    onClick={() => fetchUsers(usersFilter)}
-                    disabled={usersLoading}
-                >
-                    {usersLoading ? "Loading…" : "↻ Refresh"}
-                </button>
-            </div>
 
-            <div className="admin-panel-card">
-                {alertData1 && (
-                    <Alert key={alertData1.id} message={alertData1.message} statusCode={alertData1.statusCode} />
-                )}
-                {usersLoading && users.length === 0 ? (
-                    Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="admin-panel-skeleton-row" />
-                    ))
-                ) : !usersLoading && users.length === 0 && !alertData1 ? (
-                    <div className="admin-panel-empty">
-                        No users found.
-                    </div>
-                ) : (
-                    <div className="admin-panel-table-wrap">
-                        <UserTable
-                            users={users}
-                            onAssign={handleAssign}
-                            onRevoke={handleRevoke}
-                            onViewProfile={handleViewProfile}
+                <div className="admin-panel-card">
+                    {alertData && (
+                        <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
+                    )}
+                    {requestsLoading && requests.length === 0 ? (
+                        Array.from({ length: 6 }).map((_, i) => (
+                            <div key={i} className="admin-panel-skeleton-row" />
+                        ))
+                    ) : !requestsLoading && requests.length === 0 && !alertData ? (
+                        <div className="admin-panel-empty">
+                            No pending requests — you're all caught up!
+                        </div>
+                    ) : (
+                        <div className="admin-panel-table-wrap">
+                            <RequestsTable
+                                data={requests}
+                                summaryKeys={DEFAULT_SUMMARY_KEYS}
+                                onAccept={handleAccept}
+                                onReject={handleReject}
+                            />
+                        </div>
+                    )}
+                    {totalPages > 1 && (
+                        <Pagination
+                            page={page}
+                            totalPages={totalPages}
+                            onPageChange={setPage}
+                            disabled={requestsLoading}
                         />
+                    )}
+                </div>
+                <div className="admin-panel-header">
+                    <div>
+                        <h1 className="admin-panel-title">Users</h1>
+                        <p className="admin-panel-subtitle">
+                            {totalUsers} user{totalUsers !== 1 ? "s" : ""}
+                        </p>
                     </div>
-                )}
-                {totalUsersPages > 1 && (
-                    <Pagination
-                        page={usersFilter.page}
-                        totalPages={totalUsersPages}
-                        onPageChange={(p) => setUsersFilter(f => ({ ...f, page: p }))}
+                    <button
+                        className="admin-panel-refresh-btn"
+                        onClick={() => fetchUsers(usersFilter)}
                         disabled={usersLoading}
-                    />
-                )}
-            </div>
-            <div>
-                <h1 className="admin-panel-title">Add a list of Categories</h1>
-            </div>
-            <div className="admin-panel-card">
-                {alertData1 && (
-                    <Alert key={alertData1.id} message={alertData1.message} statusCode={alertData1.statusCode} />
-                )}
+                    >
+                        {usersLoading ? "Loading…" : "↻ Refresh"}
+                    </button>
+                </div>
+
+                <div className="admin-panel-card">
+                    {alertData1 && (
+                        <Alert key={alertData1.id} message={alertData1.message} statusCode={alertData1.statusCode} />
+                    )}
+                    {usersLoading && users.length === 0 ? (
+                        Array.from({ length: 6 }).map((_, i) => (
+                            <div key={i} className="admin-panel-skeleton-row" />
+                        ))
+                    ) : !usersLoading && users.length === 0 && !alertData1 ? (
+                        <div className="admin-panel-empty">
+                            No users found.
+                        </div>
+                    ) : (
+                        <div className="admin-panel-table-wrap">
+                            <UserTable
+                                users={users}
+                                onAssign={handleAssign}
+                                onRevoke={handleRevoke}
+                                onViewProfile={handleViewProfile}
+                                currentUserRole={user?.role}
+                            />
+                        </div>
+                    )}
+                    {totalUsersPages > 1 && (
+                        <Pagination
+                            page={usersFilter.page}
+                            totalPages={totalUsersPages}
+                            onPageChange={(p) => setUsersFilter(f => ({ ...f, page: p }))}
+                            disabled={usersLoading}
+                        />
+                    )}
+                </div>
+                <div>
+                    <h1 className="admin-panel-title">Add Categories</h1>
+                    <p className="admin-panel-subtitle">Create multiple categories or sub-categories at once</p>
+                </div>
+                <div className="admin-panel-card">
                     {alertData2 && <Alert key={alertData2.id} message={alertData2.message} statusCode={alertData2.statusCode} />}
+
+                    <div className="category-instructions" style={{ marginBottom: "20px", padding: "14px", background: "#f8fafc", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                        <h4 style={{ margin: "0 0 6px 0", color: "#334155" }}>💡 How to configure:</h4>
+                        <ul style={{ margin: 0, paddingLeft: "20px", fontSize: "0.85rem", color: "#475569", lineHeight: "1.4rem" }}>
+                            <li><strong>Root Category:</strong> Enter the category name (e.g. <code>Electronics</code>) and leave "Parent Category" empty.</li>
+                            <li><strong>Sub-Category:</strong> Enter the sub-category name (e.g. <code>Smartphones</code>) and specify the exact parent name (e.g. <code>Electronics</code>) in the "Parent Category" field.</li>
+                        </ul>
+                    </div>
+
                     <div className="category-list">
-                        <label>Name <span style={{ color: "red" }}>*</span></label>
-                        <input
-                            type="text"
-                            value={categoryName}
-                            onChange={(e) => setCategoryName(e.target.value)}
-                            placeholder="e.g. Electronics"
-                        />
-                        <label>Parent Category (optional)</label>
-                        <input
-                            type="text"
-                            value={parentName}
-                            onChange={(e) => setParentName(e.target.value)}
-                            placeholder="e.g. Technology"
-                        />
+                        <div className="category-field">
+                            <label className="category-label">Category Name <span style={{ color: "red" }}>*</span></label>
+                            <input
+                                type="text"
+                                value={categoryName}
+                                onChange={(e) => setCategoryName(e.target.value)}
+                                placeholder="e.g. Smartphones"
+                            />
+                        </div>
+                        <div className="category-field">
+                            <label className="category-label">Parent Category Name (optional)</label>
+                            <input
+                                type="text"
+                                value={parentName}
+                                onChange={(e) => setParentName(e.target.value)}
+                                placeholder="e.g. Electronics"
+                            />
+                        </div>
                         <button
                             type="button"
-                            className="categories-btn"
+                            className="categories-btn category-add-btn"
                             onClick={handleAddCategory}
                         >
                             + Add to List
                         </button>
                     </div>
+
                     {newCategories.length > 0 && (
-                        <>
+                        <div style={{ marginTop: "24px" }}>
+                            <h4 style={{ marginBottom: "12px", color: "#334155" }}>Pending Categories Queue ({newCategories.length})</h4>
                             <div className="category-queue">
                                 {newCategories.map((c, index) => (
                                     <div key={index} className="category-row">
-                                        <p>{c.name}</p>
-                                        <p>{c.parentName ?? "—"}</p>
-                                        <button type="button" onClick={() => handleRemoveCategory(index)}>
+                                        <div className="category-row-info">
+                                            <strong>{c.name}</strong>
+                                            {c.parentName && <span className="category-row-parent">under {c.parentName}</span>}
+                                        </div>
+                                        <button className="reject-btn" style={{ padding: "6px 12px", fontSize: "0.8rem" }} type="button" onClick={() => handleRemoveCategory(index)}>
                                             Remove
                                         </button>
                                     </div>
@@ -382,15 +394,22 @@ export default function AdminPanel() {
                             <button
                                 type="button"
                                 className="categories-btn"
+                                style={{ marginTop: "16px", width: "100%", padding: "12px" }}
                                 onClick={handleSubmitCategories}
                                 disabled={categoriesLoading}
                             >
-                                {categoriesLoading ? "Submitting…" : `Submit ${newCategories.length} Categor${newCategories.length !== 1 ? "ies" : "y"}`}
+                                {categoriesLoading ? "Submitting…" : `Submit Categories to Database`}
                             </button>
-                        </>
+                        </div>
                     )}
                 </div>
             </div>
+            {mapOpen && profile && (
+                <Profile
+                    Params={profile}
+                    onClose={() => { setMapOpen(false); setProfile(null); }}
+                />
+            )}
         </>
     );
 }

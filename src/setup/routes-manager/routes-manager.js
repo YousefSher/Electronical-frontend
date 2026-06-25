@@ -10,8 +10,15 @@ import MarketplacePage from "../../pages/product-search/product-search.js";
 import Home from "../../pages/home/Home.js";
 import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
-// Messaging now handles both DM conversations AND the notifications tab
 import MessagingPage from "../../pages/messaging/messaging.js";
+
+// ── Teammate's Imports (Incoming) ──
+// import Marketplace from "../../pages/marketplace/marketplace.js";
+// import ListingDetail from "../../pages/marketplace/listing-detail.js";
+
+// ── Your Imports (Mine) ──
+import StorePage from "../../pages/store-page/store-page.js";
+
 import { ActivateMessage } from "../../pages/activation/activateMessage.js";
 import { ActivatePage } from "../../pages/activation/activatePage.js";
 export default function RoutesManager() {
@@ -41,6 +48,10 @@ export default function RoutesManager() {
             <Route path="/store-search" element={<StoreSearch />} />
             <Route path="/store-search/:searchText" element={<StoreSearch />} />
 
+            {/* ── Refurbishment Marketplace (Incoming) ── */}
+            {/* <Route path="/refurbishment-market" element={<Marketplace />} />
+            <Route path="/refurbishment-market/:listingId" element={<ListingDetail />} /> */}
+
             {/* ── Protected routes ── */}
             <Route path="/" element={
                 <ProtectedRoute roles={allRoles}><Home /></ProtectedRoute>} />
@@ -58,16 +69,20 @@ export default function RoutesManager() {
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
 
-            {/* Messaging: DM conversations + notifications in one page.
-                /inbox redirects here too so old bell-link bookmarks still work. */}
+            {/* Messaging: DM conversations + notifications in one page */}
             <Route path="/messaging" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
             <Route path="/messaging/:chat" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
-            {/* /inbox now redirects to /messaging — kept alive so any
-                existing bookmarks or nav links still land correctly.     */}
             <Route path="/inbox" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
+
+            {/* ── Store Page (Yours) ── */}
+            <Route path="/store-page/:id" element={
+                <ProtectedRoute roles={allRoles}>
+                    <StorePage />
+                </ProtectedRoute>}
+            />
 
             <Route path="/admin-panel" element={
                 <ProtectedRoute roles={[Roles.Admin, Roles.SuperAdmin]}>

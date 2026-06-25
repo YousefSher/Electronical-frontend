@@ -1,66 +1,87 @@
 .store-search-page {
     display: flex;
-    gap: 1.5rem;
+    gap: 2rem;
     min-height: 100vh;
-    background: #f4f4f4;
-    padding: 1.5rem;
-    font-family: 'Segoe UI', sans-serif;
-    color: #f0f0f0;
+    background: #f8fafc;
+    padding: 3rem 2rem;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    color: #1e293b;
     box-sizing: border-box;
 }
 
+<<<<<<< HEAD
 .store-search-sidebar {
     width: 30%;
+=======
+.product-search-sidebar {
+    width: 300px;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
     flex-shrink: 0;
-    background: #e3efff;
-    border: 1px solid #76b8ff;
-    border-radius: 14px;
-    padding: 1.25rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 1.75rem;
     height: fit-content;
     position: sticky;
-    top: 1.5rem;
+    top: 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
 }
 
+<<<<<<< HEAD
 .store-search-sidebar-title {
     font-size: 0.95rem;
+=======
+.product-search-sidebar-title {
+    font-size: 1.1rem;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
     font-weight: 700;
-    color: #0e0e0e;
-    margin: 0 0 1.25rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid #2a2a2a;
+    color: #0f172a;
+    margin: 0 0 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f1f5f9;
 }
 
+<<<<<<< HEAD
 .store-search-filter-group {
     margin-bottom: 1.1rem;
+=======
+.product-search-filter-group {
+    margin-bottom: 1.5rem;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
 }
 
 .store-search-label {
     display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #888;
-    margin-bottom: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 0.5rem;
     text-transform: uppercase;
+<<<<<<< HEAD
     letter-spacing: 0.04em;
 }
 
 .store-search-row {
     display: flex;
     gap: 0.5rem;
+=======
+    letter-spacing: 0.05em;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
 }
 
 .store-search-select {
     background: #ffffff;
-    border: 1px solid #74c5ff;
-    border-radius: 7px;
-    color: #777777;
-    font-size: 0.78rem;
-    padding: 5px 8px;
-    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 0.9rem;
+    padding: 10px 12px;
+    width: 100%;
     cursor: pointer;
     outline: none;
-    transition: border 0.15s;
+    transition: all 0.2s ease;
 }
+<<<<<<< HEAD
 .store-search-select:focus { border-color: #2563eb; }
 .store-search-select.full { width: 100%; }
 
@@ -85,16 +106,52 @@
     gap: 0.4rem;
 }
 .store-search-radio-label {
+=======
+
+.product-search-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.product-search-location-btn {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.82rem;
-    color: #6b6b6b;
-    cursor: pointer;
+    justify-content: center;
+    gap: 8px;
 }
+<<<<<<< HEAD
 .store-search-radio-label input[type="radio"] {
     accent-color: #2563eb;
     cursor: pointer;
+=======
+
+.product-search-location-btn:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+.product-search-location-btn--active {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #ef4444;
+}
+
+.product-search-location-btn--active:hover {
+    background: #fee2e2;
+    border-color: #f87171;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
 }
 
 .store-search-main {
@@ -102,8 +159,9 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 2rem;
 }
+<<<<<<< HEAD
 .store-search-grid {
     display: flex;
     flex-direction: column;
@@ -115,18 +173,32 @@
     grid-column: 1 / -1;
     text-align: center;
     padding: 3rem 0;
+=======
+
+.product-search-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
 }
 
+.product-search-empty {
+    color: #64748b;
+    font-size: 1rem;
+    text-align: center;
+    padding: 4rem 0;
+    font-weight: 500;
+}
 
 .store-search-pagination {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-    padding-top: 0.5rem;
+    gap: 12px;
+    margin-top: 1rem;
 }
 
+<<<<<<< HEAD
 .store-search-page-btn {
     background: #1a1a1a;
     border: 1px solid #2a2a2a;
@@ -135,9 +207,20 @@
     font-size: 0.82rem;
     font-weight: 500;
     padding: 6px 13px;
+=======
+.product-search-page-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 8px 16px;
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    transition: all 0.2s ease;
 }
+<<<<<<< HEAD
 .store-search-page-btn:hover:not(:disabled) {
     background: #222;
     border-color: #2563eb;
@@ -163,14 +246,49 @@
 
 @media (max-width: 768px) {
     .store-search-page {
+=======
+
+.product-search-page-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #3b82f6;
+    color: #2563eb;
+}
+
+.product-search-page-btn:disabled {
+    opacity: 0.5;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.product-search-page-num {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+@media (max-width: 992px) {
+    .product-search-page {
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
         flex-direction: column;
-        padding: 1rem;
+        padding: 1.5rem;
     }
+<<<<<<< HEAD
     .store-search-sidebar {
+=======
+
+    .product-search-sidebar {
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499
         width: 100%;
         position: static;
+        box-sizing: border-box;
     }
+<<<<<<< HEAD
     .store-search-grid {
         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     }
 }
+=======
+}
+>>>>>>> d725b649fac24ae05107a8bb6fc8c3cf3f73f499

@@ -14,14 +14,14 @@ function buildQuery(params) {
 }
 export async function getStores(params) {
     const res = await GetStoresApi(buildQuery({
-        Name:params.Name?? params.name?? "",
-        Specialty:params.Specialty?? params.specialty?? "",
-        Latitude:params.Latitude?? params.latitude?? null,
-        Longitude:params.Longitude?? params.longitude?? null,
-        SortBy:params.SortBy?? params.sortBy?? "rating",
+        Name: params.Name ?? params.name ?? "",
+        Specialty: params.Specialty ?? params.specialty ?? "",
+        Latitude: params.Latitude ?? params.latitude ?? null,
+        Longitude: params.Longitude ?? params.longitude ?? null,
+        SortBy: params.SortBy ?? params.sortBy ?? "rating",
         SortAscending: params.SortAscending ?? params.sortAscending ?? false,
-        Page:Number(params.Page?? params.page)|| 1,
-        PageSize:Math.min(params.PageSize ?? params.pageSize  ?? 20, MAX_PAGE_SIZE)
+        Page: Number(params.Page ?? params.page) || 1,
+        PageSize: Math.min(params.PageSize ?? params.pageSize ?? 20, MAX_PAGE_SIZE)
     }));
     const data = await res.json();
     if (!res.ok) {

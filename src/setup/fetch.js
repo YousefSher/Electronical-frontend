@@ -16,11 +16,12 @@ export async function fetchNoAuth(url, options = {}) {
 
 export async function authFetch(url, options = {}) {
     const token = authStore.getToken();
+    const isFormData = options.body instanceof FormData;
     let response = await fetch(url, {
         ...options,
         credentials: "include",
         headers: {
-            "Content-Type": "application/json",
+            ...(!isFormData && !options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...options.headers
         }
@@ -59,7 +60,6 @@ export async function authFetch(url, options = {}) {
             console.log("Could not parse error response, proceeding with token refresh");
         }
 
-        // Prevent multiple simultaneous refresh attempts
         if (isRefreshing) {
             // Wait for the current refresh to complete
             await new Promise(resolve => setTimeout(resolve, 100));
@@ -70,7 +70,7 @@ export async function authFetch(url, options = {}) {
                     ...options,
                     credentials: "include",
                     headers: {
-                        "Content-Type": "application/json",
+                        ...(!isFormData && !options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}),
                         Authorization: `Bearer ${newToken}`,
                         ...options.headers
                     }
@@ -110,7 +110,7 @@ export async function authFetch(url, options = {}) {
                 ...options,
                 credentials: "include",
                 headers: {
-                    "Content-Type": "application/json",
+                    ...(!isFormData && !options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}),
                     Authorization: `Bearer ${newToken}`,
                     ...options.headers
                 }

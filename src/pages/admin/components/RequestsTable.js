@@ -24,9 +24,11 @@ export default function RequestsTable({ data, summaryKeys, onAccept, onReject })
 
                 {!row.Roles?.includes("SuperAdmin") ? (
                 <td>
-                    <button onClick={() => setSelected(row)}>More Info</button>
-                    <button onClick={() => onAccept(row)}>Accept Request</button>
-                    <button onClick={() => onReject(row)}>Reject Request</button>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                        <button className="categories-btn" style={{ background: "#475569" }} onClick={() => setSelected(row)}>More Info</button>
+                        <button className="accept-btn" onClick={() => onAccept(row.requestId || row.id)}>Accept</button>
+                        <button className="reject-btn" onClick={() => onReject(row.requestId || row.id)}>Reject</button>
+                    </div>
                 </td>
                 ) : (
                 <td />

@@ -18,6 +18,7 @@ export default function Navbar({ user, onLogout }) {
     const [itemSearch, setItemSearch] = useState("");
     const [hasUnread, setHasUnread] = useState(false);
     const navigate = useNavigate();
+    console.log("MY USER OBJECT IS:", user);
 
     useEffect(() => {
         async function checkUnreadStatus() {
@@ -136,7 +137,7 @@ export default function Navbar({ user, onLogout }) {
                             </Link>
                         ) : null}
                         {user.role === "StoreOwner" && (
-                            <Link to="/store-page" className="navbar-pill">
+                            <Link to={`/store-page/${user.storeId}`} className="navbar-pill">
                                 <span>#</span> Store Page
                             </Link>
                         )}
