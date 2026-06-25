@@ -75,14 +75,14 @@ export default function StoreSearch() {
     return (
         <>
             <NavBar user={user} onLogout={logout} />
-            <div className="product-search-page">
-                <aside className="product-search-sidebar">
-                    <h3 className="product-search-sidebar-title">Filter & Sort</h3>
+            <div className="store-search-page">
+                <aside className="store-search-sidebar">
+                    <h3 className="store-search-sidebar-title">Filter & Sort</h3>
 
                     {/* Specialty */}
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Specialty</label>
-                        <select name="Specialty" value={filters.Specialty} onChange={handleFilter} className="product-search-select full">
+                    <div className="store-search-filter-group">
+                        <label className="store-search-label">Specialty</label>
+                        <select name="Specialty" value={filters.Specialty} onChange={handleFilter} className="store-search-select full">
                             <option value="">All Specialties</option>
                             <option value="New">New</option>
                             <option value="Refurbished">Refurbished</option>
@@ -91,22 +91,22 @@ export default function StoreSearch() {
                     </div>
 
                     {/* Sort by */}
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Sort by</label>
-                        <select name="SortBy" value={filters.SortBy} onChange={handleFilter} className="product-search-select full">
+                    <div className="store-search-filter-group">
+                        <label className="store-search-label">Sort by</label>
+                        <select name="SortBy" value={filters.SortBy} onChange={handleFilter} className="store-search-select full">
                             <option value="rating">Rating</option>
                             <option value="name">Name</option>
                         </select>
                     </div>
 
                     {/* Order */}
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Order</label>
+                    <div className="store-search-filter-group">
+                        <label className="store-search-label">Order</label>
                         <select
                             name="SortAscending"
                             value={filters.SortAscending}
                             onChange={(e) => setFilters(prev => ({ ...prev, SortAscending: e.target.value === "true" }))}
-                            className="product-search-select full"
+                            className="store-search-select full"
                         >
                             <option value="false">Descending</option>
                             <option value="true">Ascending</option>
@@ -114,44 +114,44 @@ export default function StoreSearch() {
                     </div>
 
                     {/* Location filter */}
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Location</label>
+                    <div className="store-search-filter-group">
+                        <label className="store-search-label">Location</label>
                         {hasLocationFilter ? (
-                            <button className="product-search-location-btn product-search-location-btn--active" onClick={resetFilterLocation}>
+                            <button className="store-search-location-btn store-search-location-btn--active" onClick={resetFilterLocation}>
                                 📍 Clear
                             </button>
                         ) : (
-                            <button className="product-search-location-btn" onClick={() => setMapOpen(true)}>
+                            <button className="store-search-location-btn" onClick={() => setMapOpen(true)}>
                                 📍 Pick Location
                             </button>
                         )}
                     </div>
                 </aside>
 
-                <main className="product-search-main">
+                <main className="store-search-main">
                     {loading ? (
-                        <p className="product-search-empty">Loading...</p>
+                        <p className="store-search-empty">Loading...</p>
                     ) : (
-                        <div className="product-search-grid">
+                        <div className="store-search-grid">
                             {stores.length === 0
-                                ? <p className="product-search-empty">No stores found.</p>
+                                ? <p className="store-search-empty">No stores found.</p>
                                 : stores.map(store => <StoreCard key={store.storeId} store={store} />)
                             }
                         </div>
                     )}
-                    <div className="product-search-pagination">
+                    <div className="store-search-pagination">
                         <button
-                            className="product-search-page-btn"
+                            className="store-search-page-btn"
                             disabled={currentPage === 1 || loading}
                             onClick={() => setCurrentPage(p => p - 1)}
                         >
                             ← Previous
                         </button>
-                        <span className="product-search-page-num">
+                        <span className="store-search-page-num">
                             {currentPage} / {totalPages}
                         </span>
                         <button
-                            className="product-search-page-btn"
+                            className="store-search-page-btn"
                             disabled={currentPage >= totalPages || loading}
                             onClick={() => setCurrentPage(p => p + 1)}
                         >
