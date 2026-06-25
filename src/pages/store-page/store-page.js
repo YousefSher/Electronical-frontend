@@ -3,9 +3,11 @@ import { useParams, Link } from "react-router-dom";
 import NavBar from "../../common/Navbar/Navbar.js";
 import ProductCard from "../../common/item-card/ProductCard.js";
 import StoreSection from "./components/StoreSection.js";
-import { BrandingModal, SectionModal, RefundPolicyModal } from "./components/StoreModals.js";
+import { BrandingModal, SectionModal, RefundPolicyModal, ImportProductsModal } from "./components/StoreModals.js";
+import { ProductManagementModal } from "./components/ProductManagementModal.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import defaultStoreImg from "../../assets/images/default-store-img.jpg";
+import defaultProductImg from "../../assets/images/default-product-img.png";
 import {
     getStorePage,
     getStoreReviews,
@@ -15,11 +17,13 @@ import {
     deleteRefundPolicy,
     createSection,
     updateSection,
+    deleteProduct,
+    getMyProducts
 } from "./API/storePageService.js";
 import "./store-page.style.css";
 
-const ALL_PAGE_SIZE  = 8;
-const REV_PAGE_SIZE  = 5;
+const ALL_PAGE_SIZE = 8;
+const REV_PAGE_SIZE = 5;
 
 /* ── Helpers ─────────────────────────────────────────────────────────── */
 function Stars({ rating }) {
@@ -45,31 +49,40 @@ export default function StorePage() {
     const { user, logout } = useAuth();
 
     /* store data */
-    const [store,    setStore]    = useState(null);
+    const [store, setStore] = useState(null);
     const [sections, setSections] = useState([]); // sorted by displayOrder
-    const [loading,  setLoading]  = useState(true);
-    const [error,    setError]    = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     /* all products */
-    const [allProducts,     setAllProducts]     = useState([]);
-    const [allPage,         setAllPage]         = useState(1);
-    const [allHasNext,      setAllHasNext]      = useState(false);
-    const [allSearch,       setAllSearch]       = useState("");
-    const [allSearchInput,  setAllSearchInput]  = useState("");
-    const [allLoading,      setAllLoading]      = useState(false);
+    const [allProducts, setAllProducts] = useState([]);
+    const [allPage, setAllPage] = useState(1);
+    const [allHasNext, setAllHasNext] = useState(false);
+    const [allSearch, setAllSearch] = useState("");
+    const [allSearchInput, setAllSearchInput] = useState("");
+    const [allLoading, setAllLoading] = useState(false);
+
+    /* inventory (owner only) */
+    const [inventory, setInventory] = useState([]);
+    const [invPage, setInvPage] = useState(1);
+    const [invTotalPages, setInvTotalPages] = useState(1);
+    const [invLoading, setInvLoading] = useState(false);
+    const [viewMode, setViewMode] = useState("public"); // "public" or "inventory"
 
     /* reviews */
-    const [reviews,      setReviews]      = useState([]);
-    const [revHasMore,   setRevHasMore]   = useState(false);
+    const [reviews, setReviews] = useState([]);
+    const [revHasMore, setRevHasMore] = useState(false);
     const [revNextCursor, setRevNextCursor] = useState({ date: null, id: null });
-    const [revPrevStack,  setRevPrevStack]  = useState([]); // stack of {date,id} cursors for back
-    const [revCurCursor,  setRevCurCursor]  = useState({ date: null, id: null }); // current page cursor
-    const [revLoading,   setRevLoading]   = useState(false);
+    const [revPrevStack, setRevPrevStack] = useState([]); // stack of {date,id} cursors for back
+    const [revCurCursor, setRevCurCursor] = useState({ date: null, id: null }); // current page cursor
+    const [revLoading, setRevLoading] = useState(false);
 
     /* modals */
-    const [showBranding,  setShowBranding]  = useState(false);
-    const [showNewSection,setShowNewSection]= useState(false);
-    const [showRefund,    setShowRefund]    = useState(false);
+    const [showBranding, setShowBranding] = useState(false);
+    const [showNewSection, setShowNewSection] = useState(false);
+    const [showRefund, setShowRefund] = useState(false);
+    const [manageProduct, setManageProduct] = useState(null); // null = closed, {} = new, {Id...} = edit
+    const [showImport, setShowImport] = useState(false);
 
     /* selected location (for dropdown) */
     const [selectedLocIdx, setSelectedLocIdx] = useState(0);
@@ -108,6 +121,24 @@ export default function StorePage() {
         if (!storeId) return;
         fetchAllProducts(allPage, allSearch);
     }, [storeId, allPage, allSearch, fetchAllProducts]);
+
+    /* ── Load inventory (owner only) ─────────────────────────────────── */
+    const fetchInventory = useCallback(async (page) => {
+        if (!isOwner) return;
+        setInvLoading(true);
+        try {
+            const data = await getMyProducts(page, 10);
+            setInventory(data?.items || data?.Items || []);
+            setInvTotalPages(data?.totalPages || data?.TotalPages || 1);
+        } catch (e) { console.error(e); }
+        finally { setInvLoading(false); }
+    }, [isOwner]);
+
+    useEffect(() => {
+        if (isOwner && viewMode === "inventory") {
+            fetchInventory(invPage);
+        }
+    }, [isOwner, viewMode, invPage, fetchInventory]);
 
     /* ── Load reviews ────────────────────────────────────────────────── */
     const fetchReviews = useCallback(async (cursor) => {
@@ -163,15 +194,15 @@ export default function StorePage() {
     async function handleMoveSection(idx, direction) {
         const updated = [...sections];
         const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-        const aOrder  = updated[idx].displayOrder;
-        const bOrder  = updated[swapIdx].displayOrder;
+        const aOrder = updated[idx].displayOrder;
+        const bOrder = updated[swapIdx].displayOrder;
         // swap display orders
-        updated[idx]     = { ...updated[idx],     displayOrder: bOrder };
+        updated[idx] = { ...updated[idx], displayOrder: bOrder };
         updated[swapIdx] = { ...updated[swapIdx], displayOrder: aOrder };
         setSections([...updated].sort((a, b) => a.displayOrder - b.displayOrder));
         try {
             await Promise.all([
-                updateSection(updated[idx].sectionId,     { displayOrder: bOrder }),
+                updateSection(updated[idx].sectionId, { displayOrder: bOrder }),
                 updateSection(updated[swapIdx].sectionId, { displayOrder: aOrder }),
             ]);
         } catch (e) { alert(e.message); }
@@ -182,7 +213,7 @@ export default function StorePage() {
         const result = await updateStoreBranding(logoFile, bannerFile);
         setStore(prev => ({
             ...prev,
-            logoUrl:   result?.logoUrl   ?? (logoFile   ? URL.createObjectURL(logoFile)   : prev.logoUrl),
+            logoUrl: result?.logoUrl ?? (logoFile ? URL.createObjectURL(logoFile) : prev.logoUrl),
             bannerUrl: result?.bannerUrl ?? (bannerFile ? URL.createObjectURL(bannerFile) : prev.bannerUrl),
         }));
     }
@@ -197,14 +228,26 @@ export default function StorePage() {
         setStore(prev => ({ ...prev, refundPolicy: null }));
     }
 
+    /* ── Product mutations ───────────────────────────────────────────── */
+    async function handleDeleteProduct(prod) {
+        if (!window.confirm(`Are you sure you want to delete ${prod.ProductName || prod.name}?`)) return;
+        try {
+            await deleteProduct(prod.Id || prod.id);
+            setAllProducts(prev => prev.filter(p => (p.Id || p.id) !== (prod.Id || prod.id)));
+            setInventory(prev => prev.filter(p => (p.Id || p.id) !== (prod.Id || prod.id)));
+        } catch (e) {
+            alert(e.message);
+        }
+    }
+
     /* ── Render guards ───────────────────────────────────────────────── */
     if (loading) return <><NavBar user={user} onLogout={logout} /><div className="sp-loading">Loading store…</div></>;
-    if (error)   return <><NavBar user={user} onLogout={logout} /><div className="sp-error"><span>⚠ {error}</span></div></>;
-    if (!store)  return null;
+    if (error) return <><NavBar user={user} onLogout={logout} /><div className="sp-error"><span>⚠ {error}</span></div></>;
+    if (!store) return null;
 
     const selectedLoc = store.locations?.[selectedLocIdx];
-    const hasBadges   = store.badges?.length > 0;
-    const hasTrust    = store.trustScore > 0;
+    const hasBadges = store.badges?.length > 0;
+    const hasTrust = store.trustScore > 0;
 
     /* ── JSX ─────────────────────────────────────────────────────────── */
     return (
@@ -292,6 +335,15 @@ export default function StorePage() {
                                 <button className="sp-toolbar-btn" onClick={() => setShowNewSection(true)}>
                                     ＋ Add Section
                                 </button>
+                                <button className="sp-toolbar-btn" onClick={() => setManageProduct({})}>
+                                    📦 Add Product
+                                </button>
+                                <button className="sp-toolbar-btn" onClick={() => setShowImport(true)}>
+                                    ⬆ Import Products
+                                </button>
+                                <button className="sp-toolbar-btn" onClick={() => setViewMode(v => v === "public" ? "inventory" : "public")}>
+                                    {viewMode === "public" ? "📋 Manage Inventory" : "🏪 View Public Store"}
+                                </button>
                             </div>
                         )}
                     </div>
@@ -312,37 +364,114 @@ export default function StorePage() {
                         />
                     ))}
 
-                    {/* All Products */}
-                    <div className="sp-all-products-section">
-                        <div className="sp-all-products-header">
-                            <span className="sp-all-products-title">All Products</span>
-                            {/* section search */}
-                            <form className="sp-section-search"
-                                onSubmit={e => { e.preventDefault(); setAllPage(1); setAllSearch(allSearchInput); }}>
-                                <span style={{ color: "#94a3b8" }}>🔍</span>
-                                <input
-                                    value={allSearchInput}
-                                    onChange={e => setAllSearchInput(e.target.value)}
-                                    placeholder="Search products…"
-                                />
-                            </form>
+                    {/* Inventory View (Owner Only) */}
+                    {isOwner && viewMode === "inventory" && (
+                        <div className="sp-all-products-section">
+                            <div className="sp-all-products-header">
+                                <span className="sp-all-products-title">Inventory Management</span>
+                            </div>
+                            <div className="sp-products-body">
+                                {invLoading ? <p className="sp-empty">Loading inventory…</p> : (
+                                    <div style={{ overflowX: "auto" }}>
+                                        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", background: "#fff", borderRadius: "8px", overflow: "hidden", boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}>
+                                            <thead style={{ background: "#f8fafc", borderBottom: "2px solid #e2e8f0" }}>
+                                                <tr>
+                                                    <th style={{ padding: "12px 16px" }}>Image</th>
+                                                    <th style={{ padding: "12px 16px" }}>Product Name</th>
+                                                    <th style={{ padding: "12px 16px" }}>Condition</th>
+                                                    <th style={{ padding: "12px 16px" }}>Price</th>
+                                                    <th style={{ padding: "12px 16px" }}>Stock</th>
+                                                    <th style={{ padding: "12px 16px" }}>Added</th>
+                                                    <th style={{ padding: "12px 16px", textAlign: "right" }}>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {inventory.length === 0 ? (
+                                                    <tr><td colSpan="7" style={{ padding: "24px", textAlign: "center", color: "#64748b" }}>No products in inventory.</td></tr>
+                                                ) : (
+                                                    inventory.map(p => (
+                                                        <tr key={p.Id || p.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                                                            <td style={{ padding: "12px 16px" }}>
+                                                                <img src={p.ProductImage || p.productImage || defaultProductImg} alt={p.ProductName || p.productName} style={{ width: "48px", height: "48px", objectFit: "cover", borderRadius: "6px" }} />
+                                                            </td>
+                                                            <td style={{ padding: "12px 16px", fontWeight: "500", color: "#0f172a" }}>{p.ProductName || p.productName}</td>
+                                                            <td style={{ padding: "12px 16px" }}>
+                                                                <span style={{ padding: "4px 8px", background: "#e0f2fe", color: "#0369a1", borderRadius: "12px", fontSize: "0.8rem", fontWeight: "bold" }}>
+                                                                    {p.ProductCondition || p.productCondition}
+                                                                </span>
+                                                            </td>
+                                                            <td style={{ padding: "12px 16px", fontWeight: "bold", color: "#10b981" }}>${p.Price || p.price}</td>
+                                                            <td style={{ padding: "12px 16px" }}>
+                                                                <span style={{ color: (p.Stock || p.stock) > 0 ? "#334155" : "#ef4444", fontWeight: (p.Stock || p.stock) > 0 ? "normal" : "bold" }}>
+                                                                    {p.Stock || p.stock}
+                                                                </span>
+                                                            </td>
+                                                            <td style={{ padding: "12px 16px", color: "#64748b", fontSize: "0.9rem" }}>
+                                                                {new Date(p.CreatedDate || p.createdDate).toLocaleDateString()}
+                                                            </td>
+                                                            <td style={{ padding: "12px 16px", textAlign: "right" }}>
+                                                                <button onClick={() => setManageProduct(p)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1.1rem", marginRight: "8px" }} title="Edit">✏️</button>
+                                                                <button onClick={() => handleDeleteProduct(p)} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "1.1rem" }} title="Delete">🗑</button>
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="sp-pagination">
+                                <button className="sp-page-btn" disabled={invPage === 1} onClick={() => setInvPage(p => p - 1)}>← Previous</button>
+                                <span className="sp-page-num">Page {invPage} of {invTotalPages}</span>
+                                <button className="sp-page-btn" disabled={invPage >= invTotalPages} onClick={() => setInvPage(p => p + 1)}>Next →</button>
+                            </div>
                         </div>
-                        <div className="sp-products-body">
-                            {allLoading ? <p className="sp-empty">Loading…</p> : (
-                                <div className="sp-products-grid">
-                                    {allProducts.length === 0
-                                        ? <p className="sp-empty">No products found.</p>
-                                        : allProducts.map(p => <ProductCard key={p.id} product={p} />)
-                                    }
-                                </div>
-                            )}
+                    )}
+
+                    {/* All Products (Public View) */}
+                    {viewMode === "public" && (
+                        <div className="sp-all-products-section">
+                            <div className="sp-all-products-header">
+                                <span className="sp-all-products-title">All Products</span>
+                                {/* section search */}
+                                <form className="sp-section-search"
+                                    onSubmit={e => { e.preventDefault(); setAllPage(1); setAllSearch(allSearchInput); }}>
+                                    <span style={{ color: "#94a3b8" }}>🔍</span>
+                                    <input
+                                        value={allSearchInput}
+                                        onChange={e => setAllSearchInput(e.target.value)}
+                                        placeholder="Search products…"
+                                    />
+                                </form>
+                            </div>
+                            <div className="sp-products-body">
+                                {allLoading ? <p className="sp-empty">Loading…</p> : (
+                                    <div className="sp-products-grid">
+                                        {allProducts.length === 0
+                                            ? <p className="sp-empty">No products found.</p>
+                                            : allProducts.map(p => (
+                                                <div key={p.id || p.Id} style={{ position: "relative" }}>
+                                                    <ProductCard product={p} />
+                                                    {isOwner && (
+                                                        <div style={{ position: "absolute", top: 8, right: 8, display: "flex", gap: "4px" }}>
+                                                            <button onClick={() => setManageProduct(p)} className="sp-icon-btn" style={{ background: "white", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>✏️</button>
+                                                            <button onClick={() => handleDeleteProduct(p)} className="sp-icon-btn danger" style={{ background: "white", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>🗑</button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            ))
+                                        }
+                                    </div>
+                                )}
+                            </div>
+                            <div className="sp-pagination">
+                                <button className="sp-page-btn" disabled={allPage === 1} onClick={() => setAllPage(p => p - 1)}>← Previous</button>
+                                <span className="sp-page-num">{allPage}</span>
+                                <button className="sp-page-btn" disabled={!allHasNext} onClick={() => setAllPage(p => p + 1)}>Next →</button>
+                            </div>
                         </div>
-                        <div className="sp-pagination">
-                            <button className="sp-page-btn" disabled={allPage === 1} onClick={() => setAllPage(p => p - 1)}>← Previous</button>
-                            <span className="sp-page-num">{allPage}</span>
-                            <button className="sp-page-btn" disabled={!allHasNext} onClick={() => setAllPage(p => p + 1)}>Next →</button>
-                        </div>
-                    </div>
+                    )}
 
                     {/* Store Reviews */}
                     <div className="sp-reviews-section">
@@ -406,6 +535,26 @@ export default function StorePage() {
                     onSave={handleRefundSave}
                     onDelete={handleRefundDelete}
                     onClose={() => setShowRefund(false)}
+                />
+            )}
+            {manageProduct && (
+                <ProductManagementModal
+                    existingProduct={Object.keys(manageProduct).length > 0 ? manageProduct : null}
+                    onClose={() => setManageProduct(null)}
+                    onSave={(savedProduct) => {
+                        setManageProduct(null);
+                        fetchAllProducts(allPage, allSearch); // reload public products
+                        if (viewMode === "inventory") fetchInventory(invPage); // reload inventory
+                    }}
+                />
+            )}
+            {showImport && (
+                <ImportProductsModal
+                    onClose={() => setShowImport(false)}
+                    onImported={() => {
+                        fetchAllProducts(allPage, allSearch); // reload public products
+                        if (viewMode === "inventory") fetchInventory(invPage); // reload inventory
+                    }}
                 />
             )}
         </>

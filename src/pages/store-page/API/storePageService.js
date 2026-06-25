@@ -13,7 +13,14 @@ import {
     removeProductFromSectionApi,
     updateProductOrderInSectionApi,
     getMyProductsApi,
+    getProductDetailsApi,
+    addProductApi,
+    editProductApi,
+    deleteProductApi,
+    downloadImportTemplateApi,
+    importProductsApi,
 } from "./storePageApi.js";
+import { authFetch } from "../../../setup/fetch.js";
 
 async function parseJson(response) {
     const text = await response.text();
@@ -66,12 +73,20 @@ export async function getAllStoreProducts(storeId, page = 1, pageSize = 8, searc
 
 export async function updateStoreBranding(logoFile, bannerFile) {
     const formData = new FormData();
-    if (logoFile)   formData.append("Logo",   logoFile);
+    if (logoFile) formData.append("Logo", logoFile);
     if (bannerFile) formData.append("Banner", bannerFile);
-    const res = await updateStoreBrandingApi(formData);
-    const data = await parseJson(res);
-    if (!res.ok) throw new Error(data?.message || "Failed to update branding");
-    return data;
+    const response = await authFetch(`${process.env.REACT_APP_API_URL}/api/store/branding`, {
+        method: "PUT",
+        body: formData
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || "Failed to update branding");
+    }
+    const message = await response.text();
+    console.log("Success message:", message);
+    return {};
 }
 
 export async function updateRefundPolicy(text) {
@@ -134,5 +149,101 @@ export async function getMyProducts(page = 1, pageSize = 10) {
     const res = await getMyProductsApi(page, pageSize);
     const data = await parseJson(res);
     if (!res.ok) throw new Error(data?.message || "Failed to load your products");
+    return data;
+}
+
+export async function getProductDetails(productId) {
+    const res = await getProductDetailsApi(productId);
+    const data = await parseJson(res);
+    if (!res.ok) throw new Error(data?.message || "Failed to load product details");
+    return data;
+}
+
+export async function addProduct(formData) {
+    const res = await addProductApi(formData);
+    const data = await parseJson(res);
+
+    if (!res.ok) {
+        console.error("Raw Backend Error:", data);
+        if (data && Array.isArray(data.errors)) {
+            const msgs = data.errors.map(e => e.message || e.Message || JSON.stringify(e)).join("\n");
+            if (msgs) throw new Error(msgs);
+        }
+        if (data && data.errors && typeof data.errors === 'object') {
+            const msgs = Object.values(data.errors).flat().join("\n");
+            if (msgs) throw new Error(msgs);
+        }
+        if (data && data.error) {
+            throw new Error(data.error.message || data.error.Message);
+        }
+        throw new Error(data?.message || data?.title || "Failed to add product");
+    }
+
+    return data;
+}
+
+export async function editProduct(id, formData) {
+    const res = await editProductApi(id, formData);
+    const data = await parseJson(res);
+    if (!res.ok) {
+        console.error("Raw Backend Error:", data);
+        if (data && Array.isArray(data.errors)) {
+            const msgs = data.errors.map(e => e.message || e.Message || JSON.stringify(e)).join("\n");
+            if (msgs) throw new Error(msgs);
+        }
+        if (data && data.errors && typeof data.errors === 'object') {
+            const msgs = Object.values(data.errors).flat().join("\n");
+            if (msgs) throw new Error(msgs);
+        }
+        if (data && data.error) {
+            throw new Error(data.error.message || data.error.Message);
+        }
+        throw new Error(data?.message || data?.title || "Failed to edit product");
+    }
+    return data;
+}
+
+export async function deleteProduct(id) {
+    const res = await deleteProductApi(id);
+    const data = await parseJson(res);
+    if (!res.ok) {
+        if (data && data.errors) {
+            const msgs = Object.values(data.errors).flat().join("\n");
+            throw new Error(msgs);
+        }
+        throw new Error(data?.message || data?.title || "Failed to delete product");
+    }
+    return data;
+}
+
+// ── Bulk import ─────────────────────────────────────────────────────────────
+
+export async function downloadImportTemplate() {
+    const res = await downloadImportTemplateApi();
+    if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || "Failed to download template");
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ProductImportTemplate.xlsx";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+}
+
+export async function importProducts(file) {
+    const res = await importProductsApi(file);
+    const data = await parseJson(res);
+    if (!res.ok) {
+        if (data && data.errors) {
+            const msgs = Object.values(data.errors).flat().join("\n");
+            throw new Error(msgs);
+        }
+        throw new Error(data?.message || data?.title || "Failed to import products");
+    }
     return data;
 }

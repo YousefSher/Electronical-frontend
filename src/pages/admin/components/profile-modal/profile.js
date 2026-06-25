@@ -10,8 +10,10 @@ export default function Profile({ onClose, Params }) {
     const roles= Params.roles?? Params.Roles?? [];
     const addresses= Params.addresses?? Params.Addresses?? [];
     return (
-        <div className="map-modal">
-            <table>
+        <div className="profile-modal-backdrop" onClick={onClose}>
+            <div className="map-modal" onClick={e => e.stopPropagation()}>
+                <h2 style={{ marginTop: 0, marginBottom: "20px", color: "#1e293b" }}>User Profile</h2>
+                <table>
                 <tbody>
                     <tr>
                         <th>User ID</th>
@@ -59,8 +61,9 @@ export default function Profile({ onClose, Params }) {
                 </tbody>
             </table>
             <div className="map-actions">
-                <button onClick={onClose}>Cancel</button>
+                <button className="categories-btn" style={{ background: "#64748b", padding: "10px 20px" }} onClick={onClose}>Close</button>
             </div>
+        </div>
         </div>
     );
 }

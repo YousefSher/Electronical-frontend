@@ -1,7 +1,7 @@
 import { authFetch, fetchNoAuth } from "../../../setup/fetch.js";
 
 const BROWSE_URL = process.env.REACT_APP_API_URL + "/api/storebrowse";
-const STORE_URL  = process.env.REACT_APP_API_URL + "/api/store";
+const STORE_URL = process.env.REACT_APP_API_URL + "/api/store";
 const PRODUCT_BROWSE_URL = process.env.REACT_APP_API_URL + "/api/productbrowse";
 const PRODUCT_URL = process.env.REACT_APP_API_URL + "/api/product";
 
@@ -14,7 +14,7 @@ export function getStorePageApi(storeId) {
 export function getStoreReviewsApi(storeId, pageSize = 10, cursorDate = null, cursorId = null) {
     const params = new URLSearchParams({ StoreId: storeId, PageSize: pageSize });
     if (cursorDate) params.append("CursorDate", cursorDate);
-    if (cursorId)   params.append("CursorId",   cursorId);
+    if (cursorId) params.append("CursorId", cursorId);
     return fetchNoAuth(`${BROWSE_URL}/storereviews?${params.toString()}`);
 }
 
@@ -108,4 +108,43 @@ export function updateProductOrderInSectionApi(sectionId, productId, desiredOrde
 
 export function getMyProductsApi(page = 1, pageSize = 10) {
     return authFetch(`${PRODUCT_URL}/store?page=${page}&pageSize=${pageSize}`);
+}
+
+export function getProductDetailsApi(productId) {
+    return authFetch(`${PRODUCT_URL}/store/${encodeURIComponent(productId)}`);
+}
+
+export function addProductApi(formData) {
+    return authFetch(PRODUCT_URL, {
+        method: "POST",
+        body: formData,
+    });
+}
+
+export function editProductApi(id, formData) {
+    return authFetch(`${PRODUCT_URL}/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: formData,
+    });
+}
+
+export function deleteProductApi(id) {
+    return authFetch(`${PRODUCT_URL}/${encodeURIComponent(id)}`, {
+        method: "DELETE"
+    });
+}
+
+// ── Bulk import (StoreOwner auth required) ────────────────────────────────
+
+export function downloadImportTemplateApi() {
+    return authFetch(`${PRODUCT_URL}/import/template`);
+}
+
+export function importProductsApi(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    return authFetch(`${PRODUCT_URL}/import`, {
+        method: "POST",
+        body: formData,
+    });
 }

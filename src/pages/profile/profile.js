@@ -7,7 +7,7 @@ import "./profile.style.css";
 import Alert from "../../common/alert/Alert.js";
 import NavBar from "../../common/Navbar/Navbar.js";
 export default function ProfilePage() {
-    const { user, loading: authLoading,logout } = useAuth();
+    const { user, loading: authLoading, logout } = useAuth();
     const navigate = useNavigate();
     const canEdit = !!user;
     const [editMode, setEditMode] = useState(false);
@@ -67,7 +67,7 @@ export default function ProfilePage() {
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
     }
-    function addLocation(location){
+    function addLocation(location) {
         const newLoc = {
             id: crypto.randomUUID(),
             fullAddress: location.fullAddress,
@@ -142,171 +142,171 @@ export default function ProfilePage() {
 
     return (
         <>
-        <NavBar user={user} logout = {logout} />
-        <div className="profile-container">
-            <div className="profile-header">
-                <div className="profile-avatar">
-                    {form.fullName?.charAt(0).toUpperCase() || "?"}
-                </div>
-                <div className="profile-header-info">
-                    <h2>{form.fullName}</h2>
-                    <span className={`role-badge role-${user?.role?.toLowerCase()}`}>
-                        {user?.role}
-                    </span>
-                </div>
-            </div>
-
-
-            {alert && (
-                <Alert
-                    key={alert.message}
-                    message={alert.message}
-                    statusCode={alert.statusCode}
-                />
-            )}
-
-            <div className="profile-section">
-                <h3 className="section-title">Personal Information</h3>
-                <div className="profile-grid">
-                    <div className="profile-field">
-                        <label>Full Name</label>
-                        <input
-                            name="fullName"
-                            value={form.fullName}
-                            onChange={handleChange}
-                            disabled={!editMode}
-                            type="text"
-                            placeholder="Full Name"
-                        />
+            <NavBar user={user} onLogout={logout} />
+            <div className="profile-container">
+                <div className="profile-header">
+                    <div className="profile-avatar">
+                        {form.fullName?.charAt(0).toUpperCase() || "?"}
                     </div>
-                    <div className="profile-field">
-                        <label>Username</label>
-                        <input
-                            name="username"
-                            value={form.username}
-                            onChange={handleChange}
-                            disabled={!editMode}
-                            type="text"
-                            placeholder="Username"
-                        />
-                    </div>
-                    <div className="profile-field">
-                        <label>Email</label>
-                        <input
-                            name="email"
-                            value={form.email}
-                            disabled
-                            type="email"
-                        />
-                    </div>
-                    <div className="profile-field">
-                        <label>Account Created</label>
-                        <input
-                            name="creationDate"
-                            value={form.creationDate}
-                            disabled
-                            type="text"
-                        />
+                    <div className="profile-header-info">
+                        <h2>{form.fullName}</h2>
+                        <span className={`role-badge role-${user?.role?.toLowerCase()}`}>
+                            {user?.role}
+                        </span>
                     </div>
                 </div>
-            </div>
-            <div className="profile-section">
-                <h3 className="section-title">Phone Number</h3>
-                <div className="profile-field phone-field">
-                    <input
-                        name="phone"
-                        value={form.phone}
-                        onChange={handleChange}
-                        disabled={!editMode}
-                        type="tel"
-                        placeholder="Phone number"
+
+
+                {alert && (
+                    <Alert
+                        key={alert.message}
+                        message={alert.message}
+                        statusCode={alert.statusCode}
                     />
-                    {editMode && form.phone && (
-                        <button
-                            className="btn-danger-sm"
-                            onClick={() => setForm(prev => ({ ...prev, phone: "" }))}
-                        >
-                            Remove
-                        </button>
-                    )}
-                </div>
-            </div>
-            <div className="profile-section">
-                <div className="section-header">
-                    <h3 className="section-title">Saved Locations</h3>
-                    {editMode && (
-                        <button className="btn-secondary" onClick={() => setMapOpen(true)}>
-                            + Add Location
-                        </button>
-                    )}
-                </div>
-                {!form.locations || form.locations.length === 0 ? (
-                    <p className="empty-state">No saved locations.</p>
-                ) : (
-                    <div className="location-list">
-                        {form.locations.map((loc) => (
-                            <div
-                                key={loc.id}
-                                className={`location-card ${loc.isDefault ? "location-default" : ""}`}
-                            >
-                                <div className="location-info">
-                                    <p>{loc.fullAddress || `${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}`}</p>
-                                    {loc.isDefault && <span className="default-badge">Default</span>}
-                                </div>
-                                {editMode && (
-                                    <div className="location-actions">
-                                        {!loc.isDefault && (
-                                            <button
-                                                className="btn-secondary-sm"
-                                                onClick={() => setDefaultLocation(loc.id)}
-                                            >
-                                                Set Default
-                                            </button>
-                                        )}
-                                        {!loc.isDefault && (
-                                            <button
-                                                className="btn-danger-sm"
-                                                onClick={() => removeLocation(loc.id)}
-                                            >
-                                                Remove
-                                            </button>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
+                )}
+
+                <div className="profile-section">
+                    <h3 className="section-title">Personal Information</h3>
+                    <div className="profile-grid">
+                        <div className="profile-field">
+                            <label>Full Name</label>
+                            <input
+                                name="fullName"
+                                value={form.fullName}
+                                onChange={handleChange}
+                                disabled={!editMode}
+                                type="text"
+                                placeholder="Full Name"
+                            />
+                        </div>
+                        <div className="profile-field">
+                            <label>Username</label>
+                            <input
+                                name="username"
+                                value={form.username}
+                                onChange={handleChange}
+                                disabled={!editMode}
+                                type="text"
+                                placeholder="Username"
+                            />
+                        </div>
+                        <div className="profile-field">
+                            <label>Email</label>
+                            <input
+                                name="email"
+                                value={form.email}
+                                disabled
+                                type="email"
+                            />
+                        </div>
+                        <div className="profile-field">
+                            <label>Account Created</label>
+                            <input
+                                name="creationDate"
+                                value={form.creationDate}
+                                disabled
+                                type="text"
+                            />
+                        </div>
                     </div>
-                )}
-                {mapOpen && (
-                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields = {false} />
-                )}
-            </div>
-            <div className="profile-actions">
-                {canEdit && (
-                    <>
-                        {editMode ? (
-                            <>
-                                <button className="btn-primary" onClick={handleEdit}>Save</button>
-                                <button className="btn-ghost" onClick={handleCancelEdit}>Cancel</button>
-                            </>
-                        ) : (
-                            <button className="btn-primary" onClick={handleEdit}>Edit Profile</button>
-                        )}
-                        <button className="btn-ghost" onClick={() => navigate("/change-password")}>
-                            Change Password
-                        </button>
-                        <button className="btn-ghost" onClick={() => navigate("/orders")}>
-                            My Orders
-                        </button>
-                        {(user?.role === "StoreOwner" || user?.role === "SuperAdmin") && (
-                            <button className="btn-ghost" onClick={() => navigate("/marketplace/orders")}>
-                                Marketplace Orders
+                </div>
+                <div className="profile-section">
+                    <h3 className="section-title">Phone Number</h3>
+                    <div className="profile-field phone-field">
+                        <input
+                            name="phone"
+                            value={form.phone}
+                            onChange={handleChange}
+                            disabled={!editMode}
+                            type="tel"
+                            placeholder="Phone number"
+                        />
+                        {editMode && form.phone && (
+                            <button
+                                className="btn-danger-sm"
+                                onClick={() => setForm(prev => ({ ...prev, phone: "" }))}
+                            >
+                                Remove
                             </button>
                         )}
-                    </>
-                )}
+                    </div>
+                </div>
+                <div className="profile-section">
+                    <div className="section-header">
+                        <h3 className="section-title">Saved Locations</h3>
+                        {editMode && (
+                            <button className="btn-secondary" onClick={() => setMapOpen(true)}>
+                                + Add Location
+                            </button>
+                        )}
+                    </div>
+                    {!form.locations || form.locations.length === 0 ? (
+                        <p className="empty-state">No saved locations.</p>
+                    ) : (
+                        <div className="location-list">
+                            {form.locations.map((loc) => (
+                                <div
+                                    key={loc.id}
+                                    className={`location-card ${loc.isDefault ? "location-default" : ""}`}
+                                >
+                                    <div className="location-info">
+                                        <p>{loc.fullAddress || `${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}`}</p>
+                                        {loc.isDefault && <span className="default-badge">Default</span>}
+                                    </div>
+                                    {editMode && (
+                                        <div className="location-actions">
+                                            {!loc.isDefault && (
+                                                <button
+                                                    className="btn-secondary-sm"
+                                                    onClick={() => setDefaultLocation(loc.id)}
+                                                >
+                                                    Set Default
+                                                </button>
+                                            )}
+                                            {!loc.isDefault && (
+                                                <button
+                                                    className="btn-danger-sm"
+                                                    onClick={() => removeLocation(loc.id)}
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                    {mapOpen && (
+                        <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={false} />
+                    )}
+                </div>
+                <div className="profile-actions">
+                    {canEdit && (
+                        <>
+                            {editMode ? (
+                                <>
+                                    <button className="btn-primary" onClick={handleEdit}>Save</button>
+                                    <button className="btn-ghost" onClick={handleCancelEdit}>Cancel</button>
+                                </>
+                            ) : (
+                                <button className="btn-primary" onClick={handleEdit}>Edit Profile</button>
+                            )}
+                            <button className="btn-ghost" onClick={() => navigate("/change-password")}>
+                                Change Password
+                            </button>
+                            <button className="btn-ghost" onClick={() => navigate("/orders")}>
+                                My Orders
+                            </button>
+                            {(user?.role === "StoreOwner" || user?.role === "SuperAdmin") && (
+                                <button className="btn-ghost" onClick={() => navigate("/marketplace/orders")}>
+                                    Marketplace Orders
+                                </button>
+                            )}
+                        </>
+                    )}
+                </div>
             </div>
-        </div>
         </>
     );
 }

@@ -7,6 +7,7 @@ import {
     updateSection,
     deleteSection,
     addProductToSection,
+    updateProductOrderInSection,
 } from "../API/storePageService.js";
 import { SectionModal } from "./StoreModals.js";
 
@@ -23,15 +24,16 @@ export default function StoreSection({
     onDeleted,
     onRenamed,
 }) {
-    const [products,    setProducts]    = useState([]);
-    const [page,        setPage]        = useState(1);
-    const [hasNext,     setHasNext]     = useState(false);
-    const [loading,     setLoading]     = useState(true);
-    const [search,      setSearch]      = useState("");
+    const [products, setProducts] = useState([]);
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [search, setSearch] = useState("");
     const [searchInput, setSearchInput] = useState("");
-    const [showEdit,    setShowEdit]    = useState(false);
-    const [showAdd,     setShowAdd]     = useState(false);
-    const [deleting,    setDeleting]    = useState(false);
+    const [showEdit, setShowEdit] = useState(false);
+    const [showAdd, setShowAdd] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [reordering, setReordering] = useState(false);
 
     const fetchProducts = useCallback(async (p, s) => {
         setLoading(true);
@@ -79,6 +81,33 @@ export default function StoreSection({
         fetchProducts(page, search);
     }
 
+    async function handleReorderProduct(idx, direction) {
+        const swapIdx = direction === "left" ? idx - 1 : idx + 1;
+        if (swapIdx < 0 || swapIdx >= products.length) return;
+        const a = products[idx];
+        const b = products[swapIdx];
+        const aAbsOrder = (page - 1) * PAGE_SIZE + idx;
+        const bAbsOrder = (page - 1) * PAGE_SIZE + swapIdx;
+        const newProducts = [...products];
+        newProducts[idx] = b;
+        newProducts[swapIdx] = a;
+        setProducts(newProducts);
+
+        setReordering(true);
+        try {
+            await Promise.all([
+                updateProductOrderInSection(section.sectionId, a.id || a.productId, bAbsOrder),
+                updateProductOrderInSection(section.sectionId, b.id || b.productId, aAbsOrder),
+            ]);
+
+        } catch (e) {
+            alert(e.message);
+            setProducts(products);
+        } finally {
+            setReordering(false);
+        }
+    }
+
     return (
         <div className="sp-section">
             {/* Section header */}
@@ -123,14 +152,81 @@ export default function StoreSection({
                                 Add a product to the section
                             </div>
                         )}
-                        {products.map(product => (
-                            <div key={product.id} className="sp-product-remove-wrap">
+                        {products.map((product, idx) => (
+                            <div key={product.id || product.productId} style={{ position: "relative" }} className="sp-product-remove-wrap">
                                 {isOwner && (
-                                    <button className="sp-remove-product-btn"
-                                        title="Remove from section"
-                                        onClick={() => handleRemoveProduct(product.id)}>✕</button>
+                                    <>
+                                        {/* Left/Right Reorder Controls */}
+                                        <div style={{ position: "absolute", top: 8, left: 8, display: "flex", gap: "4px", zIndex: 10 }}>
+                                            <button
+                                                onClick={() => handleReorderProduct(idx, "left")}
+                                                disabled={reordering || (idx === 0 && page === 1)}
+                                                className="sp-icon-btn"
+                                                title="Move Left"
+                                                style={{
+                                                    background: "white",
+                                                    border: "1px solid #e2e8f0",
+                                                    boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+                                                    borderRadius: "4px",
+                                                    padding: "4px 8px",
+                                                    cursor: (reordering || (idx === 0 && page === 1)) ? "not-allowed" : "pointer",
+                                                    opacity: (idx === 0 && page === 1) ? 0.5 : 1,
+                                                    color: "#64748b"
+                                                }}
+                                            >
+                                                ◀
+                                            </button>
+                                            <button
+                                                onClick={() => handleReorderProduct(idx, "right")}
+                                                disabled={reordering || idx === products.length - 1}
+                                                className="sp-icon-btn"
+                                                title="Move Right"
+                                                style={{
+                                                    background: "white",
+                                                    border: "1px solid #e2e8f0",
+                                                    boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+                                                    borderRadius: "4px",
+                                                    padding: "4px 8px",
+                                                    cursor: (reordering || idx === products.length - 1) ? "not-allowed" : "pointer",
+                                                    opacity: (idx === products.length - 1) ? 0.5 : 1,
+                                                    color: "#64748b"
+                                                }}
+                                            >
+                                                ▶
+                                            </button>
+                                        </div>
+
+                                        {/* Remove Product Control */}
+                                        <button
+                                            className="sp-icon-btn danger"
+                                            title="Remove from section"
+                                            onClick={() => handleRemoveProduct(product.id || product.productId)}
+                                            style={{
+                                                position: "absolute",
+                                                top: 8,
+                                                right: 8,
+                                                zIndex: 10,
+                                                background: "white",
+                                                border: "1px solid #fee2e2",
+                                                boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+                                                borderRadius: "50%",
+                                                width: "24px",
+                                                height: "24px",
+                                                display: "flex",
+                                                alignItems: "center",
+                                                justifyContent: "center",
+                                                cursor: "pointer",
+                                                color: "#ef4444",
+                                                fontSize: "0.8rem",
+                                                padding: 0
+                                            }}
+                                        >
+                                            ✕
+                                        </button>
+                                    </>
                                 )}
-                                <ProductCard product={product} />
+                                {/* Ensure you pass the mode="owner" to hide the rating circles! */}
+                                <ProductCard product={product} mode="owner" />
                             </div>
                         ))}
                         {products.length === 0 && !isOwner && (

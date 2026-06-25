@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
 import { authStore } from "./authStore";
-import { refreshAccessTokenApi,logoutApi } from "../auth/authAPI.js";
+import { refreshAccessTokenApi, logoutApi } from "../auth/authAPI.js";
 import { signalRService } from "../../services/signalrService.js";
 const AuthContext = createContext();
 
@@ -28,7 +28,8 @@ export function AuthProvider({ children }) {
                         role: decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"],
                         email: data.email || null,
                         username: data.username || null,
-                        fullName: data.fullName || null
+                        fullName: data.fullName || null,
+                        storeId: decoded.storeId || data.storeId || null
                     });
                 } else {
                     console.log("No token in refresh response, user not logged in");

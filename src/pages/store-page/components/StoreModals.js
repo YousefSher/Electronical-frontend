@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { getMyProducts } from "../API/storePageService.js";
+import { getMyProducts, downloadImportTemplate, importProducts } from "../API/storePageService.js";
 
 /* ── Shared backdrop ─────────────────────────────────────────────────── */
 function Backdrop({ children }) {
@@ -8,12 +8,12 @@ function Backdrop({ children }) {
 
 /* ── Branding Modal (logo + banner upload) ───────────────────────────── */
 export function BrandingModal({ currentLogo, currentBanner, onSave, onClose }) {
-    const [logoFile,   setLogoFile]   = useState(null);
+    const [logoFile, setLogoFile] = useState(null);
     const [bannerFile, setBannerFile] = useState(null);
-    const [logoPreview,   setLogoPreview]   = useState(currentLogo   || null);
+    const [logoPreview, setLogoPreview] = useState(currentLogo || null);
     const [bannerPreview, setBannerPreview] = useState(currentBanner || null);
     const [saving, setSaving] = useState(false);
-    const logoRef   = useRef();
+    const logoRef = useRef();
     const bannerRef = useRef();
 
     function pickFile(file, setFile, setPreview) {
@@ -68,7 +68,7 @@ export function BrandingModal({ currentLogo, currentBanner, onSave, onClose }) {
 
 /* ── Section Modal (create / edit) ───────────────────────────────────── */
 export function SectionModal({ existing, maxOrder, onSave, onClose }) {
-    const [name,  setName]  = useState(existing?.sectionName  || "");
+    const [name, setName] = useState(existing?.sectionName || "");
     const [order, setOrder] = useState(existing?.displayOrder ?? (maxOrder + 1));
     const [saving, setSaving] = useState(false);
 
@@ -154,14 +154,121 @@ export function RefundPolicyModal({ policy, isOwner, onSave, onDelete, onClose }
     );
 }
 
-/* ── Add Product to Section Modal ────────────────────────────────────── */
+/* ── Bulk Import Modal ───────────────────────────────────────────────── */
+export function ImportProductsModal({ onImported, onClose }) {
+    const [file, setFile] = useState(null);
+    const [downloading, setDownloading] = useState(false);
+    const [importing, setImporting] = useState(false);
+    const [error, setError] = useState(null);
+    const [result, setResult] = useState(null);
+    const fileRef = useRef();
+
+    async function handleDownloadTemplate() {
+        setDownloading(true);
+        setError(null);
+        try { await downloadImportTemplate(); }
+        catch (e) { setError(e.message); }
+        finally { setDownloading(false); }
+    }
+
+    function handlePickFile(f) {
+        if (!f) return;
+        setResult(null);
+        setError(null);
+        setFile(f);
+    }
+
+    async function handleImport() {
+        if (!file) { setError("Choose a .xlsx file first"); return; }
+        setImporting(true);
+        setError(null);
+        try {
+            const data = await importProducts(file);
+            setResult(data);
+            onImported?.(data);
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setImporting(false);
+        }
+    }
+
+    // Matches Application.DTOs.ProductImportResultDto. ASP.NET Core's default
+    // JSON serializer camelCases these, so that's read first; PascalCase is
+    // kept as a fallback in case that ever changes.
+    const totalRows = result?.totalRows ?? result?.TotalRows ?? 0;
+    const imported = result?.imported ?? result?.Imported ?? 0;
+    const skipped = result?.skipped ?? result?.Skipped ?? 0;
+    const rowErrors = result?.errors ?? result?.Errors ?? [];
+
+    return (
+        <Backdrop>
+            <div className="sp-modal sp-modal-lg">
+                <p className="sp-modal-title">Bulk Import Products</p>
+                <p style={{ fontSize: "0.85rem", color: "#64748b", marginBottom: "12px" }}>
+                    Download the template, fill it in, then upload it here. Only .xlsx files are supported right now.
+                </p>
+
+                <button className="sp-modal-btn" onClick={handleDownloadTemplate} disabled={downloading} style={{ marginBottom: "16px" }}>
+                    {downloading ? "Downloading…" : "⬇ Download Template"}
+                </button>
+
+                <label className="sp-modal-label">Filled-in Template (.xlsx)</label>
+                <div className="sp-upload-zone" onClick={() => fileRef.current.click()}>
+                    {file
+                        ? <div className="sp-upload-placeholder"><span>📄</span>{file.name}</div>
+                        : <div className="sp-upload-placeholder"><span>📤</span>Click to choose a file</div>}
+                    <input ref={fileRef} type="file" accept=".xlsx"
+                        style={{ display: "none" }}
+                        onChange={e => handlePickFile(e.target.files[0])} />
+                </div>
+
+                {error && <div className="sp-error" style={{ marginTop: "12px" }}>{error}</div>}
+
+                {result && (
+                    <div className="sp-import-result">
+                        <p style={{ color: imported > 0 ? "#16a34a" : "#475569", fontWeight: 600 }}>
+                            Imported {imported} of {totalRows} row(s).
+                            {skipped > 0 ? ` ${skipped} skipped.` : ""}
+                        </p>
+                        {rowErrors.length > 0 && (
+                            <>
+                                <p style={{ color: "#dc2626", fontWeight: 600, marginTop: "8px" }}>
+                                    {rowErrors.length} row(s) had errors:
+                                </p>
+                                <ul style={{ fontSize: "0.82rem", color: "#dc2626", maxHeight: "160px", overflowY: "auto" }}>
+                                    {rowErrors.map((r, i) => {
+                                        const rowNumber = r.rowNumber ?? r.RowNumber;
+                                        const msgs = r.errors ?? r.Errors ?? [];
+                                        return (
+                                            <li key={i}>
+                                                Row {rowNumber}: {msgs.join("; ")}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            </>
+                        )}
+                    </div>
+                )}
+
+                <div className="sp-modal-actions">
+                    <button className="sp-modal-btn" onClick={onClose}>Close</button>
+                    <button className="sp-modal-btn primary" onClick={handleImport} disabled={importing || !file}>
+                        {importing ? "Importing…" : "Import"}
+                    </button>
+                </div>
+            </div>
+        </Backdrop>
+    );
+}
 export function AddProductModal({ sectionId, onAdd, onClose }) {
-    const [products,  setProducts]  = useState([]);
-    const [selected,  setSelected]  = useState(null);
-    const [page,      setPage]      = useState(1);
-    const [hasNext,   setHasNext]   = useState(false);
-    const [loading,   setLoading]   = useState(true);
-    const [adding,    setAdding]    = useState(false);
+    const [products, setProducts] = useState([]);
+    const [selected, setSelected] = useState(null);
+    const [page, setPage] = useState(1);
+    const [hasNext, setHasNext] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [adding, setAdding] = useState(false);
 
     // Load on mount
     useEffect(() => { fetchPage(1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -172,7 +279,10 @@ export function AddProductModal({ sectionId, onAdd, onClose }) {
             const data = await getMyProducts(p, 10);
             const items = data?.items ?? data?.products ?? [];
             setProducts(items);
-            setHasNext(data?.hasNextPage ?? false);
+            const hasMore = data?.hasNextPage
+                ?? data?.HasNextPage
+                ?? (items.length === 10);
+            setHasNext(hasMore);
             setPage(p);
             setSelected(null);
         } catch (e) { alert(e.message); }
