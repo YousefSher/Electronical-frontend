@@ -22,7 +22,7 @@ export default function ProductCard({ product, onAddToCart = null, trustScore = 
     }
     async function handleCart() {
         try {
-            await addToCart(product.id ?? product.Id);
+            await addToCart(product.id ?? product.Id,1);
             handleAlert("Added successfully",200)
 
         } catch (err) {
