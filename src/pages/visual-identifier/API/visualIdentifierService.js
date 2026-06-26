@@ -13,17 +13,10 @@ export async function identifyProduct(image){
             value: (result.Value.isEmpty()) ? null : result.Value,
             identifiedProducts: result.IdentifiedProducts
         }
-    return theReturn;
-        return result;
+        return theReturn;
     }
     catch(error){
         console.error("Error identifying product:", error);
         throw error;
     }
-}
-const mapValues = {
-    "NeedsBetterInput": 1,
-    "ExactMatch": "Exact Match",
-    "SuggestedMatches": "Suggested Matches",
-    "Unknown": "Unknown"
 }

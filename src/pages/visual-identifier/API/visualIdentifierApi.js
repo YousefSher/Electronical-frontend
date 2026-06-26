@@ -1,4 +1,4 @@
-import { authFetch,fetchNoAuth } from "../../../setup/fetch.js";
+import { authFetch } from "../../../setup/fetch.js";
 const API_URL = process.env.REACT_APP_API_URL+"/api/visualidentification";
 
 export async function IdentifyProductApi(image) {//takes IFormFile? Image

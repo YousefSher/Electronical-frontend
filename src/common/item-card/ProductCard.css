@@ -139,7 +139,7 @@
 .pc-footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: space-around;
     padding: 10px 12px 12px;
     margin-top: auto;
 }

@@ -11,7 +11,7 @@ import Home from "../../pages/home/Home.js";
 import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 import MessagingPage from "../../pages/messaging/messaging.js";
-
+import ProductDetails from "../../pages/product-details/product-details.js";
 // ── Teammate's Imports (Incoming) ──
 // import Marketplace from "../../pages/marketplace/marketplace.js";
 // import ListingDetail from "../../pages/marketplace/listing-detail.js";
@@ -65,7 +65,8 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={allRoles}><MarketplacePage /></ProtectedRoute>} />
             <Route path="/products/:searchText" element={
                 <ProtectedRoute roles={allRoles}><MarketplacePage /></ProtectedRoute>} />
-
+            <Route path="/product-details/:productId" element={
+                <ProtectedRoute roles={allRoles}><ProductDetails /></ProtectedRoute>} />
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
 

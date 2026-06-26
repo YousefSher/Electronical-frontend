@@ -1,4 +1,4 @@
-import { BrowseProductsApi, getCategoriesApi, GetStorePageApi } from "./productSearchApi";
+import { BrowseProductsApi, getCategoriesApi, getStorePageApi } from "./productSearchApi";
 
 const MAX_PAGE_SIZE = 50;
 
@@ -58,17 +58,17 @@ export async function getCategoryAndSubcategoriesList() {
         };
     }
 }
-export async function getStoreTrustScore(storeId) {
+export async function getStoreTrustScoreAndImage(storeId) {
     try {
-        const res = await GetStorePageApi(storeId);
+        const res = await getStorePageApi(storeId);
         const data = await res.json();
         if (!res.ok) {
-            const error = new Error(data.message || "Failed to fetch store trust score");
+            const error = new Error(data.message || "Failed to fetch store data");
             error.status = res.status || 500;
             throw error;
         }
-        return data.trustScore ?? 0;
+        return { score: data.trustScore ?? 0, image: data.logoUrl ?? null };
     } catch (error) {
-        throw { message: error.message || "Failed to fetch store trust score", status: error.status };
+        throw { message: error.message || "Failed to fetch store data", status: error.status };
     }
 }

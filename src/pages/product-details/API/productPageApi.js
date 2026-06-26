@@ -1,43 +1,59 @@
-import { authFetch,fetchNoAuth } from "../../../setup/fetch.js";
-const API_URL = process.env.REACT_APP_API_URL+"/api/productbrowse";
+import { authFetch, fetchNoAuth } from "../../../setup/fetch.js";
 
-export async function GetProductPage(params) {
-    const query = new URLSearchParams(params);
-    return fetchNoAuth(`${API_URL}/products/productpage?${query}`, {
-        method: "GET"
+const API_URL = process.env.REACT_APP_API_URL + "/api/productbrowse";
+
+export function getProductPageApi(ProductId) {
+    const params = new URLSearchParams({
+        ProductId
     });
+
+    return fetchNoAuth(`${API_URL}/productpage?${params.toString()}`);
 }
 
-// FromQuery
-export async function GetProductReviews(params) {
-    const query = new URLSearchParams(params);
-    return fetchNoAuth(`${API_URL}/products/productreviews?${query}`, {
-        method: "GET"
+export function getProductReviewsApi(ProductId,PageSize = 10,LastReviewDate = null,LastReviewId = null) {
+    const params = new URLSearchParams({
+        ProductId,
+        PageSize,
     });
+    if (LastReviewDate) params.append("LastReviewDate", LastReviewDate);
+    if (LastReviewId) params.append("LastReviewId", LastReviewId);
+    return fetchNoAuth(`${API_URL}/productreviews?${params.toString()}`);
 }
 
-// FromQuery
-export async function GetProductQuestions(params) {
-    const query = new URLSearchParams(params);
-    return fetchNoAuth(`${API_URL}/products/productquestions?${query}`, {
-        method: "GET"
+export function getProductQuestionsApi(ProductId,PageSize = 10,LastQuestionDate = null,LastQuestionId = null) {
+    const params = new URLSearchParams({
+        ProductId,
+        PageSize,
     });
+    if (LastQuestionDate) params.append("LastQuestionDate", LastQuestionDate);
+    if (LastQuestionId) params.append("LastQuestionId", LastQuestionId);
+    return fetchNoAuth(`${API_URL}/productquestions?${params.toString()}`);
 }
 
-// from body  authorize
-export async function PostQuestion(request) {
-    return authFetch(`${API_URL}/products/question`, {
+export function postQuestionApi(ProductId, CustomerUserId, Question) {
+    return authFetch(`${API_URL}/question`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request)
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            ProductId,
+            CustomerUserId,
+            Question
+        })
     });
 }
 
-// From body + authorize store owner
-export async function PostAnswer(request) {
-    return authFetch(`${API_URL}/products/answer`, {
+export function postAnswerApi(QuestionId, StoreOwnerUserId, Answer) {
+    return authFetch(`${API_URL}/answer`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request)
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            QuestionId,
+            StoreOwnerUserId,
+            Answer
+        })
     });
 }

@@ -15,6 +15,7 @@ import Alert from "../../common/alert/Alert";
 import "./adminPanel.style.css";
 import Profile from "./components/profile-modal/profile";
 import NavBar from "../../common/Navbar/Navbar";
+import Pagination from "../../common/Pagination/Pagination.js";
 const PAGE_SIZE = 10;
 
 const DEFAULT_SUMMARY_KEYS = [
@@ -24,30 +25,6 @@ const DEFAULT_SUMMARY_KEYS = [
     "trn",
     "specialty",
 ];
-
-function Pagination({ page, totalPages, onPageChange, disabled }) {
-    return (
-        <div className="admin-panel-pagination">
-            <button
-                className="admin-panel-pagination-btn"
-                onClick={() => onPageChange(page - 1)}
-                disabled={page <= 1 || disabled}
-            >
-                Prev
-            </button>
-            <span className="admin-panel-pagination-info">
-                Page {page} / {totalPages || 1}
-            </span>
-            <button
-                className="admin-panel-pagination-btn"
-                onClick={() => onPageChange(page + 1)}
-                disabled={page >= totalPages || disabled}
-            >
-                Next →
-            </button>
-        </div>
-    );
-}
 
 export default function AdminPanel() {
     const [mapOpen, setMapOpen] = useState(false);

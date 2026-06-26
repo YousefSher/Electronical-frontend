@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect,useRef } from "react";
 import { useParams } from "react-router-dom";
 import ProductCard from "../../common/item-card/ProductCard.js";
 import "./product-search.style.css";
-import { searchProducts, getStoreTrustScore,getCategoryAndSubcategoriesList } from "./API/productSearchService.js";
+import { searchProducts, getStoreTrustScoreAndImage,getCategoryAndSubcategoriesList } from "./API/productSearchService.js";
 import NavBar from "../../common/Navbar/Navbar.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
@@ -28,9 +28,10 @@ export default function ProductSearch() {
     const [categories, setCategories] = useState([]);
     const [brands, setBrands] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [trustScores, setTrustScores] = useState({});
+    const [storeInfo, setStoreInfo] = useState({});
     useEffect(() => {
         try{
+            
             getCategoryAndSubcategoriesList()
             .then(data => setCategories(Array.isArray(data) ? data : data.items ?? data.categories ?? []))
             .catch(console.error);
@@ -59,7 +60,8 @@ export default function ProductSearch() {
                     includeOutOfStock: filters.includeOutOfStock ?? false,
                     sortBy: filters.sortBy ?? "price",
                     sortAscending: filters.sortAscending ?? false,
-                    condition: filters.condition === "all" ? "" : (filters.condition ?? ""),
+                    //condition: filters.condition === "all" ? "" : (filters.condition ?? "")
+                    condition:"new"
                 });
                 setProducts(res.products ?? res.items ?? []);
                 if(!brands)setBrands(res.brands ?? []);
@@ -71,20 +73,26 @@ export default function ProductSearch() {
             }
         }
         fetch();
-    }, [searchText, storeName, currentPage, filters]);
+    }, [searchText, storeName, currentPage, filters,brands]);
+    const fetchedStoreIds = useRef(new Set());
+
     useEffect(() => {
         const uniqueStoreIds = [...new Set(products.map(p => p.storeId).filter(Boolean))];
         uniqueStoreIds.forEach(storeId => {
-            if (trustScores[storeId] !== undefined) return;
-            try{
-                getStoreTrustScore(storeId)
-                .then(score => setTrustScores(prev => ({ ...prev, [storeId]: score })))
-                .catch(() => setTrustScores(prev => ({ ...prev, [storeId]: 0 })));
-            }catch (err) {
-                setAlertData({ message: err.message || "Error getting trust score for a store", statusCode: err.status || 400, id: Date.now() });
-            }
+            if (fetchedStoreIds.current.has(storeId)) return;
+            fetchedStoreIds.current.add(storeId);
+            getStoreTrustScoreAndImage(storeId)
+                .then(data => setStoreInfo(prev => ({ 
+                    ...prev, 
+                    [storeId]: { score: data.score ?? 0, image: data.image ?? null } 
+                })))
+                .catch(err => setAlertData({ 
+                    message: err.message || "Error getting trust score for a store", 
+                    statusCode: err.status || 400, 
+                    id: Date.now() 
+                }));
         });
-    }, [products, trustScores]);
+    }, [products]);
     function handleFilter(e) {
         const { name, value } = e.target;
         setFilters(prev => ({ ...prev, [name]: value }));
@@ -98,13 +106,10 @@ export default function ProductSearch() {
         }));
         setCurrentPage(1);
     }
-    function handleCondition(val) {
-        setFilters(prev => ({ ...prev, condition: val }));
-        setCurrentPage(1);
-    }
-    function handleCart(product) {
-        console.log("Add to cart:", product);
-    }
+    // function handleCondition(val) {
+    //     setFilters(prev => ({ ...prev, condition: val }));
+    //     setCurrentPage(1);
+    // }
     function handleSubCategory(e) {
         const value = e.target.value;
 
@@ -115,13 +120,17 @@ export default function ProductSearch() {
 
         setCurrentPage(1);
     }
+    function handleAlert(message,status){
+        setAlertData({ 
+            message: message, 
+            statusCode: status, 
+            id: Date.now() 
+        })
+    }
     return (
         <>
             <NavBar user={user} onLogout={logout} />
             <div className="product-search-page">
-                {alertData && (
-                    <Alert statusCode={alertData.statusCode} message={alertData.message} key={alertData.id} />
-                )}
                 <aside className="product-search-sidebar">
                     <h3 className="product-search-sidebar-title">Filter & Sort the results</h3>
                     <div className="product-search-filter-group">
@@ -179,7 +188,7 @@ export default function ProductSearch() {
                             <input name="maxPrice" type="number" placeholder="Max" value={filters.maxPrice} onChange={handleFilter} className="product-search-input" />
                         </div>
                     </div>
-                    <div className="product-search-filter-group">
+                    {/* <div className="product-search-filter-group">
                         <label className="product-search-label">Condition</label>
                         <div className="product-search-condition-row">
                             {["all", "new", "refurbished"].map(c => (
@@ -194,7 +203,7 @@ export default function ProductSearch() {
                                 </label>
                             ))}
                         </div>
-                    </div>
+                    </div> */}
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Store Name</label>
                         <div className="product-search-condition-row">
@@ -245,6 +254,9 @@ export default function ProductSearch() {
                     </div>
                 </aside>
                 <main className="product-search-main">
+                    {alertData && (
+                        <Alert statusCode={alertData.statusCode} message={alertData.message} key={alertData.id} />
+                    )}
                     {loading ? (
                         <p className="product-search-empty">Loading...</p>
                     ) : (
@@ -252,7 +264,11 @@ export default function ProductSearch() {
                             {products.length === 0
                                 ? <p className="product-search-empty">No products found.</p>
                                 : products.map(product => (
-                                    <ProductCard key={product.id ?? product.productId} product={product} onAddToCart={() => handleCart(product)} trustScore={trustScores[product.storeId] ?? null}/>
+                                    <ProductCard key={product.id ?? product.productId} product={product} onAddToCart={true} 
+                                    trustScore={storeInfo[product.storeId]?.score ?? null}
+                                    storeImage={storeInfo[product.storeId]?.image ?? null}
+                                    handleAlert={handleAlert}
+                                    />
                                 ))
                             }
                         </div>

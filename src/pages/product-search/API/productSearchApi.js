@@ -23,7 +23,7 @@ export async function getCategoriesApi(){//FromQuery
         method: "GET"
     });
 }
-export async function GetStorePageApi(params){
+export async function getStorePageApi(params){
     const query = new URLSearchParams(params);
     return fetchNoAuth(API_URL+`/products?${params}`, {
         method: "GET"

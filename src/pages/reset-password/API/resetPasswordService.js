@@ -9,7 +9,6 @@ export async function requestPasswordReset(email) {
         const error = new Error(err.message || "Failed to send reset password request");
         error.status = err.status || 500;
         throw error;
-        return;
     }
 }
 
@@ -24,6 +23,5 @@ export async function resetPassword(userId, token, newPassword) {
         const error = new Error(err.message || "Failed to reset password");
         error.status = err.status || 500;
         throw error;
-        return;
     }
 }
