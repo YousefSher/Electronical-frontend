@@ -95,7 +95,7 @@ export default function Navbar({ user, onLogout }) {
 
                 <div className="navbar-actions">
                     <Link to="/visual-finder" className="navbar-btn navbar-btn--blue">
-                        <FontAwesomeIcon icon={faCamera} /> Upload Image
+                        <FontAwesomeIcon icon={faCamera} /> Visual Search
                     </Link>
                     {user && (
                         <>
