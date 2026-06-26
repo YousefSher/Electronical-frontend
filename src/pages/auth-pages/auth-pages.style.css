@@ -70,10 +70,19 @@
     background:#185bb2;
 }
 .reset-password{
-    margin-top:15px;
-    color:#777;
-    text-align:center;
-    cursor:pointer;
+    display: block;
+    margin-top: 20px;
+    color: #1f6ed4;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.15s;
+}
+.reset-password:hover{
+    color: #185bb2;
+    text-decoration: underline;
 }
 .login-right{
     width:50%;

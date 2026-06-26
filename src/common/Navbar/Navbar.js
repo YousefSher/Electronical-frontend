@@ -18,8 +18,8 @@ export default function Navbar({ user, onLogout }) {
     const [itemSearch, setItemSearch] = useState("");
     const [hasUnread, setHasUnread] = useState(false);
     const navigate = useNavigate();
+    console.log("MY USER OBJECT IS:", user);
 
-    // Check unread status
     useEffect(() => {
         async function checkUnreadStatus() {
             if (!user) return;
@@ -52,13 +52,13 @@ export default function Navbar({ user, onLogout }) {
     }, [user]);
 
     function handleStoreSearch(e) {
-        if (e.key === "Enter" && storeSearch.trim()) {
+        if (e.key === "Enter") {
             navigate(`/store-search/${storeSearch.trim()}`);
         }
     }
 
     function handleItemSearch(e) {
-        if (e.key === "Enter" && itemSearch.trim()) {
+        if (e.key === "Enter") {
             navigate(`/products/${itemSearch.trim()}`);
         }
     }
@@ -95,7 +95,7 @@ export default function Navbar({ user, onLogout }) {
 
                 <div className="navbar-actions">
                     <Link to="/visual-finder" className="navbar-btn navbar-btn--blue">
-                        <FontAwesomeIcon icon={faCamera} /> Upload Image
+                        <FontAwesomeIcon icon={faCamera} /> Visual Search
                     </Link>
                     {user && (
                         <>
@@ -140,7 +140,7 @@ export default function Navbar({ user, onLogout }) {
                             </Link>
                         ) : null}
                         {user.role === "StoreOwner" && (
-                            <Link to="/store-page" className="navbar-pill">
+                            <Link to={`/store-page/${user.storeId}`} className="navbar-pill">
                                 <span>#</span> Store Page
                             </Link>
                         )}

@@ -17,6 +17,8 @@ export default function ListingDetail() {
     const [showQuestionForm, setShowQuestionForm] = useState(false);
     const [showBidForm, setShowBidForm] = useState(false);
     const [bidAmount, setBidAmount] = useState("");
+    const [actionError, setActionError] = useState(null);
+    const [actionSuccess, setActionSuccess] = useState(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -31,7 +33,7 @@ export default function ListingDetail() {
             } catch (err) {
                 if (isMounted && !controller.signal.aborted) {
                     console.error("Failed to load listing:", err);
-                    alert(err.message || "Failed to load listing");
+                    setActionError(err.message || "Failed to load listing");
                 }
             } finally {
                 if (isMounted && !controller.signal.aborted) setLoading(false);
@@ -46,6 +48,8 @@ export default function ListingDetail() {
 
     function handleAskQuestion(e) {
         e.preventDefault();
+        setActionError(null);
+        setActionSuccess(null);
         async function submit() {
             try {
                 await AskQuestion({
@@ -54,18 +58,21 @@ export default function ListingDetail() {
                 });
                 setQuestionForm("");
                 setShowQuestionForm(false);
+                setActionSuccess("Question asked successfully!");
                 // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
                 console.error("Failed to ask question:", err);
-                alert(err.message || "Failed to ask question");
+                setActionError(err.message || "Failed to ask question");
             }
         }
         submit();
     }
 
     function handleAnswerQuestion(questionId, answer) {
+        setActionError(null);
+        setActionSuccess(null);
         async function submit() {
             try {
                 await AnswerQuestion({
@@ -73,12 +80,13 @@ export default function ListingDetail() {
                     answer,
                 });
                 setAnswerForm({ ...answerForm, [questionId]: "" });
+                setActionSuccess("Answer submitted successfully!");
                 // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
                 console.error("Failed to answer question:", err);
-                alert(err.message || "Failed to answer question");
+                setActionError(err.message || "Failed to answer question");
             }
         }
         submit();
@@ -86,6 +94,8 @@ export default function ListingDetail() {
 
     function handlePlaceBid(e) {
         e.preventDefault();
+        setActionError(null);
+        setActionSuccess(null);
         async function submit() {
             try {
                 await PlaceBid({
@@ -94,30 +104,34 @@ export default function ListingDetail() {
                 });
                 setBidAmount("");
                 setShowBidForm(false);
+                setActionSuccess("Bid placed successfully!");
                 // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
                 console.error("Failed to place bid:", err);
-                alert(err.message || "Failed to place bid");
+                setActionError(err.message || "Failed to place bid");
             }
         }
         submit();
     }
 
     function handleAcceptBid(bidId) {
+        setActionError(null);
+        setActionSuccess(null);
         async function submit() {
             try {
                 await AcceptBid({
                     bidId,
                     listingId,
                 });
+                setActionSuccess("Bid accepted successfully!");
                 // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
                 console.error("Failed to accept bid:", err);
-                alert(err.message || "Failed to accept bid");
+                setActionError(err.message || "Failed to accept bid");
             }
         }
         submit();
@@ -169,6 +183,18 @@ export default function ListingDetail() {
                 <button onClick={() => navigate("/refurbishment-market")} className="listing-detail-back">
                     ← Back to Marketplace
                 </button>
+
+                {/* Error/Success Messages */}
+                {actionError && (
+                    <div className="form-validation-error" style={{ marginBottom: "16px" }}>
+                        {actionError}
+                    </div>
+                )}
+                {actionSuccess && (
+                    <div className="form-validation-success" style={{ marginBottom: "16px" }}>
+                        {actionSuccess}
+                    </div>
+                )}
 
                 {/* Main Content */}
                 <div className="listing-detail-content">

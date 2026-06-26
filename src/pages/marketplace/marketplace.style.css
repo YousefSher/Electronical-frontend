@@ -7,6 +7,26 @@
     font-family: 'DM Sans', sans-serif;
 }
 
+.form-validation-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.form-validation-success {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid #bbf7d0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
 /* Header */
 .marketplace-header {
     text-align: center;

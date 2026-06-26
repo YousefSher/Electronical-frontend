@@ -1,65 +1,92 @@
 import "./ProductCard.css";
-import Progress from "../progress-circle/progress";
-export default function ProductCard({ product, isFavorite, onToggleFavorite, onAddToCart }){
-    const {
-        Id,
-        ProductName,
-        Brand,
-        CategoryId,
-        CategoryName,
-        Price,
-        ProductImage,
-        ProductCondition,
-        Stock,
-        AverageRating,
-        TotalReviews,
-        CreatedDate,
-        StoreId,
-        StoreName
-    } = product;
-    let score = 0;let storeImage=require(`../../assets/images/default-store-img.jpg`);
-    // try {
-    //     {score,storeImage}=await getStoreScore(StoreId);
-    // }catch (err) {
-    //     storeImage = require(`../../assets/images/default-store-img.jpg`);score=0;
-    //     console.error("Error fetching store score:", err);
-    // }
+import ProgressCircle from "../progress-circle/progress";
+import defaultStore from "../../assets/images/default-store-img.jpg";
+import defaulProductImage from "../../assets/images/default-product-img.png";
+import { useNavigate } from "react-router-dom";
+import { addToCart } from "./API/productCardFunctions";
+export default function ProductCard({ product, onAddToCart = null, trustScore = null,handleAlert = null }) {
+    const navigate = useNavigate();
+    const productName = product.productName ?? product.ProductName;
+    const brand = product.brand ?? product.Brand;
+    const price = product.price ?? product.Price;
+    const productImage = product.productImage ?? product.ProductImage;
+    const productCondition = product.productCondition ?? product.ProductCondition;
+    const stock = product.stock ?? product.Stock;
+    const averageRating = product.averageRating ?? product.AverageRating;
+    const createdDate = product.createdDate ?? product.CreatedDate;
+    const storeName = product.storeName ?? product.StoreName;
+    const tags = product.tags ?? product.Tags ?? [];
+    function handleDetails() {
+    const id = product.id ?? product.Id ?? product.productId ?? product.ProductId;
+        navigate(`/product-details/${id}`);
+    }
+    async function handleCart() {
+        try {
+            await addToCart(product.id ?? product.Id,1);
+            handleAlert("Added successfully",200)
 
+        } catch (err) {
+            if(err)
+            console.log(err)
+            handleAlert(err.message??"Failed to add to cart",err.status??500)
+        }
+    }
     return (
         <div className="pc-card">
-            <div className="pc-image-wrap">
-                <img src={ProductImage} alt={ProductName} className="pc-image" />
-                <button
-                    className={`pc-fav-btn ${isFavorite ? "active" : ""}`}
-                    onClick={onToggleFavorite}
-                    aria-label="Favourite"
-                >
-                    ★
-                </button>
-            </div>
-            <div className="pc-store-row">
-                <div className="pc-store-left">
-                    <img src={storeImage} alt={StoreName} className="pc-avatar" />
-                    <span className="pc-store-name">{StoreName}</span>
+                <div className="pc-image-wrap">
+                    <img src={productImage ?? defaulProductImage} alt={productName} className="pc-image" />
+                    {averageRating > 0 && (
+                        <span className="pc-rating-badge">★ {averageRating}</span>
+                    )}
+                    <div className="pc-image-bottom">
+                        <div className="pc-store-left">
+                            <img src={defaultStore} alt={storeName} className="pc-avatar" />
+                            <span className="pc-store-name">{storeName ?? "Store Name"}</span>
+                        </div>
+                        {trustScore !== null && (
+                            <div className="pc-trust">
+                                <ProgressCircle progress={trustScore} size={52} />
+                            </div>
+                        )}
+                    </div>
                 </div>
-                <div className="pc-store-right">
-                    <Progress progress={score} size={100} /> 
-                </div>
-                <div className="pc-rating">{AverageRating}</div>
-            </div>
             <div className="pc-meta">
-                <span className="pc-price">${Price}</span>
-                {/* <div className="pc-tags">
-                    {tags.map((tag) => (
-                        <span key={tag} className="pc-tag">{tag}</span>
+                <span className="pc-price">${price ?? "—"}</span>
+                <div className="pc-tags">
+                    {productCondition && (
+                        <span className="pc-tag">{productCondition}</span>
+                    )}
+                    {brand && <span className="pc-tag">{brand}</span>}
+                    {tags.map((tag, i) => (
+                        <span key={i} className="pc-tag">{tag}</span>
                     ))}
-                </div> */}
+                    {stock === 0 && (
+                        <span className="pc-tag pc-tag--oos">Out of stock</span>
+                    )}
+                </div>
             </div>
-            <p className="pc-title">{ProductName}</p>
+            <p className="pc-title">{productName}</p>
             <div className="pc-footer">
-                <span className="pc-listed">Listed {new Date(CreatedDate).toLocaleDateString()}</span>
-                <button className="pc-cart-btn" onClick={onAddToCart}>
-                    Add to cart
+                <span className="pc-listed">
+                    {createdDate
+                        ? `Listed ${new Date(createdDate).toLocaleDateString()}`
+                        : ""}
+                </span>
+                {onAddToCart !== null && (
+                    <button
+                        className="pc-cart-btn"
+                        onClick={handleCart}
+                        disabled={stock === 0}
+                    >
+                        Add to cart
+                    </button>
+                )}
+                <button
+                    className="pc-cart-btn"
+                    onClick={handleDetails}
+                    disabled={stock === 0}
+                >
+                    Check Details
                 </button>
             </div>
         </div>

@@ -1,22 +1,20 @@
 import { useState, useEffect } from "react";
 import { LocationPicker } from "./components/location-picker.js";
 import logo from "../../assets/brand/logo.png";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { StoreOwnerApplication } from "../../setup/auth/authService.js";
 import Alert from "../../common/alert/Alert.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import "./store-form.style.css";
 
 export default function StoreApplicationStep2(){
-    const location = useLocation();
     const navigate = useNavigate();
     const { user } = useAuth();
-    
     const [alertData, setAlertData] = useState(null);
     const [locations, setLocations] = useState([]);
     const [mapOpen, setMapOpen] = useState(false);
+    const [loading, setLoading] = useState(false);
     
-    // ✅ All camelCase to match input names
     const [form, setForm] = useState({
         storeName: "",
         ownerName: user?.username || "",
@@ -25,16 +23,11 @@ export default function StoreApplicationStep2(){
         speciality: "",
         refundPolicy: ""
     });
-
-    const registeredUser = location.state?.registeredUser;
-    const userId = user?.userId || registeredUser?.UserId;
-
     useEffect(() => {
-        if (user === null && registeredUser === undefined) {
-            const timer = setTimeout(() => navigate("/login"), 1000);
-            return () => clearTimeout(timer);
+        if (!user) {
+            navigate("/login");
         }
-    }, [user, registeredUser, navigate]);
+    }, [user, navigate]);
 
     function updateField(e){
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -50,47 +43,34 @@ export default function StoreApplicationStep2(){
 
     async function handleSubmit(e){
         e.preventDefault();
+        setLoading(true);
 
         if (locations.length === 0){
             setAlertData({ message: "Please add at least one location", statusCode: 400, id: Date.now() });
+            setLoading(false);
             return;
         }
 
-        // ✅ Format locations with correct field names
-        const formattedLocations = locations.map(loc => ({
-            latitude: loc.latitude,
-            longitude: loc.longitude,
-            openingTime: loc.openingTime.length === 5 ? loc.openingTime + ":00" : loc.openingTime,
-            closingTime: loc.closingTime.length === 5 ? loc.closingTime + ":00" : loc.closingTime
-        }));
-
-        // ✅ Payload with correct casing to match backend DTO
-        const payload = {
-            UserId: userId,
-            StoreName: form.storeName,
-            OwnerName: form.ownerName,
-            OwnerNationalID: form.nationalId,
-            TRN: form.trn,
-            Specialty: parseInt(form.speciality),  // ✅ convert to number
-            RefundPolicy: form.refundPolicy,
-            Locations: formattedLocations
-        };
-
-        console.log("SENDING:", payload);
-
         try {
+            const formattedLocations = locations.map(loc => ({
+                latitude: loc.latitude,
+                longitude: loc.longitude,
+                openingTime: loc.openingTime.length === 5 ? loc.openingTime + ":00" : loc.openingTime,
+                closingTime: loc.closingTime.length === 5 ? loc.closingTime + ":00" : loc.closingTime
+            }));
             await StoreOwnerApplication(
-                payload.UserId,
-                payload.StoreName,
-                payload.OwnerName,
-                payload.OwnerNationalID,
-                payload.TRN,
-                payload.Specialty,
-                payload.RefundPolicy,
-                payload.Locations
+                user.userId,
+                form.storeName,
+                form.ownerName,
+                form.nationalId,
+                form.trn,
+                parseInt(form.speciality),
+                form.refundPolicy,
+                formattedLocations
             );
+
             setAlertData({ 
-                message: "Registration successful! Please check your email to activate your account.", 
+                message: "Store application submitted! Please check your email for updates.", 
                 statusCode: 200, 
                 id: Date.now() 
             });
@@ -101,6 +81,8 @@ export default function StoreApplicationStep2(){
                 statusCode: error.status || 500, 
                 id: Date.now() 
             });
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -112,7 +94,7 @@ export default function StoreApplicationStep2(){
 
             <div className="form-header">
                 <img src={logo} alt="logo"/>
-                <p>Fill up the Store application form to become a partner and create the account!</p>
+                <p>Fill up the Store application form to become a partner!</p>
             </div>
 
             <form className="store-form" onSubmit={handleSubmit}>
@@ -216,8 +198,8 @@ export default function StoreApplicationStep2(){
                     </div>
                 </div>
 
-                <button type="submit" className="submit-btn">
-                    Send Form
+                <button type="submit" className="submit-btn" disabled={loading}>
+                    {loading ? "Submitting..." : "Submit Application"}
                 </button>
             </form>
 

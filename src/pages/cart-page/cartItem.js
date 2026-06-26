@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./cartPage.css";
-function CartItem({ item, index, onIncrease, onDecrease, onRemove }) {
+export default function CartItem({ item, index, onIncrease, onDecrease, onRemove }) {
     return (
         <div className="cart-item">
             <div className="cart-item-content">

@@ -1,6 +1,8 @@
 import { authStore } from "./app-context-manager/authStore.js";
 import { refreshAccessTokenApi } from "./auth/authAPI.js";
 
+let isRefreshing = false;
+
 export async function fetchNoAuth(url, options = {}) {
     let response = await fetch(url, {
         ...options,
@@ -12,14 +14,37 @@ export async function fetchNoAuth(url, options = {}) {
     });
     return response;
 }
-
+async function safeJson(response) {
+    try {
+        const text = await response.text();
+        if (!text) return {};
+        try {
+            return JSON.parse(text);
+        } catch {
+            return { message: text };
+        }
+    } catch {
+        return {};
+    }
+}
+export async function handleResult(res, fallback = "Request failed") {
+    const data = await safeJson(res);
+    if (!res.ok || data.isSuccess === false) {
+        const message = data.errors?.[0]?.description || data.message || fallback;
+        const error = new Error(message);
+        error.status = res.status || 500;
+        throw error;
+    }
+    return data.value ?? data;
+}
 export async function authFetch(url, options = {}) {
     const token = authStore.getToken();
+    const isFormData = options.body instanceof FormData;
     let response = await fetch(url, {
         ...options,
         credentials: "include",
         headers: {
-            "Content-Type": "application/json",
+            ...(!isFormData && !options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}),
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
             ...options.headers
         }
@@ -58,6 +83,25 @@ export async function authFetch(url, options = {}) {
             console.log("Could not parse error response, proceeding with token refresh");
         }
 
+        if (isRefreshing) {
+            // Wait for the current refresh to complete
+            await new Promise(resolve => setTimeout(resolve, 100));
+            // Retry with the new token (should be set by the other refresh attempt)
+            const newToken = authStore.getToken();
+            if (newToken) {
+                return await fetch(url, {
+                    ...options,
+                    credentials: "include",
+                    headers: {
+                        ...(!isFormData && !options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}),
+                        Authorization: `Bearer ${newToken}`,
+                        ...options.headers
+                    }
+                });
+            }
+        }
+
+        isRefreshing = true;
         try {
             const data = await refreshAccessTokenApi();
             const newToken = data.jwt || data.JWT;
@@ -77,7 +121,7 @@ export async function authFetch(url, options = {}) {
                 ...options,
                 credentials: "include",
                 headers: {
-                    "Content-Type": "application/json",
+                    ...(!isFormData && !options.headers?.["Content-Type"] ? { "Content-Type": "application/json" } : {}),
                     Authorization: `Bearer ${newToken}`,
                     ...options.headers
                 }

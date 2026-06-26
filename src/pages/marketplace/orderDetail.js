@@ -237,7 +237,7 @@ export default function OrderDetail() {
 
         // Validate location is selected
         if (!customerForm.pickupLatitude || !customerForm.pickupLongitude) {
-            alert("Please select a pickup location from your addresses or by clicking 'Select on Map'");
+            setActionError("Please select a pickup location from your addresses or by clicking 'Select on Map'");
             return;
         }
 
@@ -256,14 +256,13 @@ export default function OrderDetail() {
             };
             console.log("Data to send after conversion:", dataToSend);
             await customerConfirmOrder(orderId, dataToSend);
-            alert("Order confirmed successfully!");
+            setActionSuccess("Order confirmed successfully!");
             setShowCustomerConfirmForm(false);
             // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
             console.error("Failed to confirm order:", err);
-            alert(err.message || "Failed to confirm order");
             setActionError(err.message || "Failed to confirm order");
         } finally {
             setActionLoading(false);
@@ -273,6 +272,7 @@ export default function OrderDetail() {
     const handleStoreOwnerSubmitInfo = async (e) => {
         e.preventDefault();
         setActionLoading(true);
+        setActionError(null);
         try {
             console.log("Submitting store owner form:", storeOwnerForm);
             // Convert coordinates to decimal numbers for backend
@@ -282,14 +282,14 @@ export default function OrderDetail() {
                 dropoffLongitude: parseFloat(storeOwnerForm.dropoffLongitude),
             };
             const result = await storeOwnerSubmitInfo(orderId, dataToSend);
-            alert("Info submitted successfully! Delivery fee: " + (result.deliveryFee || "N/A"));
+            setActionSuccess("Info submitted successfully! Delivery fee: " + (result.deliveryFee || "N/A"));
             setShowStoreOwnerInfoForm(false);
             // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
             console.error("Failed to submit store owner info:", err);
-            alert(err.message || "Failed to submit info");
+            setActionError(err.message || "Failed to submit info");
         } finally {
             setActionLoading(false);
         }
@@ -317,12 +317,12 @@ export default function OrderDetail() {
         setActionLoading(true);
         try {
             await approveInspection(orderId);
-            alert("Inspection approved successfully!");
+            setActionSuccess("Inspection approved successfully!");
             // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
-            alert(err.message || "Failed to approve inspection");
+            setActionError(err.message || "Failed to approve inspection");
         } finally {
             setActionLoading(false);
         }
@@ -334,7 +334,7 @@ export default function OrderDetail() {
         setActionLoading(true);
         try {
             await rejectInspection(orderId, rejectionReason);
-            alert("Inspection rejected successfully!");
+            setActionSuccess("Inspection rejected successfully!");
             setShowRejectInspectionForm(false);
             setRejectionReason("");
             // Refresh order data
@@ -342,7 +342,6 @@ export default function OrderDetail() {
             setOrder(data);
         } catch (err) {
             setActionError(err.message || "Failed to reject inspection");
-            alert(err.message || "Failed to reject inspection");
         } finally {
             setActionLoading(false);
         }
@@ -353,12 +352,12 @@ export default function OrderDetail() {
         setActionLoading(true);
         try {
             await cancelOrder(orderId);
-            alert("Order cancelled successfully!");
+            setActionSuccess("Order cancelled successfully!");
             // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
-            alert(err.message || "Failed to cancel order");
+            setActionError(err.message || "Failed to cancel order");
         } finally {
             setActionLoading(false);
         }
@@ -422,6 +421,16 @@ export default function OrderDetail() {
                         </div>
 
                         <div className="order-detail-content">
+                            {actionError && (
+                                <div className="form-validation-error" style={{ marginBottom: "16px" }}>
+                                    {actionError}
+                                </div>
+                            )}
+                            {actionSuccess && (
+                                <div className="form-validation-success" style={{ marginBottom: "16px" }}>
+                                    {actionSuccess}
+                                </div>
+                            )}
                             <div className="order-detail-section">
                                 <h2>Order Information</h2>
                                 <div className="order-detail-grid">
@@ -690,15 +699,21 @@ export default function OrderDetail() {
                             {paymentUrls && (
                                 <div className="payment-urls">
                                     <h3>Payment Links</h3>
-                                    {paymentUrls.bidPaymentUrl && (
+                                    {paymentUrls.bidPaymentUrl && !order.isBidPaid && (
                                         <a href={paymentUrls.bidPaymentUrl} target="_blank" rel="noopener noreferrer" className="payment-link">
                                             Pay Bid Amount
                                         </a>
                                     )}
-                                    {paymentUrls.deliveryPaymentUrl && (
+                                    {paymentUrls.bidPaymentUrl && order.isBidPaid && (
+                                        <span className="payment-link paid">Bid Amount Paid ✓</span>
+                                    )}
+                                    {paymentUrls.deliveryPaymentUrl && !order.isDeliveryFeePaid && (
                                         <a href={paymentUrls.deliveryPaymentUrl} target="_blank" rel="noopener noreferrer" className="payment-link">
                                             Pay Delivery Fee
                                         </a>
+                                    )}
+                                    {paymentUrls.deliveryPaymentUrl && order.isDeliveryFeePaid && (
+                                        <span className="payment-link paid">Delivery Fee Paid ✓</span>
                                     )}
                                 </div>
                             )}
@@ -711,6 +726,11 @@ export default function OrderDetail() {
                                 {actionError && (
                                     <div className="form-validation-error" style={{ marginBottom: "16px" }}>
                                         {actionError}
+                                    </div>
+                                )}
+                                {actionSuccess && (
+                                    <div className="form-validation-success" style={{ marginBottom: "16px" }}>
+                                        {actionSuccess}
                                     </div>
                                 )}
                                 <form onSubmit={handleCustomerConfirm} className="order-form">
@@ -866,6 +886,16 @@ export default function OrderDetail() {
                         {showStoreOwnerInfoForm && (
                             <div className="order-detail-section">
                                 <h2>Submit Store Owner Info</h2>
+                                {actionError && (
+                                    <div className="form-validation-error" style={{ marginBottom: "16px" }}>
+                                        {actionError}
+                                    </div>
+                                )}
+                                {actionSuccess && (
+                                    <div className="form-validation-success" style={{ marginBottom: "16px" }}>
+                                        {actionSuccess}
+                                    </div>
+                                )}
                                 <form onSubmit={handleStoreOwnerSubmitInfo} className="order-form">
                                     <div className="form-group">
                                         <label>Dropoff Location</label>
@@ -877,6 +907,7 @@ export default function OrderDetail() {
                                                     onChange={async (e) => {
                                                         const selectedLoc = storeLocations[e.target.value];
                                                         setSelectedStoreLocationIndex(e.target.value);
+                                                        setActionError(null);
 
                                                         let addressText = selectedLoc.fullAddress || "";
                                                         if (!addressText && selectedLoc.latitude && selectedLoc.longitude) {
@@ -937,7 +968,10 @@ export default function OrderDetail() {
                                         <input
                                             type="text"
                                             value={storeOwnerForm.phoneNumber}
-                                            onChange={(e) => setStoreOwnerForm({ ...storeOwnerForm, phoneNumber: e.target.value })}
+                                            onChange={(e) => {
+                                                setStoreOwnerForm({ ...storeOwnerForm, phoneNumber: e.target.value });
+                                                setActionError(null);
+                                            }}
                                             required
                                             maxLength={20}
                                         />
@@ -965,6 +999,11 @@ export default function OrderDetail() {
                                 {actionError && (
                                     <div className="form-validation-error" style={{ marginBottom: "16px" }}>
                                         {actionError}
+                                    </div>
+                                )}
+                                {actionSuccess && (
+                                    <div className="form-validation-success" style={{ marginBottom: "16px" }}>
+                                        {actionSuccess}
                                     </div>
                                 )}
                                 <form onSubmit={handleRejectInspection} className="order-form">

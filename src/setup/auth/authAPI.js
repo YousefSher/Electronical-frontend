@@ -1,4 +1,4 @@
-import {authStore} from "../../setup/app-context-manager/authStore.js";
+import { authStore } from "../../setup/app-context-manager/authStore.js";
 import { authFetch } from "../fetch.js";
 const API_URL = process.env.REACT_APP_API_URL+"/api/auth";
 
@@ -12,9 +12,9 @@ export async function loginApi(userIdentifier , password) {
         body: JSON.stringify({ userIdentifier, password })
     });
     const data = await res.json();
-        console.log("setting:", document.cookie);
+    console.log("setting:", document.cookie);
     if (!res.ok) {
-        const error = new Error(data.message||"Login failed.");
+        const error = new Error(data.message || "Login failed.");
         error.status = res.status;
         throw error;
     }
@@ -122,7 +122,7 @@ export async function forgotPasswordApi(params) {
     });
     const data = await res.json();
     if (!res.ok) {
-        const error = new Error(data.message||`Forgot password failed.`);
+        const error = new Error(data.message || `Forgot password failed.`);
         error.status = res.status;
         throw error;
     }

@@ -32,7 +32,16 @@ export async function SearchListings(searchTerm = "", page = 1, pageSize = 10, s
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to search listings");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to search listings";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }
@@ -65,7 +74,16 @@ export async function GetListingPage(listingId) {
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to load listing");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to load listing";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }
@@ -92,7 +110,16 @@ export async function CreateListing(request) {
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to create listing");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to create listing";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }
@@ -119,7 +146,16 @@ export async function AskQuestion(request) {
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to ask question");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to ask question";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }
@@ -146,7 +182,16 @@ export async function AnswerQuestion(request) {
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to answer question");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to answer question";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }
@@ -173,7 +218,16 @@ export async function PlaceBid(request) {
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to place bid");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to place bid";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }
@@ -200,7 +254,16 @@ export async function AcceptBid(request) {
     }
 
     if (!response.ok) {
-        const error = new Error(data.message || data.Message || text || "Failed to accept bid");
+        // Handle array format with description field
+        let errorMessage = text || "Failed to accept bid";
+        if (Array.isArray(data) && data.length > 0 && data[0].description) {
+            errorMessage = data[0].description;
+        } else if (data.message) {
+            errorMessage = data.message;
+        } else if (data.Message) {
+            errorMessage = data.Message;
+        }
+        const error = new Error(errorMessage);
         error.status = response.status;
         throw error;
     }

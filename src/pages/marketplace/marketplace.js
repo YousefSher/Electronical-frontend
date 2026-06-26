@@ -23,6 +23,8 @@ export default function Marketplace() {
         primaryImage: null,
         additionalImages: [],
     });
+    const [actionError, setActionError] = useState(null);
+    const [actionSuccess, setActionSuccess] = useState(null);
 
     useEffect(() => {
         let isMounted = true;
@@ -71,6 +73,8 @@ export default function Marketplace() {
 
     function handleCreateSubmit(e) {
         e.preventDefault();
+        setActionError(null);
+        setActionSuccess(null);
         async function submit() {
             try {
                 // Upload images and get URLs
@@ -94,13 +98,14 @@ export default function Marketplace() {
                     primaryImage: null,
                     additionalImages: [],
                 });
+                setActionSuccess("Listing created successfully!");
                 // Refresh listings
                 const data = await SearchListings(searchTerm, 1, 9, sortBy);
                 setListings(data.items || []);
                 setCurrentPage(1);
             } catch (err) {
                 console.error("Failed to create listing:", err);
-                alert(err.message || "Failed to create listing");
+                setActionError(err.message || "Failed to create listing");
             }
         }
         submit();
@@ -115,6 +120,18 @@ export default function Marketplace() {
                     <h1 className="marketplace-title">Refurbishment Marketplace</h1>
                     <p className="marketplace-subtitle">Browse and list refurbished electronics</p>
                 </div>
+
+                {/* Error/Success Messages */}
+                {actionError && (
+                    <div className="form-validation-error" style={{ marginBottom: "16px" }}>
+                        {actionError}
+                    </div>
+                )}
+                {actionSuccess && (
+                    <div className="form-validation-success" style={{ marginBottom: "16px" }}>
+                        {actionSuccess}
+                    </div>
+                )}
 
                 {/* Search and Filters */}
                 <div className="marketplace-controls">

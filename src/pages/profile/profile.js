@@ -7,7 +7,7 @@ import "./profile.style.css";
 import Alert from "../../common/alert/Alert.js";
 import NavBar from "../../common/Navbar/Navbar.js";
 export default function ProfilePage() {
-    const { user, loading: authLoading,logout } = useAuth();
+    const { user, loading: authLoading, logout } = useAuth();
     const navigate = useNavigate();
     const canEdit = !!user;
     const [editMode, setEditMode] = useState(false);
@@ -67,7 +67,7 @@ export default function ProfilePage() {
         const { name, value } = e.target;
         setForm(prev => ({ ...prev, [name]: value }));
     }
-    function addLocation(location){
+    function addLocation(location) {
         const newLoc = {
             id: crypto.randomUUID(),
             fullAddress: location.fullAddress,
@@ -278,7 +278,7 @@ export default function ProfilePage() {
                     </div>
                 )}
                 {mapOpen && (
-                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields = {false} autoFillAddress={true} />
+                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={false} autoFillAddress={true} />
                 )}
             </div>
             <div className="profile-actions">
@@ -292,7 +292,7 @@ export default function ProfilePage() {
                         ) : (
                             <button className="btn-primary" onClick={handleEdit}>Edit Profile</button>
                         )}
-                        <button className="btn-ghost" onClick={() => navigate("/change-password")}>
+                        <button className="btn-ghost" onClick={() => navigate("/forgot-password")}>
                             Change Password
                         </button>
                         <button className="btn-ghost" onClick={() => navigate("/orders")}>

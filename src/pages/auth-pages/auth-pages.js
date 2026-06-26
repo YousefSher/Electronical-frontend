@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link,useLocation } from "react-router-dom";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import "./auth-pages.style.css";
 import logo from "./../../assets/brand/logo.png";
 import authImage from "./../../assets/images/login_back.png";
-import { login,register } from "./../../setup/auth/authService.js";
+import { login, register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
-export default function Auth(){
+export default function Auth() {
     const location = useLocation();
     const { setUserData, setToken, user } = useAuth();
     const navigate = useNavigate();
@@ -24,60 +24,77 @@ export default function Auth(){
     useEffect(() => {
         if (alertR) setAlertData(alertR);
         if (step1Data) {
-            setForm({...step1Data});
+            setForm({ ...step1Data });
             setMode("signup");
         }
     }, []);
-    function resetForm(){
+    function resetForm() {
         setForm({ role: "Customer", fullName: "", email: "", username: "", password: "" });
     }
-    function updateField(e){
-        setForm({...form, [e.target.name]: e.target.value});
+    function updateField(e) {
+        setForm({ ...form, [e.target.name]: e.target.value });
     }
-    async function handleSubmit(e){
+
+    async function handleSubmit(e) {
         e.preventDefault();
         try {
-            if(mode === "login"){
-                const userData = await login(form.email, form.password); 
-                setUserData(userData);
-                setToken(userData.jwt);
+            if (mode === "login") {
+                const responseData = await login(form.email, form.password);
+                const mappedUser = {
+                    userId: responseData.userId,
+                    role: responseData.role || form.role,
+                    email: responseData.email,
+                    username: responseData.username,
+                    fullName: responseData.fullName,
+                    storeId: responseData.storeId
+                };
+
+                setUserData(mappedUser);
+                setToken(responseData.jwt);
                 navigate(`/profile`);
                 resetForm();
-            }else if (mode === "signup" && form.role === "StoreOwner"){
-                console.log("Submitting role:", form.role);
-                let registeredUser;
-                try {
-                    registeredUser = await register(step1Data.fullName, step1Data.email, step1Data.username, step1Data.password, step1Data.role);
-                    setTimeout(() => navigate("/store/application-step2", {
-                        state: { form, registeredUser }
-                    }), 2000);
-                } catch (error) {
-                    setAlertData({ message: "Error registering: " + (error.message || ""), statusCode: error.status || 500, id: Date.now() });
-                }
-            }else if(mode === "signup" && form.role === "Customer"){
+            } else if (mode === "signup" && form.role === "StoreOwner") {
+                let registeredUser = await register(form.fullName, form.email, form.username, form.password, form.role);
+                const responseData = await login(form.email, form.password);
+
+                const mappedUser = {
+                    userId: responseData.userId,
+                    role: responseData.role || form.role,
+                    email: responseData.email,
+                    username: responseData.username,
+                    fullName: responseData.fullName,
+                    storeId: responseData.storeId
+                };
+
+                setUserData(mappedUser);
+                setToken(responseData.jwt);
+                setAlertData({ message: "Account created! Redirecting to store application...", statusCode: 200, id: Date.now() });
+                resetForm();
+                setTimeout(() => navigate("/application-step"), 1000);
+            } else if (mode === "signup" && form.role === "Customer") {
                 await register(form.fullName, form.email, form.username, form.password, form.role);
-                    setAlertData({ message: "Registration successful! Please check your email.", statusCode: 200, id: Date.now() });
+                setAlertData({ message: "Registration successful! Please check your email.", statusCode: 200, id: Date.now() });
                 setMode("login");
                 resetForm();
             }
-        }catch (error){
+        } catch (error) {
             setAlertData({ message: error.message, statusCode: error.status, id: Date.now() });
-            console.error("Error submitting form:", { message: error.message||error, statusCode: error.status });
+            console.error("Error submitting form:", { message: error.message || error, statusCode: error.status });
         }
     }
-    return(
+    return (
         <div className="login-container">
             <div className="login-left">
                 <div className="login-tabs">
-                    <span 
-                        className={mode==="login" ? "active":""}
-                        onClick={()=>setMode("login")}
+                    <span
+                        className={mode === "login" ? "active" : ""}
+                        onClick={() => setMode("login")}
                     >
                         Login
                     </span>
-                    <span 
-                        className={mode==="signup" ? "active":""}
-                        onClick={()=>setMode("signup")}
+                    <span
+                        className={mode === "signup" ? "active" : ""}
+                        onClick={() => setMode("signup")}
                     >
                         Sign up
                     </span>
@@ -87,7 +104,7 @@ export default function Auth(){
                         <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
                     )}
                     <div className="logo-title">
-                        <img src={logo} alt="logo"/>
+                        <img src={logo} alt="logo" />
                         <h2>
                             {mode === "login"
                                 ? "Welcome back!"
@@ -99,7 +116,7 @@ export default function Auth(){
                             <>
                                 <label>Role</label>
                                 <select
-                                required
+                                    required
                                     name="role"
                                     value={form.role} onChange={updateField}
                                 >
@@ -108,7 +125,7 @@ export default function Auth(){
                                 </select>
                                 <label>Full name</label>
                                 <input
-                                required
+                                    required
                                     name="fullName"
                                     value={form.fullName}
                                     placeholder="Full name"
@@ -116,7 +133,7 @@ export default function Auth(){
                                 />
                                 <label>Email Address</label>
                                 <input
-                                required
+                                    required
                                     type="email"
                                     name="email"
                                     placeholder="Email Address"
@@ -125,7 +142,7 @@ export default function Auth(){
                                 />
                                 <label>Username</label>
                                 <input
-                                required
+                                    required
                                     name="username"
                                     placeholder="Username"
                                     value={form.username}
@@ -134,12 +151,15 @@ export default function Auth(){
                             </>
                         )}
                         {mode === "login" && (
-                            <input
-                                name="email"
-                                value={form.email}
-                                placeholder="Enter your username or email"
-                                onChange={updateField}
-                            />
+                            <>
+                                <label>Username or Email</label>
+                                <input
+                                    name="email"
+                                    value={form.email}
+                                    placeholder="Enter your username or email"
+                                    onChange={updateField}
+                                />
+                            </>
                         )}
                         <label>Password</label>
                         <input
@@ -154,14 +174,14 @@ export default function Auth(){
                         </button>
                     </form>
                     {mode === "login" && (
-                        <Link to="/forgot-password">
+                        <Link to="/forgot-password" className="reset-password">
                             Forgot Password?
                         </Link>
                     )}
                 </div>
             </div>
             <div className="login-right">
-                <img src={authImage} alt="auth illustration"/>
+                <img src={authImage} alt="auth illustration" />
             </div>
         </div>
     );

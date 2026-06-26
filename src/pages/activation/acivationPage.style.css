@@ -1,10 +1,10 @@
-activation-success h2 {
+.activation-success h2 {
     color: blue;
 }
-activation-failure h2 {
+.activation-failure h2 {
     color: red;
 }
-activation-success, activation-failure {
+.activation-success, .activation-failure {
     text-align: center;
     margin-top: 50px;
 }
