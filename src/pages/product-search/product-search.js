@@ -130,12 +130,12 @@ export default function ProductSearch() {
     return (
         <>
             <NavBar user={user} onLogout={logout} />
-            <div className="product-search-page">
-                <aside className="product-search-sidebar">
-                    <h3 className="product-search-sidebar-title">Filter & Sort the results</h3>
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Categories</label>
-                        <select name="category" value={filters.categories} onChange={handleParentCategory} className="product-search-select full">
+            <div className="products-search-page">
+                <aside className="products-search-sidebar">
+                    <h3 className="products-search-sidebar-title">Filter & Sort the results</h3>
+                    <div className="products-search-filter-group">
+                        <label className="products-search-label">Categories</label>
+                        <select name="category" value={filters.categories} onChange={handleParentCategory} className="products-search-select full">
                             <option value="">All Categories</option>
                             {categories.map(c => (
                                 <option key={c.name} value={c.name}>{c.name}</option>
@@ -143,12 +143,12 @@ export default function ProductSearch() {
                         </select>
                         {subCategories.length > 0 && (
                             <>
-                                <label className="product-search-label">Subcategory</label>
+                                <label className="products-search-label">Subcategory</label>
                                 <select
                                     name="subCategory"
                                     value={filters.subCategories?.[0] ?? ""}
                                     onChange={handleSubCategory}
-                                    className="product-search-select full"
+                                    className="products-search-select full"
                                 >
                                     <option value="">All</option>
 
@@ -161,7 +161,7 @@ export default function ProductSearch() {
                             </>
                         )}
                     </div>
-                    <div className="product-search-filter-group brands-filter">
+                    <div className="products-search-filter-group brands-filter">
                         <h4>Brands</h4>
                         {brands.map((brand) => (
                             <label key={brand.name}>
@@ -181,18 +181,18 @@ export default function ProductSearch() {
                             </label>
                         ))}
                     </div>
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Price range</label>
-                        <div className="product-search-row">
-                            <input name="minPrice" type="number" placeholder="Min" value={filters.minPrice} onChange={handleFilter} className="product-search-input" />
-                            <input name="maxPrice" type="number" placeholder="Max" value={filters.maxPrice} onChange={handleFilter} className="product-search-input" />
+                    <div className="products-search-filter-group">
+                        <label className="products-search-label">Price range</label>
+                        <div className="products-search-row">
+                            <input name="minPrice" type="number" placeholder="Min" value={filters.minPrice} onChange={handleFilter} className="products-search-input" />
+                            <input name="maxPrice" type="number" placeholder="Max" value={filters.maxPrice} onChange={handleFilter} className="products-search-input" />
                         </div>
                     </div>
-                    {/* <div className="product-search-filter-group">
-                        <label className="product-search-label">Condition</label>
-                        <div className="product-search-condition-row">
+                    {/* <div className="products-search-filter-group">
+                        <label className="products-search-label">Condition</label>
+                        <div className="products-search-condition-row">
                             {["all", "new", "refurbished"].map(c => (
-                                <label key={c} className="product-search-radio-label">
+                                <label key={c} className="products-search-radio-label">
                                     <input
                                         type="radio"
                                         name="condition"
@@ -204,10 +204,10 @@ export default function ProductSearch() {
                             ))}
                         </div>
                     </div> */}
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Store Name</label>
-                        <div className="product-search-condition-row">
-                            <label className="product-search-radio-label">
+                    <div className="products-search-filter-group">
+                        <label className="products-search-label">Store Name</label>
+                        <div className="products-search-condition-row">
+                            <label className="products-search-radio-label">
                                 <input
                                     type="text"
                                     value={filters.storeName}
@@ -219,8 +219,8 @@ export default function ProductSearch() {
                             </label>
                         </div>
                     </div>
-                    <div className="product-search-filter-group">
-                        <label className="product-search-radio-label">
+                    <div className="products-search-filter-group">
+                        <label className="products-search-radio-label">
                             <input
                                 type="checkbox"
                                 checked={filters.includeOutOfStock}
@@ -232,37 +232,37 @@ export default function ProductSearch() {
                             <span>Include out of stock</span>
                         </label>
                     </div>
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Sort by</label>
-                        <select name="sortBy" value={filters.sortBy} onChange={handleFilter} className="product-search-select full">
+                    <div className="products-search-filter-group">
+                        <label className="products-search-label">Sort by</label>
+                        <select name="sortBy" value={filters.sortBy} onChange={handleFilter} className="products-search-select full">
                             <option value="price">Price</option>
                             <option value="name">Name</option>
                             <option value="rating">Rating</option>
                         </select>
                     </div>
-                    <div className="product-search-filter-group">
-                        <label className="product-search-label">Order</label>
+                    <div className="products-search-filter-group">
+                        <label className="products-search-label">Order</label>
                         <select
                             name="sortAscending"
                             value={filters.sortAscending}
                             onChange={(e) => setFilters(prev => ({ ...prev, sortAscending: e.target.value === "true" }))}
-                            className="product-search-select full"
+                            className="products-search-select full"
                         >
                             <option value="false">Descending</option>
                             <option value="true">Ascending</option>
                         </select>
                     </div>
                 </aside>
-                <main className="product-search-main">
+                <main className="products-search-main">
                     {alertData && (
                         <Alert statusCode={alertData.statusCode} message={alertData.message} key={alertData.id} />
                     )}
                     {loading ? (
-                        <p className="product-search-empty">Loading...</p>
+                        <p className="products-search-empty">Loading...</p>
                     ) : (
-                        <div className="product-search-grid">
+                        <div className="products-search-grid">
                             {products.length === 0
-                                ? <p className="product-search-empty">No products found.</p>
+                                ? <p className="products-search-empty">No products found.</p>
                                 : products.map(product => (
                                     <ProductCard key={product.id ?? product.productId} product={product} onAddToCart={true} 
                                     trustScore={storeInfo[product.storeId]?.score ?? null}
@@ -273,17 +273,17 @@ export default function ProductSearch() {
                             }
                         </div>
                     )}
-                    <div className="product-search-pagination">
+                    <div className="products-search-pagination">
                         <button
-                            className="product-search-page-btn"
+                            className="products-search-page-btn"
                             disabled={currentPage === 1 || loading}
                             onClick={() => setCurrentPage(p => p - 1)}
                         >
                             ← Previous
                         </button>
-                        <span className="product-search-page-num">{currentPage} / {totalPages}</span>
+                        <span className="products-search-page-num">{currentPage} / {totalPages}</span>
                         <button
-                            className="product-search-page-btn"
+                            className="products-search-page-btn"
                             disabled={currentPage >= totalPages || loading}
                             onClick={() => setCurrentPage(p => p + 1)}
                         >

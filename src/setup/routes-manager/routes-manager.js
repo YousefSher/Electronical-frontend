@@ -18,7 +18,7 @@ import ProductDetails from "../../pages/product-details/product-details.js";
 
 // ── Your Imports (Mine) ──
 import StorePage from "../../pages/store-page/store-page.js";
-
+import CartPage from "../../pages/cart-page/cartPage.js";
 import { ActivateMessage } from "../../pages/activation/activateMessage.js";
 import { ActivatePage } from "../../pages/activation/activatePage.js";
 export default function RoutesManager() {
@@ -69,6 +69,8 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={allRoles}><ProductDetails /></ProtectedRoute>} />
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
+            <Route path="/cart" element={
+                <ProtectedRoute roles={allRoles}><CartPage /></ProtectedRoute>} />
 
             {/* Messaging: DM conversations + notifications in one page */}
             <Route path="/messaging" element={
