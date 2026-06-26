@@ -142,7 +142,7 @@ export default function ProfilePage() {
 
     return (
         <>
-        <NavBar user={user} logout = {logout} />
+        <NavBar user={user} onLogout={logout} />
         <div className="profile-container">
             <div className="profile-header">
                 <div className="profile-avatar">
@@ -278,7 +278,7 @@ export default function ProfilePage() {
                     </div>
                 )}
                 {mapOpen && (
-                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields = {false} />
+                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields = {false} autoFillAddress={true} />
                 )}
             </div>
             <div className="profile-actions">

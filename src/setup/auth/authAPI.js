@@ -1,6 +1,9 @@
 import {authStore} from "../../setup/app-context-manager/authStore.js";
 import { authFetch } from "../fetch.js";
 const API_URL = process.env.REACT_APP_API_URL+"/api/auth";
+
+let isRefreshing = false;
+let refreshPromise = null;
 export async function loginApi(userIdentifier , password) {
     const res = await fetch(`${API_URL}/login`, {
         method: "POST",
@@ -57,27 +60,49 @@ export async function StoreOwnerApplicationApi(params) {
 }
 
 export async function refreshAccessTokenApi() {
-    const refreshRes = await fetch("/api/auth/refresh-token", {
-        method: "POST",
-        credentials: "include"
-    });
-    const text = await refreshRes.text();
-    let data;
-    try {
-        data = JSON.parse(text);
-    } catch {
-        throw new Error("Invalid JSON from server");
+    // If already refreshing, return the existing promise
+    if (isRefreshing && refreshPromise) {
+        console.log("Already refreshing, waiting for existing refresh");
+        return refreshPromise;
     }
-    if (!refreshRes.ok) {
-        // Only clear auth store on 401/403 (session expired), not on 400 (no refresh token)
-        if (refreshRes.status === 401 || refreshRes.status === 403) {
-            authStore.clear();
+
+    isRefreshing = true;
+    refreshPromise = (async () => {
+        try {
+            console.log("Attempting to refresh access token...");
+            const refreshRes = await fetch("/api/auth/refresh-token", {
+                method: "POST",
+                credentials: "include"
+            });
+            console.log("Refresh token response status:", refreshRes.status);
+            const text = await refreshRes.text();
+            console.log("Refresh token response text:", text);
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch {
+                console.error("Failed to parse refresh token response as JSON");
+                throw new Error("Invalid JSON from server");
+            }
+            if (!refreshRes.ok) {
+                // Only clear auth store on 401/403 (session expired), not on 400 (no refresh token)
+                if (refreshRes.status === 401 || refreshRes.status === 403) {
+                    console.log("Session expired, clearing auth store");
+                    authStore.clear();
+                }
+                const error = new Error(data?.message || "Error refreshing token");
+                error.status = refreshRes.status;
+                throw error;
+            }
+            console.log("Refresh token successful");
+            return data;
+        } finally {
+            isRefreshing = false;
+            refreshPromise = null;
         }
-        const error = new Error(data?.message || "Error refreshing token");
-        error.status = refreshRes.status;
-        throw error;
-    }
-    return data;
+    })();
+
+    return refreshPromise;
 }
 
 export async function resetPasswordApi(params) {
@@ -104,8 +129,16 @@ export async function forgotPasswordApi(params) {
     return data;
 }
 export async function logoutApi() {
-    await authFetch(`${API_URL}/logout`, {
+    console.log("Calling logout API...");
+    const response = await authFetch(`${API_URL}/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
     });
+    console.log("Logout API response status:", response.status);
+    const text = await response.text();
+    console.log("Logout API response:", text);
+    if (!response.ok) {
+        console.error("Logout API failed:", response.status, text);
+    }
+    return response;
 }

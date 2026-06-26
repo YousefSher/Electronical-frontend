@@ -1,6 +1,5 @@
 import { authStore } from "./app-context-manager/authStore.js";
-
-let isRefreshing = false;
+import { refreshAccessTokenApi } from "./auth/authAPI.js";
 
 export async function fetchNoAuth(url, options = {}) {
     let response = await fetch(url, {
@@ -59,40 +58,8 @@ export async function authFetch(url, options = {}) {
             console.log("Could not parse error response, proceeding with token refresh");
         }
 
-        // Prevent multiple simultaneous refresh attempts
-        if (isRefreshing) {
-            // Wait for the current refresh to complete
-            await new Promise(resolve => setTimeout(resolve, 100));
-            // Retry with the new token (should be set by the other refresh attempt)
-            const newToken = authStore.getToken();
-            if (newToken) {
-                return await fetch(url, {
-                    ...options,
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${newToken}`,
-                        ...options.headers
-                    }
-                });
-            }
-        }
-
-        isRefreshing = true;
         try {
-            const refreshRes = await fetch(`${process.env.REACT_APP_API_URL}/api/auth/refresh-token`, {
-                method: "POST",
-                credentials: "include"
-            });
-
-            if (!refreshRes.ok) {
-                console.error("Refresh token failed:", refreshRes.status);
-                authStore.clear();
-                window.location.href = "/login";
-                throw new Error("Session expired");
-            }
-
-            const data = await refreshRes.json();
+            const data = await refreshAccessTokenApi();
             const newToken = data.jwt || data.JWT;
 
             if (!newToken) {
@@ -120,8 +87,6 @@ export async function authFetch(url, options = {}) {
             authStore.clear();
             window.location.href = "/login";
             throw refreshError;
-        } finally {
-            isRefreshing = false;
         }
     }
     return response;

@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import { jwtDecode } from "jwt-decode";
+import * as signalR from "@microsoft/signalr";
+
 import { authStore } from "./authStore";
 import { refreshAccessTokenApi,logoutApi } from "../auth/authAPI.js";
 import { signalRService } from "../../services/signalrService.js";
@@ -51,12 +53,18 @@ export function AuthProvider({ children }) {
 
     // Initialize SignalR when user is authenticated
     useEffect(() => {
-        if (!accessToken || signalRInitialized.current) return;
+        if (!accessToken) return;
 
         let mounted = true;
 
         async function initSignalR() {
             try {
+                // Stop any existing connection first
+                if (signalRService.getConnectionState() !== signalR.HubConnectionState.Disconnected) {
+                    console.log("Stopping existing SignalR connection before reinitializing");
+                    await signalRService.stopConnection();
+                }
+                
                 await signalRService.startConnection();
                 signalRInitialized.current = true;
                 console.log("SignalR initialized globally");
@@ -164,13 +172,19 @@ export function AuthProvider({ children }) {
 
     async function logout() {
         try {
+            console.log("Attempting logout...");
             await logoutApi();
+            console.log("Logout API successful");
         } catch (err) {
-            console.log("Logout API call failed");
+            console.log("Logout API call failed:", err);
         } finally {
+            console.log("Clearing auth state and redirecting...");
             setUser(null);
             setAccessToken(null);
             authStore.clear();
+            signalRInitialized.current = false;
+            signalRService.stopConnection();
+            window.location.href = "/login";
         }
     }
 
