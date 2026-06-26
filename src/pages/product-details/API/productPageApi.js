@@ -1,7 +1,7 @@
 import { authFetch, fetchNoAuth } from "../../../setup/fetch.js";
 
 const API_URL = process.env.REACT_APP_API_URL + "/api/productbrowse";
-
+const API_URL_CART = process.env.REACT_APP_API_URL+"/api/cart";
 export function getProductPageApi(ProductId) {
     const params = new URLSearchParams({
         ProductId
@@ -55,5 +55,12 @@ export function postAnswerApi(QuestionId, StoreOwnerUserId, Answer) {
             StoreOwnerUserId,
             Answer
         })
+    });
+}
+
+export function addToCartApi(productId,quantity){
+    return authFetch(`${API_URL_CART}/items`, {
+        method: "PATCH",
+        body: JSON.stringify({ ProductId:productId,Quantity:quantity })
     });
 }

@@ -7,6 +7,7 @@ import Alert from "../../common/alert/Alert.js";
 import defaulProductImage from "../../assets/images/default-product-img.png";
 import Pagination from "../../common/Pagination/Pagination.js";
 import NavBar from "../../common/Navbar/Navbar.js";
+import {addToCartApi} from "./API/productPageApi.js";
 export default function ProductDetails() {
     const { user, loading: authLoading, logout } = useAuth();
     const { productId } = useParams();
@@ -85,6 +86,15 @@ export default function ProductDetails() {
             const updated = await getProductQuestions(productId);
             setQnas(updated.items ?? []);
             setAnswers(prev => ({ ...prev, [questionId]: "" }));
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post answer." });
+        }
+    }
+    async function handleCart(questionId) {
+        try {
+            await addToCartApi(productId, quantity);
+            setAlert({ statusCode: 200, message: "Item added to cart" });
+
         } catch (err) {
             setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post answer." });
         }
@@ -169,7 +179,7 @@ export default function ProductDetails() {
                                 value={quantity}
                                 onChange={(e) => setQuantity(Number(e.target.value))}
                             />
-                            <button className="add-cart-btn">Add to cart</button>
+                            <button className="add-cart-btn" onClick={handleCart}>Add to cart</button>
                         </div>
                     </div>
                 </div>

@@ -15,7 +15,7 @@ export default function CartPage() {
             setLoading(true);
             try {
                 const cartItems = await getCart();
-                setItems(cartItems.items ?? cartItems ?? []);
+                setItems(cartItems.items?? []);
             } catch (error) {
                 setAlertData({ message: error.message || "Error fetching cart", statusCode: error.status || 500, id: Date.now() });
             } finally {
@@ -27,19 +27,38 @@ export default function CartPage() {
 
     async function updateQuantity(id, diff) {
         try {
-            await updateItemQuantity(id, diff);
-            setItems(prev => prev.map(item =>
-                item.id === id ? { ...item, quantity: Math.max(1, item.quantity + diff) } : item
-            ));
-            setAlertData({ message: "Item quantity updated", statusCode: 200, id: Date.now() });
+            const item = items.find(i => i.productDto.id === id);
+
+            await updateItemQuantity(id, item.quantity + diff);
+
+            setItems(prev =>
+                prev.map(item =>
+                    item.productDto.id === id
+                        ? {
+                            ...item,
+                            quantity: Math.max(1, item.quantity + diff)
+                        }
+                        : item
+                )
+            );
+
+            setAlertData({
+                message: "Item quantity updated",
+                statusCode: 200,
+                id: Date.now()
+            });
         } catch (error) {
-            setAlertData({ message: error.message || "Error updating item quantity", statusCode: error.status || 500, id: Date.now() });
+            setAlertData({
+                message: error.message || "Error updating item quantity",
+                statusCode: error.status || 500,
+                id: Date.now()
+            });
         }
     }
     async function removeItem(id) {
         try {
             await updateItemQuantity(id, 0);
-            setItems(prev => prev.filter(item => item.id !== id));
+            setItems(prev => prev.filter(item => item.productDto.id !== id));
             setAlertData({ message: "Item removed", statusCode: 200, id: Date.now() });
         } catch (error) {
             setAlertData({ message: error.message || "Error removing item from cart", statusCode: error.status || 500, id: Date.now() });
@@ -54,9 +73,10 @@ export default function CartPage() {
             setAlertData({ message: error.message || "Error clearing cart", statusCode: error.status || 500, id: Date.now() });
         }
     }
-
-    const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
+    const total = items.reduce(
+        (sum, item) => sum + item.unitPrice * item.quantity,
+        0
+    );
     return (
         <><NavBar user={user} onLogout={logout} />
         <div className="cart-page">
@@ -83,12 +103,12 @@ export default function CartPage() {
                         <div className="cart-items-list">
                             {items.map((item, index) => (
                                 <CartItem
-                                    key={item.id}
+                                    key={item.productDto.id}
                                     item={item}
                                     index={index}
-                                    onDecrease={() => updateQuantity(item.id, -1)}
-                                    onIncrease={() => updateQuantity(item.id, 1)}
-                                    onRemove={() => removeItem(item.id)}
+                                    onDecrease={() => updateQuantity(item.productDto.id, -1)}
+                                    onIncrease={() => updateQuantity(item.productDto.id, 1)}
+                                    onRemove={() => removeItem(item.productDto.id)}
                                 />
                             ))}
                         </div>
