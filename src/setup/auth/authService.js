@@ -1,5 +1,5 @@
 
-import { loginApi, registerApi, StoreOwnerApplicationApi, forgotPasswordApi, resetPasswordApi, logoutApi } from "./authAPI";
+import { loginApi, registerApi, StoreOwnerApplicationApi, forgotPasswordApi, resetPasswordApi } from "./authAPI";
 import { jwtDecode } from "jwt-decode";
 
 export async function login(userIdentifier, password) {

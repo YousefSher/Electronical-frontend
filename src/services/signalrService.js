@@ -30,9 +30,24 @@ class SignalRService {
         skipNegotiation: false,
         transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.ServerSentEvents,
       })
-      .withAutomaticReconnect([0, 2000, 10000, 30000]) // Retry intervals: 0s, 2s, 10s, 30s
+      .withAutomaticReconnect({
+        nextRetryDelayInMilliseconds: retryContext => {
+          // Infinite retry logic: Try to reconnect every 5-10 seconds
+          if (retryContext.elapsedMilliseconds < 60000) {
+            // First minute: try every 2-5 seconds
+            return Math.random() * 3000 + 2000;
+          } else {
+            // After 1 minute: try every 10 seconds indefinitely
+            return 10000;
+          }
+        }
+      })
       .configureLogging(signalR.LogLevel.Information)
       .build();
+
+    // Increase timeout values to prevent aggressive disconnections on idle
+    this.connection.serverTimeoutInMilliseconds = 120000; // 2 minutes
+    this.connection.keepAliveIntervalInMilliseconds = 30000; // 30 seconds
 
     // Set up event handlers
     this.connection.on("ReceiveMessage", (data) => {
@@ -56,6 +71,17 @@ class SignalRService {
 
     this.connection.onclose(error => {
       console.log("SignalR connection closed:", error);
+      // Fallback for complete failure: attempt to start again after a delay
+      setTimeout(async () => {
+        if (this.connection && this.connection.state === signalR.HubConnectionState.Disconnected) {
+          try {
+            console.log("Attempting manual reconnect after closure...");
+            await this.connection.start();
+          } catch (err) {
+            console.error("Manual reconnect failed", err);
+          }
+        }
+      }, 5000);
     });
 
     try {

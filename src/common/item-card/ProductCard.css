@@ -1,4 +1,3 @@
-/* ProductCard — Light Theme */
 .pc-card {
     background: #fff;
     border-radius: 14px;
@@ -135,12 +134,12 @@
 }
 .pc-cart-btn {
     background: #2563eb;
-    color: #fff;
+    color: white;
     border: none;
     border-radius: 7px;
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    padding: 6px 14px;
+    padding: 5px 6px;
     cursor: pointer;
     transition: background 0.15s;
 }

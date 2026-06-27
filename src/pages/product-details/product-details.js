@@ -1,14 +1,18 @@
-import{getProductQuestions,getProductReviews,GetProductPageService,postAnswer,postQuestion
-} from "./API/productPageService.js";
-import{ useAuth } from "../../setup/app-context-manager/AuthContext.js";
-import{ useNavigate, useParams } from "react-router-dom";
-import{ useState, useEffect } from "react";
+import { getProductQuestions, getProductReviews, getProductPage, postAnswer, postQuestion } from "./API/productPageService.js";
+import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
+import { useNavigate, useParams } from "react-router-dom";
+import { useState, useEffect } from "react";
 import "./product-details.style.css";
 import Alert from "../../common/alert/Alert.js";
-export default function ProductDetails(){
-    const{ user, loading: authLoading } = useAuth();
-    const{ productId } = useParams();
+import defaulProductImage from "../../assets/images/default-product-img.png";
+import Pagination from "../../common/Pagination/Pagination.js";
+import NavBar from "../../common/Navbar/Navbar.js";
+import {addToCartApi} from "./API/productPageApi.js";
+export default function ProductDetails() {
+    const { user, loading: authLoading, logout } = useAuth();
+    const { productId } = useParams();
     const navigate = useNavigate();
+
     const [product, setProduct] = useState(null);
     const [reviews, setReviews] = useState([]);
     const [qnas, setQnas] = useState([]);
@@ -17,172 +21,152 @@ export default function ProductDetails(){
     const [question, setQuestion] = useState("");
     const [answers, setAnswers] = useState({});
     const [quantity, setQuantity] = useState(1);
-    useEffect(() =>{
+    const [reviewsPage, setReviewsPage] = useState(1);
+    const [reviewsTotalPages, setReviewsTotalPages] = useState(1);
+    const [qnasPage, setQnasPage] = useState(1);
+    const [qnasTotalPages, setQnasTotalPages] = useState(1);
+    useEffect(() => {
         if (authLoading) return;
-        if (!user){
-            navigate("/login");
-            return;
-        }
-        async function fetchDetails(){
-            try{
-                const [
-                    questionsData,
-                    reviewsData,
-                    productData
-                ] = await Promise.all([
+        if (!user) { navigate("/login"); return; }
+        async function fetchDetails() {
+            try {
+                const [questionsData, reviewsData, productData] = await Promise.all([
                     getProductQuestions(productId),
                     getProductReviews(productId),
-                    GetProductPageService(productId)
+                    getProductPage(productId)
                 ]);
-                setQnas(questionsData || []);
-                setReviews(reviewsData || []);
+                setQnas(questionsData.items ?? []);
+                setQnasTotalPages(questionsData.totalPages ?? 1);
+                setReviews(reviewsData.items ?? []);
+                setReviewsTotalPages(reviewsData.totalPages ?? 1);
                 setProduct(productData);
-            } catch (err){
-                setAlert({
-                    statusCode: err?.statusCode || 500,
-                    message: err?.message || "Failed to load product."
-                });
-            } finally{
+            } catch (err) {
+                setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to load product." });
+            } finally {
                 setLoading(false);
             }
         }
         fetchDetails();
     }, [productId, authLoading, user, navigate]);
-    if (loading){
-        return <div className="details-loading">Loading...</div>;
-    }
-    if (!product){
-        return <div className="details-loading">Product not found.</div>;
-    }
-    const storeMode =
-        user?.role === "StoreOwner" &&
-        user?.userId === product.StoreId;
-    async function handleQuestionSubmit(){
+    useEffect(() => {
+        if (reviewsPage === 1) return;
+        getProductReviews(productId, 10)
+            .then(data => {
+                setReviews(data.items ?? []);
+                setReviewsTotalPages(data.totalPages ?? 1);
+            })
+            .catch(err => setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to load reviews." }));
+    }, [reviewsPage]);
+    useEffect(() => {
+        if (qnasPage === 1) return;
+        getProductQuestions(productId, 10)
+            .then(data => {
+                setQnas(data.items ?? []);
+                setQnasTotalPages(data.totalPages ?? 1);
+            })
+            .catch(err => setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to load questions." }));
+    }, [qnasPage]);
+
+    async function handleQuestionSubmit() {
         if (!question.trim()) return;
-        try{
-            await postQuestion(productId, question);
-            const updatedQuestions = await getProductQuestions(productId);
-            setQnas(updatedQuestions);
+        try {
+            await postQuestion(productId, user.userId, question);
+            const updated = await getProductQuestions(productId);
+            setQnas(updated.items ?? []);
             setQuestion("");
-        } catch (err){
-            setAlert({
-                statusCode: err?.statusCode || 500,
-                message: err?.message || "Failed to post question."
-            });
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post question." });
         }
     }
-    async function handleAnswerSubmit(questionId){
+    async function handleAnswerSubmit(questionId) {
         const answerText = answers[questionId];
         if (!answerText?.trim()) return;
-        try{
-            await postAnswer(questionId, answerText);
-            const updatedQuestions = await getProductQuestions(productId);
-            setQnas(updatedQuestions);
-            setAnswers(prev => ({
-                ...prev,
-                [questionId]: ""
-            }));
-        } catch (err){
-            setAlert({
-                statusCode: err?.statusCode || 500,
-                message: err?.message || "Failed to post answer."
-            });
+        try {
+            await postAnswer(questionId, user.userId, answerText);
+            const updated = await getProductQuestions(productId);
+            setQnas(updated.items ?? []);
+            setAnswers(prev => ({ ...prev, [questionId]: "" }));
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post answer." });
         }
     }
-    function renderStars(rating){
-        const rounded = Math.round(rating);
-        return "⭐".repeat(rounded);
+    async function handleCart(questionId) {
+        try {
+            await addToCartApi(productId, quantity);
+            setAlert({ statusCode: 200, message: "Item added to cart" });
+
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post answer." });
+        }
+    }
+    if (loading) return <div className="details-loading">Loading...</div>;
+    if (!product) return <div className="details-loading">Product not found.</div>;
+    const {
+        productName,
+        description,
+        brand,
+        price,
+        productImage,
+        productCondition,
+        stock,
+        averageRating,
+        totalReviews,
+        categoryName,
+        storeId,
+        storeName,
+        attributes = [],
+    } = product;
+
+    const storeMode = user.roles?.includes("StoreOwner") && user?.storeId === storeId;
+    function renderStars(rating) {
+        return "⭐".repeat(Math.round(rating ?? 0));
     }
     return (
+        <>
+            <NavBar user={user} onLogout={logout} />
         <div className="details-container">
-           {alert && (
-                <Alert
-                    statusCode={alert.statusCode}
-                    message={alert.message}
-                    key={Date.now()}
-                />
-            )}
+            {alert && <Alert statusCode={alert.statusCode} message={alert.message} key={Date.now()} />}
             <div className="details-product-row">
                 <div className="details-left">
                     <div className="img-box">
-                        <img
-                            src={
-                                product.ProductImage ||
-                                "https://placehold.co/700x500"
-                            }
-                            alt={product.ProductName}
-                        />
+                        <img src={productImage || defaulProductImage} alt={productName} />
                     </div>
                 </div>
                 <div className="details-right">
                     <div className="info-box">
-                        <h1 className="product-title">
-                            {product.ProductName}
-                        </h1>
+                        <h1 className="product-title">{productName}</h1>
                         <div className="rating-row">
-                            <span>
-                                {renderStars(product.AverageRating)}
-                            </span>
+                            <span>{renderStars(averageRating)}</span>
                             <span className="reviews-count">
-                                {product.AverageRating.toFixed(1)} |{" "}
-                                {product.TotalReviews} reviews
+                                {averageRating?.toFixed(1)} | {totalReviews} reviews
                             </span>
                         </div>
                         <div className="seller-row">
-                            Sold By:
-                            <span className="seller-name">
-                                {" "}
-                               {product.StoreName}
-                            </span>
+                            Sold By: <span className="seller-name">{storeName}</span>
                         </div>
-                        <div className="price">
-                            ${product.Price}
-                        </div>
-                        <p>
-                           {product.description}
-                        </p>
+                        <div className="price">${price}</div>
+                        <p>{description}</p>
                         <div className="product-meta">
                             <div className="meta-item">
-                                <span className="meta-label">
-                                    Condition
-                                </span>
-                                <span>
-                                    {product.ProductCondition}
-                                </span>
+                                <span className="meta-label">Condition</span>
+                                <span>{productCondition}</span>
                             </div>
                             <div className="meta-item">
-                                <span className="meta-label">
-                                    Brand
-                                </span>
-                                <span>
-                                   {product.Brand}
-                                </span>
+                                <span className="meta-label">Brand</span>
+                                <span>{brand}</span>
                             </div>
                             <div className="meta-item">
-                                <span className="meta-label">
-                                    Category
-                                </span>
-                                <span>
-                                   {product.CategoryName}
-                                </span>
+                                <span className="meta-label">Category</span>
+                                <span>{categoryName}</span>
                             </div>
                             <div className="meta-item">
-                                <span className="meta-label">
-                                    Stock
-                                </span>
-                                <span>Available stock: {product.Stock}</span>
+                                <span className="meta-label">Stock</span>
+                                <span>Available: {stock}</span>
                             </div>
-                           {product.Attributes?.map((attr, index) => (
-                                <div
-                                    className="meta-item"
-                                    key={index}
-                                >
-                                    <span className="meta-label">
-                                       {attr.AttributeName}
-                                    </span>
-                                    <span>
-                                       {attr.AttributeValue}
-                                    </span>
+                            {attributes.map((attr, i) => (
+                                <div className="meta-item" key={i}>
+                                    <span className="meta-label">{attr.attributeName ?? attr.AttributeName}</span>
+                                    <span>{attr.attributeValue ?? attr.AttributeValue}</span>
                                 </div>
                             ))}
                         </div>
@@ -191,65 +175,80 @@ export default function ProductDetails(){
                                 className="quantity-input"
                                 type="number"
                                 min="1"
-                                max={product.Stock}
+                                max={stock}
                                 value={quantity}
                                 onChange={(e) => setQuantity(Number(e.target.value))}
                             />
-                            <button className="add-cart-btn">
-                                Add to cart
-                            </button>
+                            <button className="add-cart-btn" onClick={handleCart}>Add to cart</button>
                         </div>
                     </div>
                 </div>
             </div>
+
             <div className="customer-row">
+                {/* Reviews */}
                 <div className="customer-reviews">
                     <h2>Store Reviews</h2>
-                   {reviews.length === 0 && (
-                        <p>No reviews yet.</p>
-                    )}
-                   {reviews.map((review) => (
-                        <div className="review-card" key={review.Id}>
+                    {reviews.length === 0 && <p>No reviews yet.</p>}
+                    {reviews.map((review) => (
+                        <div className="review-card" key={review.id ?? review.Id}>
                             <div className="review-top">
-                                <strong>{review.CustomerUserName}</strong>
-                                <span>{renderStars(review.Rating)}</span>
-                                <span>{review.ReviewDate}</span>
-                                <span>{}</span>
+                                <strong>{review.customerUserName ?? review.CustomerUserName}</strong>
+                                <span>{renderStars(review.rating ?? review.Rating)}</span>
+                                <span>{review.reviewDate ?? review.ReviewDate}</span>
                             </div>
-                            <p>{review.ReviewText}</p>
+                            <p>{review.reviewText ?? review.ReviewText}</p>
                         </div>
                     ))}
+                    <Pagination page={reviewsPage} totalPages={reviewsTotalPages} onPageChange={setReviewsPage} />
                 </div>
+
+                {/* Q&A */}
                 <div className="customer-reviews">
                     <h2>Q&A</h2>
                     <div className="qa-create">
-                        <textarea placeholder="Ask a question..." value={question} onChange={(e) =>setQuestion(e.target.value)}/>
+                        <textarea
+                            placeholder="Ask a question..."
+                            value={question}
+                            onChange={(e) => setQuestion(e.target.value)}
+                        />
                         <button onClick={handleQuestionSubmit}>Post Question</button>
                     </div>
-                    {qnas.length === 0 && (
-                        <p>No questions yet.</p>
-                    )}
+                    {qnas.length === 0 && <p>No questions yet.</p>}
                     {qnas.map((qna) => (
-                        <div className="qa-card" key={qna.Id}>
+                        <div className="qa-card" key={qna.id ?? qna.Id}>
                             <p>
-                                <strong>{qna.CustomerName}:</strong>{" "}{qna.Question}
+                                <strong>{qna.customerName ?? qna.CustomerName}:</strong>{" "}
+                                {qna.question ?? qna.Question}
                             </p>
-                            {qna.Answer ? (
+                            {(qna.answer ?? qna.Answer) ? (
                                 <p className="answer">
-                                    <strong>{product.StoreName}:</strong>{" "}{qna.Answer}
+                                    <strong>{storeName}:</strong>{" "}
+                                    {qna.answer ?? qna.Answer}
                                 </p>
                             ) : (
                                 storeMode && (
                                     <div className="answer-form">
-                                        <textarea placeholder="Write answer..." value={answers[qna.Id] || ""}onChange={(e) =>setAnswers(prev => ({...prev,[qna.Id]:e.target.value}))}/>
-                                        <button onClick={() =>handleAnswerSubmit(qna.Id)}>Post Answer</button>
+                                        <textarea
+                                            placeholder="Write answer..."
+                                            value={answers[qna.id ?? qna.Id] || ""}
+                                            onChange={(e) => setAnswers(prev => ({
+                                                ...prev,
+                                                [qna.id ?? qna.Id]: e.target.value
+                                            }))}
+                                        />
+                                        <button onClick={() => handleAnswerSubmit(qna.id ?? qna.Id)}>
+                                            Post Answer
+                                        </button>
                                     </div>
                                 )
                             )}
                         </div>
                     ))}
+                    <Pagination page={qnasPage} totalPages={qnasTotalPages} onPageChange={setQnasPage} />
                 </div>
             </div>
         </div>
+        </>
     );
 }

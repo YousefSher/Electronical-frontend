@@ -16,10 +16,16 @@ import Chatbot from "../../pages/chatbot/Chatbot.js";
 // ── Teammate's Imports (Incoming) ──
 // import Marketplace from "../../pages/marketplace/marketplace.js";
 // import ListingDetail from "../../pages/marketplace/listing-detail.js";
+// Refurbishment Marketplace
+import Marketplace from "../../pages/marketplace/marketplace.js";
+import ListingDetail from "../../pages/marketplace/listing-detail.js";
+import MarketplaceDashboard from "../../pages/marketplace/dashboard.js";
+import OrderDetail from "../../pages/marketplace/orderDetail.js";
+import ProductDetails from "../../pages/product-details/product-details.js";
 
 // ── Your Imports (Mine) ──
 import StorePage from "../../pages/store-page/store-page.js";
-
+import CartPage from "../../pages/cart-page/cartPage.js";
 import { ActivateMessage } from "../../pages/activation/activateMessage.js";
 import { ActivatePage } from "../../pages/activation/activatePage.js";
 export default function RoutesManager() {
@@ -49,9 +55,17 @@ export default function RoutesManager() {
             <Route path="/store-search" element={<StoreSearch />} />
             <Route path="/store-search/:searchText" element={<StoreSearch />} />
 
-            {/* ── Refurbishment Marketplace (Incoming) ── */}
-            {/* <Route path="/refurbishment-market" element={<Marketplace />} />
-            <Route path="/refurbishment-market/:listingId" element={<ListingDetail />} /> */}
+            {/* ── Refurbishment Marketplace (public) ── */}
+            <Route path="/refurbishment-market" element={<Marketplace />} />
+            <Route path="/refurbishment-market/:listingId" element={<ListingDetail />} />
+
+            {/* ── Marketplace Dashboard (protected) ── */}
+            <Route path="/refurbishment-market/dashboard" element={
+                <ProtectedRoute roles={allRoles}><MarketplaceDashboard /></ProtectedRoute>} />
+
+            {/* ── Order Detail (protected) ── */}
+            <Route path="/refurbishment-market/orders/:orderId" element={
+                <ProtectedRoute roles={allRoles}><OrderDetail /></ProtectedRoute>} />
 
             {/* ── Protected routes ── */}
             <Route path="/" element={
@@ -66,9 +80,12 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={allRoles}><MarketplacePage /></ProtectedRoute>} />
             <Route path="/products/:searchText" element={
                 <ProtectedRoute roles={allRoles}><MarketplacePage /></ProtectedRoute>} />
-
+            <Route path="/product-details/:productId" element={
+                <ProtectedRoute roles={allRoles}><ProductDetails /></ProtectedRoute>} />
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
+            <Route path="/cart" element={
+                <ProtectedRoute roles={allRoles}><CartPage /></ProtectedRoute>} />
 
             <Route path="/chatbot" element={
                 <ProtectedRoute roles={allRoles}><Chatbot /></ProtectedRoute>} />

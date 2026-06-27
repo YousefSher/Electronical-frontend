@@ -14,7 +14,6 @@ export default function ResetPasswordPage() {
     const [loading, setLoading] = useState(false);
     const [done, setDone] = useState(false);
     const [showNew, setShowNew] = useState(false);
-    const [showConfirm, setShowConfirm] = useState(false);
     if (!userId || !token) {
         return (
             <div className="rp-container">

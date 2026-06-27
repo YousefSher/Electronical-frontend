@@ -1,4 +1,5 @@
 import { authStore } from "./app-context-manager/authStore.js";
+import { refreshAccessTokenApi } from "./auth/authAPI.js";
 
 let isRefreshing = false;
 
@@ -13,7 +14,29 @@ export async function fetchNoAuth(url, options = {}) {
     });
     return response;
 }
-
+async function safeJson(response) {
+    try {
+        const text = await response.text();
+        if (!text) return {};
+        try {
+            return JSON.parse(text);
+        } catch {
+            return { message: text };
+        }
+    } catch {
+        return {};
+    }
+}
+export async function handleResult(res, fallback = "Request failed") {
+    const data = await safeJson(res);
+    if (!res.ok || data.isSuccess === false) {
+        const message = data.errors?.[0]?.description || data.message || fallback;
+        const error = new Error(message);
+        error.status = res.status || 500;
+        throw error;
+    }
+    return data.value ?? data;
+}
 export async function authFetch(url, options = {}) {
     const token = authStore.getToken();
     const isFormData = options.body instanceof FormData;
@@ -80,19 +103,7 @@ export async function authFetch(url, options = {}) {
 
         isRefreshing = true;
         try {
-            const refreshRes = await fetch(`${process.env.REACT_APP_API_URL}/api/auth/refresh-token`, {
-                method: "POST",
-                credentials: "include"
-            });
-
-            if (!refreshRes.ok) {
-                console.error("Refresh token failed:", refreshRes.status);
-                authStore.clear();
-                window.location.href = "/login";
-                throw new Error("Session expired");
-            }
-
-            const data = await refreshRes.json();
+            const data = await refreshAccessTokenApi();
             const newToken = data.jwt || data.JWT;
 
             if (!newToken) {
@@ -120,8 +131,6 @@ export async function authFetch(url, options = {}) {
             authStore.clear();
             window.location.href = "/login";
             throw refreshError;
-        } finally {
-            isRefreshing = false;
         }
     }
     return response;
