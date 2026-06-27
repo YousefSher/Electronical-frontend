@@ -169,6 +169,66 @@
     cursor:pointer;
     font-size:0.95rem;
 }
+.review-form button,.question-form button {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.review-form button:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #b5b5b5;
+    color: #6e6e6e;
+}
+
+.review-form button:disabled {
+    opacity: 0.5;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+.review-form textarea,.question-form textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    background: #fff;
+    color: #222;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    box-sizing: border-box;
+}
+
+.review-form textarea::placeholder {
+    color: #9ca3af;
+}
+
+.review-form textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+.review-form-rating select{
+    background: #ffedd2;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 0.9rem;
+    padding: 2px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
 .page-number{
     width:28px;
     height:28px;

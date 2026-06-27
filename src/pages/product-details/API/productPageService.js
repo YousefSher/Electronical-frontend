@@ -3,11 +3,13 @@ import {
     getProductReviewsApi,
     getProductQuestionsApi,
     postQuestionApi,
-    postAnswerApi
+    postAnswerApi,
+    CreateProductReviewApi,
+    EditProductReviewApi,
+    DeleteProductReviewApi,
 } from "./productPageApi";
 
 import { handleResult } from "../../../setup/fetch";
-
 export async function getProductPage(productId) {
     try {
         const res = await getProductPageApi(productId);
