@@ -11,10 +11,12 @@ import Home from "../../pages/home/Home.js";
 import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 import MessagingPage from "../../pages/messaging/messaging.js";
+// Refurbishment Marketplace
+import Marketplace from "../../pages/marketplace/marketplace.js";
+import ListingDetail from "../../pages/marketplace/listing-detail.js";
+import MarketplaceDashboard from "../../pages/marketplace/dashboard.js";
+import OrderDetail from "../../pages/marketplace/orderDetail.js";
 import ProductDetails from "../../pages/product-details/product-details.js";
-// ── Teammate's Imports (Incoming) ──
-// import Marketplace from "../../pages/marketplace/marketplace.js";
-// import ListingDetail from "../../pages/marketplace/listing-detail.js";
 
 // ── Your Imports (Mine) ──
 import StorePage from "../../pages/store-page/store-page.js";
@@ -48,9 +50,17 @@ export default function RoutesManager() {
             <Route path="/store-search" element={<StoreSearch />} />
             <Route path="/store-search/:searchText" element={<StoreSearch />} />
 
-            {/* ── Refurbishment Marketplace (Incoming) ── */}
-            {/* <Route path="/refurbishment-market" element={<Marketplace />} />
-            <Route path="/refurbishment-market/:listingId" element={<ListingDetail />} /> */}
+            {/* ── Refurbishment Marketplace (public) ── */}
+            <Route path="/refurbishment-market" element={<Marketplace />} />
+            <Route path="/refurbishment-market/:listingId" element={<ListingDetail />} />
+
+            {/* ── Marketplace Dashboard (protected) ── */}
+            <Route path="/refurbishment-market/dashboard" element={
+                <ProtectedRoute roles={allRoles}><MarketplaceDashboard /></ProtectedRoute>} />
+
+            {/* ── Order Detail (protected) ── */}
+            <Route path="/refurbishment-market/orders/:orderId" element={
+                <ProtectedRoute roles={allRoles}><OrderDetail /></ProtectedRoute>} />
 
             {/* ── Protected routes ── */}
             <Route path="/" element={

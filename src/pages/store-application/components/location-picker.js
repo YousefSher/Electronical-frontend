@@ -1,5 +1,5 @@
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import "./location-picker.style.css";
@@ -22,19 +22,38 @@ const customIcon = L.icon({
   iconSize: [25, 41],
   iconAnchor: [12, 41],
 });
-export function LocationPicker({ onSave, onClose,timeFields }) {
+export function LocationPicker({ onSave, onClose,timeFields, autoFillAddress = false }) {
 
   const [coords, setCoords] = useState(null);
   const [openingTime, setOpeningTime] = useState("");
   const [closingTime, setClosingTime] = useState("");
   const [address, setAddress] = useState("");
+  
+  // Auto-fill address from coordinates when coords change
+  useEffect(() => {
+    if (coords && autoFillAddress) {
+      // Use reverse geocoding to get address from lat/lon
+      // Using OpenStreetMap Nominatim API
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.display_name) {
+            setAddress(data.display_name);
+          }
+        })
+        .catch(err => {
+          console.error("Failed to reverse geocode:", err);
+        });
+    }
+  }, [coords, autoFillAddress]);
+
   function handleSave() {
 
     if (!coords) {
       alert("Please select a location on the map");
       return;
     }
-    if (!address.trim()) {
+    if (!address.trim() && !autoFillAddress) {
       alert("Please enter an address");
       return;
     }

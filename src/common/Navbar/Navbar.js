@@ -99,7 +99,10 @@ export default function Navbar({ user, onLogout }) {
                     </Link>
                     {user && (
                         <>
-                            <button className="navbar-btn navbar-btn--dark" onClick={onLogout}>
+                            <button className="navbar-btn navbar-btn--dark" onClick={() => {
+                                console.log("Logout button clicked in Navbar");
+                                onLogout();
+                            }}>
                                 Log out
                             </button>
                             <Link to="/profile" className="navbar-btn navbar-btn--dark">

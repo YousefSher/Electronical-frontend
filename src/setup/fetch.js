@@ -1,4 +1,5 @@
 import { authStore } from "./app-context-manager/authStore.js";
+import { refreshAccessTokenApi } from "./auth/authAPI.js";
 
 let isRefreshing = false;
 
@@ -102,19 +103,7 @@ export async function authFetch(url, options = {}) {
 
         isRefreshing = true;
         try {
-            const refreshRes = await fetch(`${process.env.REACT_APP_API_URL}/api/auth/refresh-token`, {
-                method: "POST",
-                credentials: "include"
-            });
-
-            if (!refreshRes.ok) {
-                console.error("Refresh token failed:", refreshRes.status);
-                authStore.clear();
-                window.location.href = "/login";
-                throw new Error("Session expired");
-            }
-
-            const data = await refreshRes.json();
+            const data = await refreshAccessTokenApi();
             const newToken = data.jwt || data.JWT;
 
             if (!newToken) {
@@ -142,8 +131,6 @@ export async function authFetch(url, options = {}) {
             authStore.clear();
             window.location.href = "/login";
             throw refreshError;
-        } finally {
-            isRefreshing = false;
         }
     }
     return response;
