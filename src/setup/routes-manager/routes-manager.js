@@ -11,6 +11,7 @@ import Home from "../../pages/home/Home.js";
 import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 import MessagingPage from "../../pages/messaging/messaging.js";
+import Chatbot from "../../pages/chatbot/Chatbot.js";
 
 // ── Teammate's Imports (Incoming) ──
 // import Marketplace from "../../pages/marketplace/marketplace.js";
@@ -68,6 +69,9 @@ export default function RoutesManager() {
 
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
+
+            <Route path="/chatbot" element={
+                <ProtectedRoute roles={allRoles}><Chatbot /></ProtectedRoute>} />
 
             {/* Messaging: DM conversations + notifications in one page */}
             <Route path="/messaging" element={
