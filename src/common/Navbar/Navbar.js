@@ -124,8 +124,8 @@ export default function Navbar({ user, onLogout }) {
                 </Link>
                 {user && (
                     <>
-                        <Link to="/messaging/chatbot" className="navbar-pill">
-                            <span>#</span> Chat bot
+                        <Link to="/chatbot" className="navbar-pill">
+                            <span>#</span> Tech Assistant
                         </Link>
                         <Link to="/discussions" className="navbar-pill">
                             <span>#</span> Discussions
