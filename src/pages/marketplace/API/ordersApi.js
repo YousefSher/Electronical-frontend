@@ -1,58 +1,5 @@
 import { authFetch } from "../../../setup/fetch.js";
-
-async function handleApiError(response, defaultMessage) {
-    let errorMessage = defaultMessage;
-    try {
-        const text = await response.text();
-        console.log("Raw error response:", text);
-        if (!text) return errorMessage;
-
-        const errorData = JSON.parse(text);
-        console.log("Parsed error data:", errorData);
-
-        // Handle array of errors: [{"description":"...","type":0}]
-        if (Array.isArray(errorData) && errorData.length > 0 && errorData[0].description) {
-            errorMessage = errorData.map(e => e.description).join(", ");
-        }
-        // Handle {"message": "..."} or {"error": "..."}
-        else if (errorData.message) {
-            errorMessage = errorData.message;
-        } else if (errorData.error) {
-            errorMessage = errorData.error;
-        } else if (errorData.title) {
-            errorMessage = errorData.title;
-        }
-        // Handle validation errors: {"errors": {"Field": ["Msg"]}}
-        else if (errorData.errors && typeof errorData.errors === "object") {
-            const msgs = [];
-            for (const key in errorData.errors) {
-                if (Array.isArray(errorData.errors[key])) {
-                    msgs.push(...errorData.errors[key]);
-                }
-            }
-            if (msgs.length > 0) errorMessage = msgs.join(", ");
-        }
-        // Handle validation errors directly in root: {"FieldName": ["Msg"]}
-        else if (typeof errorData === "object" && !Array.isArray(errorData)) {
-            const msgs = [];
-            for (const key in errorData) {
-                if (Array.isArray(errorData[key]) && errorData[key].length > 0) {
-                    msgs.push(`${key}: ${errorData[key].join(", ")}`);
-                }
-            }
-            if (msgs.length > 0) errorMessage = msgs.join("; ");
-        }
-        // Fallback: try to stringify the whole error
-        else {
-            errorMessage = JSON.stringify(errorData);
-        }
-    } catch (e) {
-        console.error("Failed to parse error:", e);
-        errorMessage = response.statusText || defaultMessage;
-    }
-    console.log("Final error message:", errorMessage);
-    return errorMessage;
-}
+import { handleApiResponse } from "../../../setup/api-helpers.js";
 
 export async function getMyOrders(state = null) {
     const queryParams = new URLSearchParams();
@@ -65,13 +12,10 @@ export async function getMyOrders(state = null) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to fetch orders");
-        throw new Error(errorMessage);
-    }
-    
-    const data = await response.json();
-    return data.data || data;
+    let data = await handleApiResponse(response, "Failed to fetch orders");
+    data = data?.data || data;
+    if (Array.isArray(data)) return data;
+    return data?.$values || data?.items || data?.orders || [];
 }
 
 export async function getStoreOrders(state = null) {
@@ -85,13 +29,10 @@ export async function getStoreOrders(state = null) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to fetch store orders");
-        throw new Error(errorMessage);
-    }
-    
-    const data = await response.json();
-    return data.data || data;
+    let data = await handleApiResponse(response, "Failed to fetch store orders");
+    data = data?.data || data;
+    if (Array.isArray(data)) return data;
+    return data?.$values || data?.items || data?.orders || [];
 }
 
 export async function getOrderById(orderId) {
@@ -102,13 +43,8 @@ export async function getOrderById(orderId) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Order not found");
-        throw new Error(errorMessage);
-    }
-    
-    const data = await response.json();
-    return data.data || data;
+    const data = await handleApiResponse(response, "Order not found");
+    return data?.data || data;
 }
 
 export async function customerConfirmOrder(orderId, data) {
@@ -129,12 +65,7 @@ export async function customerConfirmOrder(orderId, data) {
     
     console.log("Response status:", response.status);
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to confirm order");
-        throw new Error(errorMessage);
-    }
-    
-    const result = await response.json();
+    const result = await handleApiResponse(response, "Failed to confirm order");
     return result.data || result;
 }
 
@@ -153,12 +84,7 @@ export async function storeOwnerSubmitInfo(orderId, data) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to submit store owner info");
-        throw new Error(errorMessage);
-    }
-    
-    const result = await response.json();
+    const result = await handleApiResponse(response, "Failed to submit store owner info");
     return result.data || result;
 }
 
@@ -173,12 +99,7 @@ export async function storeOwnerConfirmOrder(orderId) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to confirm order");
-        throw new Error(errorMessage);
-    }
-    
-    const result = await response.json();
+    const result = await handleApiResponse(response, "Failed to confirm order");
     return result.data || result;
 }
 
@@ -193,12 +114,7 @@ export async function approveInspection(orderId) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to approve inspection");
-        throw new Error(errorMessage);
-    }
-    
-    const result = await response.json();
+    const result = await handleApiResponse(response, "Failed to approve inspection");
     return result.data || result;
 }
 
@@ -214,12 +130,7 @@ export async function rejectInspection(orderId, rejectionReason) {
         }
     );
     
-    if (!response.ok) {
-        const errorMessage = await handleApiError(response, "Failed to reject inspection");
-        throw new Error(errorMessage);
-    }
-    
-    const result = await response.json();
+    const result = await handleApiResponse(response, "Failed to reject inspection");
     return result.data || result;
 }
 
@@ -234,18 +145,7 @@ export async function cancelOrder(orderId) {
         }
     );
     
-    if (!response.ok) {
-        let errorMessage = "Failed to cancel order";
-        try {
-            const error = await response.json();
-            errorMessage = error.message || errorMessage;
-        } catch (e) {
-            errorMessage = response.statusText || errorMessage;
-        }
-        throw new Error(errorMessage);
-    }
-    
-    const result = await response.json();
+    const result = await handleApiResponse(response, "Failed to cancel order");
     return result.data || result;
 }
 
@@ -256,9 +156,6 @@ export async function getStoreLocations(storeId) {
             method: "GET",
         }
     );
-    if (!response.ok) {
-        throw new Error("Failed to fetch store locations");
-    }
-    const data = await response.json();
-    return data.data || data;
+    const data = await handleApiResponse(response, "Failed to fetch store locations");
+    return data?.data || data;
 }

@@ -1,28 +1,94 @@
 import { useState, useEffect } from "react";
 import "./cartPage.css";
-import { getCart, updateItemQuantity, clearCart as clearCartApi } from "./API/cartPageService";
+import { getCart, updateItemQuantity, clearCart as clearCartApi, checkout } from "./API/cartPageService";
 import CartItem from "./cartItem";
 import Alert from "../../common/alert/Alert";
 import NavBar from "../../common/Navbar/Navbar.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
+import { GetUserAddressesApi, GetPhoneNumberApi } from "../profile/profileApi/profileApi";
+
+async function safeJson(response) {
+    const text = await response.text();
+
+    if (!text || text.trim() === "") return null;
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return text;
+    }
+}
+
 export default function CartPage() {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [placingOrder, setPlacingOrder] = useState(false);
     const [alertData, setAlertData] = useState(null);
+    const [addresses, setAddresses] = useState([]);
+    const [selectedAddressId, setSelectedAddressId] = useState("");
+    const [checkoutForm, setCheckoutForm] = useState({
+        latitude: "",
+        longitude: "",
+        phoneNumber: "",
+        paymentMethod: "CashOnDelivery"
+    });
     const {user, logout} = useAuth();
     useEffect(() => {
-        async function fetchCart() {
+        async function fetchData() {
             setLoading(true);
             try {
-                const cartItems = await getCart();
-                setItems(cartItems.items?? []);
+                const [cartItems, phoneNumberRaw, addressesRaw] = await Promise.all([
+                    getCart(),
+                    safeJson(await GetPhoneNumberApi()),
+                    safeJson(await GetUserAddressesApi())
+                ]);
+                console.log("phoneNumberRaw:", phoneNumberRaw);
+                console.log("addressesRaw:", addressesRaw);
+                setItems(cartItems.items ?? []);
+                
+                // Process phone number
+                let userPhone = "";
+                console.log("Processing phoneNumberRaw:", phoneNumberRaw);
+                if (typeof phoneNumberRaw === "string") {
+                    userPhone = phoneNumberRaw;
+                } else if (phoneNumberRaw) {
+                    userPhone = phoneNumberRaw.phoneNumber || phoneNumberRaw.value || phoneNumberRaw.PhoneNumber || "";
+                }
+                console.log("userPhone:", userPhone);
+                setCheckoutForm(prev => ({
+                    ...prev,
+                    phoneNumber: userPhone
+                }));
+                
+                // Process addresses
+                let userAddresses = [];
+                if (Array.isArray(addressesRaw)) {
+                    userAddresses = addressesRaw;
+                } else if (addressesRaw?.$values) {
+                    userAddresses = addressesRaw.$values;
+                } else if (addressesRaw?.value) {
+                    userAddresses = addressesRaw.value;
+                }
+                console.log("userAddresses:", userAddresses);
+                setAddresses(userAddresses);
+                
+                if (userAddresses.length > 0) {
+                    const defaultAddress = userAddresses.find(addr => addr.isDefault);
+                    const initialAddress = defaultAddress || userAddresses[0];
+                    setSelectedAddressId(initialAddress.id);
+                    setCheckoutForm(prev => ({
+                        ...prev,
+                        latitude: initialAddress.latitude,
+                        longitude: initialAddress.longitude
+                    }));
+                }
             } catch (error) {
-                setAlertData({ message: error.message || "Error fetching cart", statusCode: error.status || 500, id: Date.now() });
+                setAlertData({ message: error.message || "Error fetching data", statusCode: error.status || 500, id: Date.now() });
             } finally {
                 setLoading(false);
             }
         }
-        fetchCart();
+        fetchData();
     }, []);
 
     async function updateQuantity(id, diff) {
@@ -36,7 +102,8 @@ export default function CartPage() {
                     item.productDto.id === id
                         ? {
                             ...item,
-                            quantity: Math.max(1, item.quantity + diff)
+                            quantity: Math.max(1, item.quantity + diff),
+                            subTotal: item.unitPrice * Math.max(1, item.quantity + diff)
                         }
                         : item
                 )
@@ -71,6 +138,50 @@ export default function CartPage() {
             setAlertData({ message: "Cart cleared", statusCode: 200, id: Date.now() });
         } catch (error) {
             setAlertData({ message: error.message || "Error clearing cart", statusCode: error.status || 500, id: Date.now() });
+        }
+    }
+    function handleAddressChange(addressId) {
+        setSelectedAddressId(addressId);
+        const selectedAddress = addresses.find(addr => addr.id === addressId);
+        if (selectedAddress) {
+            setCheckoutForm(prev => ({
+                ...prev,
+                latitude: selectedAddress.latitude,
+                longitude: selectedAddress.longitude
+            }));
+        }
+    }
+    async function handlePlaceOrder() {
+        if (!checkoutForm.latitude || !checkoutForm.longitude || !checkoutForm.phoneNumber) {
+            setAlertData({
+                message: "Please fill in all fields",
+                statusCode: 400,
+                id: Date.now()
+            });
+            return;
+        }
+        setPlacingOrder(true);
+        try {
+            const result = await checkout({
+                latitude: parseFloat(checkoutForm.latitude),
+                longitude: parseFloat(checkoutForm.longitude),
+                phoneNumber: checkoutForm.phoneNumber,
+                paymentMethod: checkoutForm.paymentMethod
+            });
+            setItems([]);
+            setAlertData({
+                message: "Order placed successfully!",
+                statusCode: 200,
+                id: Date.now()
+            });
+        } catch (error) {
+            setAlertData({
+                message: error.message || "Error placing order",
+                statusCode: error.status || 500,
+                id: Date.now()
+            });
+        } finally {
+            setPlacingOrder(false);
         }
     }
     const total = items.reduce(
@@ -112,19 +223,64 @@ export default function CartPage() {
                                 />
                             ))}
                         </div>
+                        <div className="checkout-form">
+                            <h3 className="checkout-title">Checkout Details</h3>
+                            {addresses.length > 0 ? (
+                                <div className="form-group">
+                                    <label htmlFor="address">Delivery Address</label>
+                                    <select
+                                        id="address"
+                                        value={selectedAddressId}
+                                        onChange={(e) => handleAddressChange(e.target.value)}
+                                        className="form-input"
+                                    >
+                                        {addresses.map(addr => (
+                                            <option key={addr.id} value={addr.id}>
+                                                {addr.fullAddress} {addr.isDefault ? "(Default)" : ""}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            ) : (
+                                <div className="form-group">
+                                    <label style={{ color: "#e65100" }}>No saved addresses found. Please add an address in your profile first.</label>
+                                </div>
+                            )}
+                            <div className="form-group">
+                                <label htmlFor="phoneNumber">Phone Number</label>
+                                <input
+                                    type="tel"
+                                    id="phoneNumber"
+                                    value={checkoutForm.phoneNumber}
+                                    onChange={(e) => setCheckoutForm(prev => ({ ...prev, phoneNumber: e.target.value }))}
+                                    placeholder="Enter phone number"
+                                    className="form-input"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="paymentMethod">Payment Method</label>
+                                <select
+                                    id="paymentMethod"
+                                    value={checkoutForm.paymentMethod}
+                                    onChange={(e) => setCheckoutForm(prev => ({ ...prev, paymentMethod: e.target.value }))}
+                                    className="form-input"
+                                >
+                                    <option value="CashOnDelivery">Cash on Delivery</option>
+                                    <option value="OnlinePayment">Online Payment</option>
+                                </select>
+                            </div>
+                        </div>
                         <div className="cart-footer">
                             <div className="cart-total-row">
                                 <span className="cart-total-label">Total:</span>
-                                <span className="cart-total-value">${total.toFixed(2)}</span>
+                                <span className="cart-total-value">EGP {total.toFixed(2)}</span>
                             </div>
                             <button
-                                className={`cart-order-btn${loading ? " cart-order-btn--loading" : ""}`}
-                                disabled={loading}
-                                onClick={() => {
-                                    console.log("Place order");
-                                }}
+                                className={`cart-order-btn${placingOrder ? " cart-order-btn--loading" : ""}`}
+                                disabled={placingOrder}
+                                onClick={handlePlaceOrder}
                             >
-                                {loading ? "Placing Order..." : "Make Order"}
+                                {placingOrder ? "Placing Order..." : "Make Order"}
                             </button>
                         </div>
                     </>

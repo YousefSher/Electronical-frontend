@@ -319,10 +319,12 @@ export default function StorePage() {
                                         📋 Refund Policy
                                     </button>
                                 )}
-                                {/* Message Store */}
-                                <Link to="/messaging" className="sp-action-btn">
-                                    💬 Message Store
-                                </Link>
+                                {/* Message Store — only if not owner */}
+                                {!isOwner && (
+                                    <Link to={`/messaging?with=${store.ownerUserId}&storeName=${encodeURIComponent(store.name)}&storeLogo=${encodeURIComponent(store.logoUrl || "")}`} className="sp-action-btn">
+                                        💬 Message Store
+                                    </Link>
+                                )}
                                 {/* Store Forum — hidden (route commented out) */}
                             </div>
                         </div>
@@ -398,7 +400,7 @@ export default function StorePage() {
                                                                     {p.ProductCondition || p.productCondition}
                                                                 </span>
                                                             </td>
-                                                            <td style={{ padding: "12px 16px", fontWeight: "bold", color: "#10b981" }}>${p.Price || p.price}</td>
+                                                            <td style={{ padding: "12px 16px", fontWeight: "bold", color: "#10b981" }}>EGP {p.Price || p.price}</td>
                                                             <td style={{ padding: "12px 16px" }}>
                                                                 <span style={{ color: (p.Stock || p.stock) > 0 ? "#334155" : "#ef4444", fontWeight: (p.Stock || p.stock) > 0 ? "normal" : "bold" }}>
                                                                     {p.Stock || p.stock}
@@ -426,6 +428,8 @@ export default function StorePage() {
                             </div>
                         </div>
                     )}
+
+
 
                     {/* All Products (Public View) */}
                     {viewMode === "public" && (

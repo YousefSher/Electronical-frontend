@@ -126,6 +126,7 @@ export default function ProductDetails() {
                             <img src={productImage || defaulProductImage} alt={productName} />
                         </div>
                     </div>
+<<<<<<< HEAD
                     <div className="details-right">
                         <div className="info-box">
                             <h1 className="product-title">{productName}</h1>
@@ -134,6 +135,27 @@ export default function ProductDetails() {
                                 <span className="reviews-count">
                                     {averageRating?.toFixed(1)} | {totalReviews} reviews
                                 </span>
+=======
+                </div>
+                <div className="details-right">
+                    <div className="info-box">
+                        <h1 className="product-title">{productName}</h1>
+                        <div className="rating-row">
+                            <span>{renderStars(averageRating)}</span>
+                            <span className="reviews-count">
+                                {averageRating?.toFixed(1)} | {totalReviews} reviews
+                            </span>
+                        </div>
+                        <div className="seller-row">
+                            Sold By: <span className="seller-name">{storeName}</span>
+                        </div>
+                        <div className="price">EGP {price}</div>
+                        <p>{description}</p>
+                        <div className="product-meta">
+                            <div className="meta-item">
+                                <span className="meta-label">Condition</span>
+                                <span>{productCondition}</span>
+>>>>>>> 77bd9a9d0eab9d31c8c839715d11ac55bb33d4d1
                             </div>
                             <div className="seller-row">
                                 Sold By: <span className="seller-name">{storeName}</span>

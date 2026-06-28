@@ -11,16 +11,24 @@ import Home from "../../pages/home/Home.js";
 import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 import MessagingPage from "../../pages/messaging/messaging.js";
+import Chatbot from "../../pages/chatbot/Chatbot.js";
+
+// ── Teammate's Imports (Incoming) ──
+// import Marketplace from "../../pages/marketplace/marketplace.js";
+// import ListingDetail from "../../pages/marketplace/listing-detail.js";
 // Refurbishment Marketplace
 import Marketplace from "../../pages/marketplace/marketplace.js";
 import ListingDetail from "../../pages/marketplace/listing-detail.js";
 import MarketplaceDashboard from "../../pages/marketplace/dashboard.js";
-import OrderDetail from "../../pages/marketplace/orderDetail.js";
+import MarketplaceOrderDetail from "../../pages/marketplace/orderDetail.js";
 import ProductDetails from "../../pages/product-details/product-details.js";
 
 // ── Your Imports (Mine) ──
 import StorePage from "../../pages/store-page/store-page.js";
 import CartPage from "../../pages/cart-page/cartPage.js";
+import MyOrders from "../../pages/my-orders/MyOrders.js";
+import OrderDetail from "../../pages/order-detail/OrderDetail.js";
+import StoreOrders from "../../pages/store-orders/StoreOrders.js";
 import { ActivateMessage } from "../../pages/activation/activateMessage.js";
 import { ActivatePage } from "../../pages/activation/activatePage.js";
 export default function RoutesManager() {
@@ -61,7 +69,7 @@ export default function RoutesManager() {
 
             {/* ── Order Detail (protected) ── */}
             <Route path="/refurbishment-market/orders/:orderId" element={
-                <ProtectedRoute roles={allRoles}><OrderDetail /></ProtectedRoute>} />
+                <ProtectedRoute roles={allRoles}><MarketplaceOrderDetail /></ProtectedRoute>} />
 
             {/* ── Protected routes ── */}
             <Route path="/" element={
@@ -82,6 +90,15 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
             <Route path="/cart" element={
                 <ProtectedRoute roles={allRoles}><CartPage /></ProtectedRoute>} />
+            <Route path="/orders" element={
+                <ProtectedRoute roles={allRoles}><MyOrders /></ProtectedRoute>} />
+            <Route path="/orders/:orderId" element={
+                <ProtectedRoute roles={allRoles}><OrderDetail /></ProtectedRoute>} />
+            <Route path="/store-orders" element={
+                <ProtectedRoute roles={[Roles.StoreOwner, Roles.SuperAdmin]}><StoreOrders /></ProtectedRoute>} />
+
+            <Route path="/chatbot" element={
+                <ProtectedRoute roles={allRoles}><Chatbot /></ProtectedRoute>} />
 
             {/* Messaging: DM conversations + notifications in one page */}
             <Route path="/messaging" element={

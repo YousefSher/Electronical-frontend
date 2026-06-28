@@ -11,6 +11,10 @@ export function getStorePageApi(storeId) {
     return fetchNoAuth(`${BROWSE_URL}/storepage?StoreId=${encodeURIComponent(storeId)}`);
 }
 
+export function getStoreLocationsApi(storeId) {
+    return fetchNoAuth(`${BROWSE_URL}/storelocations/${encodeURIComponent(storeId)}`);
+}
+
 export function getStoreReviewsApi(storeId, pageSize = 10, cursorDate = null, cursorId = null) {
     const params = new URLSearchParams({ StoreId: storeId, PageSize: pageSize });
     if (cursorDate) params.append("CursorDate", cursorDate);

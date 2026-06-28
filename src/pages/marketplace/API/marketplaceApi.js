@@ -1,6 +1,7 @@
 import { authFetch, fetchNoAuth } from "../../../setup/fetch.js";
 
 const BROWSE_API_URL = process.env.REACT_APP_API_URL + "/api/marketplace/browse";
+const DASHBOARD_API_URL = process.env.REACT_APP_API_URL + "/api/marketplace/dashboard";
 const BIDDING_API_URL = process.env.REACT_APP_API_URL + "/api/marketplace/bidding";
 
 // Search/browse listings (public access)
@@ -16,9 +17,46 @@ export async function GetListingPageApi(listingId) {
 
 // Create listing (requires authentication)
 export async function CreateListingApi(request) {
+    const formData = new FormData();
+    if (request.productName) formData.append("ProductName", request.productName);
+    if (request.description) formData.append("Description", request.description);
+    if (request.productCondition) formData.append("ProductCondition", request.productCondition);
+    if (request.primaryImage) formData.append("PrimaryImage", request.primaryImage);
+    if (request.images && request.images.length > 0) {
+        request.images.forEach((image) => {
+            formData.append("Images", image);
+        });
+    }
     return authFetch(`${BROWSE_API_URL}/listings`, {
         method: "POST",
-        body: JSON.stringify(request),
+        body: formData,
+    });
+}
+
+// Update listing (requires authentication)
+export async function UpdateListingApi(listingId, request) {
+    const formData = new FormData();
+    if (request.productName !== undefined) formData.append("ProductName", request.productName);
+    if (request.description !== undefined) formData.append("Description", request.description);
+    if (request.productCondition !== undefined) formData.append("ProductCondition", request.productCondition);
+    if (request.primaryImage !== undefined && request.primaryImage !== null) {
+        formData.append("PrimaryImage", request.primaryImage);
+    }
+    if (request.images !== undefined && request.images.length > 0) {
+        request.images.forEach((image) => {
+            formData.append("Images", image);
+        });
+    }
+    return authFetch(`${DASHBOARD_API_URL}/my-listings/${listingId}`, {
+        method: "PATCH",
+        body: formData,
+    });
+}
+
+// Delete listing (requires authentication)
+export async function DeleteListingApi(listingId) {
+    return authFetch(`${DASHBOARD_API_URL}/my-listings/${listingId}`, {
+        method: "DELETE",
     });
 }
 

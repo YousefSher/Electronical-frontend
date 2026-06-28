@@ -299,8 +299,8 @@ export default function ProfilePage() {
                             My Orders
                         </button>
                         {(user?.role === "StoreOwner" || user?.role === "SuperAdmin") && (
-                            <button className="btn-ghost" onClick={() => navigate("/marketplace/orders")}>
-                                Marketplace Orders
+                            <button className="btn-ghost" onClick={() => navigate("/store-orders")}>
+                                Store Orders
                             </button>
                         )}
                     </>
