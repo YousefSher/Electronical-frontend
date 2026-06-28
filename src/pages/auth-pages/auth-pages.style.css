@@ -18,7 +18,6 @@
     padding:60px;
 }
 .login-tabs{
-    position:absolute;
     top:30px;
     left:60px;
     font-size:18px;
@@ -90,10 +89,10 @@
     justify-content:center;
     align-items:center;
     background:white;
+    overflow: hidden;
 }
 .login-right img{
     width:100%;
-    margin-top: 0;
 }
 @media (max-width: 900px){
     .login-right{

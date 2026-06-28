@@ -146,10 +146,10 @@ export default function ProfilePage() {
         <div className="profile-container">
             <div className="profile-header">
                 <div className="profile-avatar">
-                    {form.fullName?.charAt(0).toUpperCase() || "?"}
+                    {form.username?.charAt(0).toUpperCase() || "?"}
                 </div>
                 <div className="profile-header-info">
-                    <h2>{form.fullName}</h2>
+                    <h2>{form.username}</h2>
                     <span className={`role-badge role-${user?.role?.toLowerCase()}`}>
                         {user?.role}
                     </span>

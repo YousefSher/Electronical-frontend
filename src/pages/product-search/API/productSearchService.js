@@ -18,7 +18,6 @@ function getBrands(products) {
 
 export async function searchProducts(params) {
     try {
-        console.log(params);
         const res = await BrowseProductsApi(params);
 
         if (!res.ok) {
@@ -49,7 +48,6 @@ export async function getCategoryAndSubcategoriesList() {
             throw new Error("Failed to fetch categories");
         }
         const categories = await response.json();
-        console.log(categories);
         return categories ?? [];
     } catch (error) {
         throw {

@@ -35,29 +35,6 @@ export async function registerApi(params) {
     }
     return data;
 }
-export async function StoreOwnerApplicationApi(params) {
-    const res = await fetch(`${API_URL}/register/store-owner`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            UserId: params.UserId,
-            StoreName: params.StoreName,
-            OwnerName: params.OwnerName,
-            OwnerNationalID: params.OwnerNationalID,
-            TRN: params.TRN,
-            Specialty: params.Specialty,
-            RefundPolicy: params.RefundPolicy,
-            Locations: params.Locations
-        }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-        const error = new Error(JSON.stringify(data));
-        error.status = res.status;
-        throw error;
-    }
-    return data;
-}
 
 export async function refreshAccessTokenApi() {
     // If already refreshing, return the existing promise
@@ -134,9 +111,7 @@ export async function logoutApi() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
     });
-    console.log("Logout API response status:", response.status);
     const text = await response.text();
-    console.log("Logout API response:", text);
     if (!response.ok) {
         console.error("Logout API failed:", response.status, text);
     }

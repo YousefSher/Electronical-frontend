@@ -6,6 +6,7 @@ import authImage from "./../../assets/images/login_back.png";
 import { login, register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
+import NavBar from "../../common/Navbar/Navbar.js";
 export default function Auth() {
     const location = useLocation();
     const { setUserData, setToken, user } = useAuth();
@@ -14,7 +15,9 @@ export default function Auth() {
     const [alertData, setAlertData] = useState(null);
     const [form, setForm] = useState({
         role: "Customer",
-        fullName: "",
+        first: "",
+        middle: "",
+        last: "",
         email: "",
         username: "",
         password: ""
@@ -29,12 +32,15 @@ export default function Auth() {
         }
     }, []);
     function resetForm() {
-        setForm({ role: "Customer", fullName: "", email: "", username: "", password: "" });
+        setForm({ role: "Customer", first: "",middle: "",last: "", email: "", username: "", password: "" });
     }
     function updateField(e) {
         setForm({ ...form, [e.target.name]: e.target.value });
     }
-
+    function updateNameField(e) {
+        const cleaned = e.target.value.replace(/[0-9]/g, "");
+        setForm(prev => ({ ...prev, [e.target.name]: cleaned }));
+    }
     async function handleSubmit(e) {
         e.preventDefault();
         try {
@@ -45,16 +51,17 @@ export default function Auth() {
                     role: responseData.role || form.role,
                     email: responseData.email,
                     username: responseData.username,
-                    fullName: responseData.fullName,
+                    fullName: responseData.first +' '+responseData.middle+' '+responseData.last,
                     storeId: responseData.storeId
                 };
 
                 setUserData(mappedUser);
                 setToken(responseData.jwt);
-                navigate(`/profile`);
+                navigate(`/home`);
                 resetForm();
             } else if (mode === "signup" && form.role === "StoreOwner") {
-                let registeredUser = await register(form.fullName, form.email, form.username, form.password, form.role);
+                const fullName = `${form.first ?? ""} ${form.middle ?? ""} ${form.last ?? ""}`.trim();
+                await register(fullName, form.email, form.username, form.password, form.role);
                 const responseData = await login(form.email, form.password);
 
                 const mappedUser = {
@@ -62,7 +69,7 @@ export default function Auth() {
                     role: responseData.role || form.role,
                     email: responseData.email,
                     username: responseData.username,
-                    fullName: responseData.fullName,
+                    fullName: responseData.first +' '+responseData.middle+' '+responseData.last,
                     storeId: responseData.storeId
                 };
 
@@ -70,9 +77,10 @@ export default function Auth() {
                 setToken(responseData.jwt);
                 setAlertData({ message: "Account created! Redirecting to store application...", statusCode: 200, id: Date.now() });
                 resetForm();
-                setTimeout(() => navigate("/application-step"), 1000);
+                setTimeout(() => navigate("/store/application-step2"), 1000);
             } else if (mode === "signup" && form.role === "Customer") {
-                await register(form.fullName, form.email, form.username, form.password, form.role);
+                const fullName = `${form.first ?? ""} ${form.middle ?? ""} ${form.last ?? ""}`.trim();
+                await register(fullName, form.email, form.username, form.password, form.role);
                 setAlertData({ message: "Registration successful! Please check your email.", statusCode: 200, id: Date.now() });
                 setMode("login");
                 resetForm();
@@ -83,6 +91,8 @@ export default function Auth() {
         }
     }
     return (
+        <>
+        <NavBar/>
         <div className="login-container">
             <div className="login-left">
                 <div className="login-tabs">
@@ -114,7 +124,7 @@ export default function Auth() {
                     <form onSubmit={handleSubmit}>
                         {mode === "signup" && (
                             <>
-                                <label>Role</label>
+                                <label>* Role</label>
                                 <select
                                     required
                                     name="role"
@@ -123,51 +133,75 @@ export default function Auth() {
                                     <option value="Customer">Customer</option>
                                     <option value="StoreOwner">Store Owner</option>
                                 </select>
-                                <label>Full name</label>
+                                <label>* Full name</label>
                                 <input
-                                    required
-                                    name="fullName"
-                                    value={form.fullName}
-                                    placeholder="Full name"
-                                    onChange={updateField}
+                                    name="first"
+                                    type="text"
+                                    placeholder="First Name"
+                                    value={form.first ?? ""}
+                                    onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
+                                    onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
+                                    onChange={updateNameField}
                                 />
-                                <label>Email Address</label>
+                                <input
+                                    name="middle"
+                                    type="text"
+                                    placeholder="Middle Name"
+                                    value={form.middle ?? ""}
+                                    onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
+                                    onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
+                                    onChange={updateNameField}
+                                />
+                                <input
+                                    name="last"
+                                    type="text"
+                                    placeholder="Last Name"
+                                    value={form.last ?? ""}
+                                    onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
+                                    onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
+                                    onChange={updateNameField}
+                                />
+                                <label>* Email Address</label>
                                 <input
                                     required
                                     type="email"
                                     name="email"
                                     placeholder="Email Address"
+                                    maxLength={256}
                                     value={form.email}
                                     onChange={updateField}
                                 />
-                                <label>Username</label>
+                                <label>* Username</label>
                                 <input
                                     required
                                     name="username"
                                     placeholder="Username"
                                     value={form.username}
                                     onChange={updateField}
+                                    maxLength={20}
                                 />
                             </>
                         )}
                         {mode === "login" && (
                             <>
-                                <label>Username or Email</label>
+                                <label >* Username or Email</label>
                                 <input
                                     name="email"
                                     value={form.email}
                                     placeholder="Enter your username or email"
                                     onChange={updateField}
+                                    maxLength="256"
                                 />
                             </>
                         )}
-                        <label>Password</label>
+                        <label>* Password</label>
                         <input
                             type="password"
                             name="password"
                             value={form.password}
                             placeholder="Password"
                             onChange={updateField}
+                            maxLength="100"
                         />
                         <button type="submit">
                             {mode === "login" ? "Login" : "Join"}
@@ -183,6 +217,6 @@ export default function Auth() {
             <div className="login-right">
                 <img src={authImage} alt="auth illustration" />
             </div>
-        </div>
+        </div></>
     );
 }

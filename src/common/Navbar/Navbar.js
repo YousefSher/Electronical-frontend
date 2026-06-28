@@ -18,7 +18,6 @@ export default function Navbar({ user, onLogout }) {
     const [itemSearch, setItemSearch] = useState("");
     const [hasUnread, setHasUnread] = useState(false);
     const navigate = useNavigate();
-    console.log("MY USER OBJECT IS:", user);
 
     useEffect(() => {
         async function checkUnreadStatus() {
@@ -100,7 +99,6 @@ export default function Navbar({ user, onLogout }) {
                     {user && (
                         <>
                             <button className="navbar-btn navbar-btn--dark" onClick={() => {
-                                console.log("Logout button clicked in Navbar");
                                 onLogout();
                             }}>
                                 Log out

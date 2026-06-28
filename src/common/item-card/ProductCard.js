@@ -26,8 +26,6 @@ export default function ProductCard({ product, onAddToCart = null, trustScore = 
             handleAlert("Added successfully",200)
 
         } catch (err) {
-            if(err)
-            console.log(err)
             handleAlert(err.message??"Failed to add to cart",err.status??500)
         }
     }

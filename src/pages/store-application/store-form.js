@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { LocationPicker } from "./components/location-picker.js";
 import logo from "../../assets/brand/logo.png";
 import { useNavigate } from "react-router-dom";
-import { StoreOwnerApplication } from "../../setup/auth/authService.js";
+import { storeOwnerApplication } from "./API/storeApplicationSerice.js";
 import Alert from "../../common/alert/Alert.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import "./store-form.style.css";
@@ -56,9 +56,10 @@ export default function StoreApplicationStep2(){
                 latitude: loc.latitude,
                 longitude: loc.longitude,
                 openingTime: loc.openingTime.length === 5 ? loc.openingTime + ":00" : loc.openingTime,
-                closingTime: loc.closingTime.length === 5 ? loc.closingTime + ":00" : loc.closingTime
+                closingTime: loc.closingTime.length === 5 ? loc.closingTime + ":00" : loc.closingTime,
+                fullAddress:loc.fullAddress
             }));
-            await StoreOwnerApplication(
+            await storeOwnerApplication(
                 user.userId,
                 form.storeName,
                 form.ownerName,
@@ -94,13 +95,31 @@ export default function StoreApplicationStep2(){
 
             <div className="form-header">
                 <img src={logo} alt="logo"/>
-                <p>Fill up the Store application form to become a partner!</p>
+                <p>Fill up the Store application form to become a partner!</p><br/>
             </div>
-
             <form className="store-form" onSubmit={handleSubmit}>
+                <style>{`
+                    input::-webkit-outer-spin-button,
+                    input::-webkit-inner-spin-button {
+                    -webkit-appearance: none;
+                    margin: 0;
+                    }
+                    input[type=number] {
+                    -moz-appearance: textfield;
+                    }
+                `}</style>
+                <small style={{ color: 'gray' }}>
+                    Application will be sent to the review team for a manual review.<br/>
+                    Until it is formally approved, Your account will not be granted the store owner permissions.<br/>
+                    If it is accepted, your account creation will be finalized with full store owner permissions;
+                    <br/>if it is rejected, the application will be canceled and the account only have customer permissions.
+                    You will receive an email notification detailing the final decision.</small>
+                    <br/>
+                    <br/>
+                    <br/>
                 <div className="grid">
                     <div>
-                        <label>Store name</label>
+                        <label>* Store name</label>
                         <input 
                             name="storeName" 
                             placeholder="Store name" 
@@ -112,7 +131,7 @@ export default function StoreApplicationStep2(){
                         />
                     </div>
                     <div>
-                        <label>Owner name</label>
+                        <label>* Owner name</label>
                         <input 
                             name="ownerName" 
                             placeholder="Owner name" 
@@ -124,31 +143,35 @@ export default function StoreApplicationStep2(){
                         />
                     </div>
                     <div>
-                        <label>Owner national ID</label>
+                        <label>* Owner national ID</label>
+                        <small style={{ color: 'gray' }}>14 digits, on you Egyptian national ID card.</small>
                         <input 
                             name="nationalId" 
                             placeholder="14-digit ID" 
                             onChange={updateField} 
                             required 
-                            type="text" 
+                            type="number" 
                             maxLength={14} 
+                            minLength={14}
                             value={form.nationalId}
                         />
                     </div>
                     <div>
-                        <label>Tax Registration Number</label>
+                        <label>* Tax Registration Number</label>
+                        <small style={{ color: 'gray' }}>9 numbers, as this is the standard in Egypt.</small>
                         <input 
                             name="trn" 
                             placeholder="9-digit TRN" 
                             onChange={updateField} 
                             required 
-                            type="text" 
+                            type="number" 
                             maxLength={9} 
+                            minLength={9}
                             value={form.trn}
                         />
                     </div>
                     <div>
-                        <label>Speciality</label>
+                        <label>* Speciality</label>
                         <select 
                             name="speciality" 
                             value={form.speciality} 
@@ -162,7 +185,8 @@ export default function StoreApplicationStep2(){
                         </select>
                     </div>
                     <div>
-                        <label>Locations</label>
+                        <label>* Locations</label>
+                        <small style={{ color: 'gray' }}>At least one location shall be added.</small>
                         <button 
                             type="button" 
                             className="location-btn" 
@@ -186,7 +210,8 @@ export default function StoreApplicationStep2(){
                         </div>
                     </div>
                     <div className="full-width">
-                        <label>Refund Policy</label>
+                        <label>* Refund Policy</label>
+                        <small style={{ color: 'gray' }}>It should be known that this will be visible to the customer.</small>
                         <textarea
                             name="refundPolicy"
                             placeholder="Describe your store's refund policy..."

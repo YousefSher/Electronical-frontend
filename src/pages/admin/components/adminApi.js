@@ -1,7 +1,6 @@
 import { fetchNoAuth,authFetch } from "../../../setup/fetch";
 const API_URL = process.env.REACT_APP_API_URL + "/api/admin";
 export async function getPendingStoreOwnerRequestsApi(page = 1, pageSize = 10) {
-    console.log(process.env.REACT_APP_API_URL);
     return authFetch(
         `${API_URL}/store-owner-requests?page=${page}&pageSize=${pageSize}`,
         { method: "GET" }

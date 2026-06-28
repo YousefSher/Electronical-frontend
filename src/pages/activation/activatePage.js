@@ -16,7 +16,6 @@ export function ActivatePage() {
                 setActivated(response);
             } catch (error) {
                 setActivated(false);
-                console.log(error);
                 setAlertData({
                     message: error.message || "Error activating account.",
                     statusCode: error.status || 500,

@@ -44,7 +44,8 @@ export default function RoutesManager() {
             <Route path="/activate-message" element={<ActivateMessage />} />
 
             {/* ── Store application ── */}
-            <Route path="/store/application-step2" element={<StoreApplicationStep2 />} />
+            <Route path="/store/application-step2" element={
+                <ProtectedRoute roles={[Roles.Customer]}><StoreApplicationStep2 /></ProtectedRoute>} />
 
             {/* ── Store search (public) ── */}
             <Route path="/store-search" element={<StoreSearch />} />

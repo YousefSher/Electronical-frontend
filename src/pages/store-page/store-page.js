@@ -95,12 +95,10 @@ export default function StorePage() {
         setLoading(true);
         getStorePage(storeId)
             .then(data => {
-                console.log("[StorePage] API response:", data);
                 setStore(data);
                 setSections([...data.sections].sort((a, b) => a.displayOrder - b.displayOrder));
             })
             .catch(e => {
-                console.error("[StorePage] load error:", e);
                 setError(e.message);
             })
             .finally(() => setLoading(false));

@@ -20,7 +20,6 @@ export async function getPendingRequestById(requestId) {
 }
 
 export async function getPendingRequest(page = 1, pageSize = 10) {
-    console.log(process.env.REACT_APP_API_URL);
     const response = await activateApi.getPendingStoreOwnerRequestsApi(page, pageSize);
     const data = await safeJson(response);
     if (!response.ok || data.success === false) {

@@ -43,9 +43,6 @@ export async function addAddressApi(address, latitude, longitude) {
     });
 
     const text = await response.text();
-    console.log("STATUS:", response.status);
-    console.log("RAW RESPONSE:", text);
-
     if (!response.ok) {
         const errData = text ? JSON.parse(text) : {};
         const error = new Error(errData.message || "Failed to add address");
