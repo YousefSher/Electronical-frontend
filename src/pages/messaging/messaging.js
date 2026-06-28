@@ -516,23 +516,28 @@ export default function MessagingPage() {
 
     // Auto-select from ?with= query param
     useEffect(() => {
-        const withUserId = new URLSearchParams(location.search).get("with");
-        if (withUserId && conversations) {
-            const found = conversations.find((c) => c.otherUserId === withUserId);
+        const params = new URLSearchParams(location.search);
+        const withUserId = params.get("with");
+        const storeName = params.get("storeName");
+        const storeLogo = params.get("storeLogo");
+        if (withUserId) {
+            const found = conversations?.find((c) => c.otherUserId === withUserId);
             if (found) {
                 setSelectedConversation(found);
             } else {
                 setSelectedConversation({
                     id: withUserId,
                     otherUserId: withUserId,
-                    avatar: avatarUrl("User"),
-                    name: "Loading…",
-                    status: "",
+                    avatar: storeLogo || avatarUrl(storeName || "Store"),
+                    name: storeName || "Store",
+                    status: storeName ? `@${storeName}` : "",
                     lastMessage: "",
                     lastMessageTime: "",
                     unreadCount: 0,
                 });
             }
+            // Ensure we're on the messages tab
+            setActiveTab("messages");
         }
     }, [location.search, conversations]);
 

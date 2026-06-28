@@ -321,10 +321,12 @@ export default function StorePage() {
                                         📋 Refund Policy
                                     </button>
                                 )}
-                                {/* Message Store */}
-                                <Link to="/messaging" className="sp-action-btn">
-                                    💬 Message Store
-                                </Link>
+                                {/* Message Store — only if not owner */}
+                                {!isOwner && (
+                                    <Link to={`/messaging?with=${store.ownerUserId}&storeName=${encodeURIComponent(store.name)}&storeLogo=${encodeURIComponent(store.logoUrl || "")}`} className="sp-action-btn">
+                                        💬 Message Store
+                                    </Link>
+                                )}
                                 {/* Store Forum — hidden (route commented out) */}
                             </div>
                         </div>
