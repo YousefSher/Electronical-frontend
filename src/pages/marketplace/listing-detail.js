@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import Navbar from "../../common/Navbar/Navbar.js";
-import { GetListingPage, AskQuestion, AnswerQuestion, PlaceBid, AcceptBid } from "./API/marketplaceService.js";
+import { GetListingPage, AskQuestion, AnswerQuestion, PlaceBid, AcceptBid, UpdateListing, DeleteListing } from "./API/marketplaceService.js";
 import "./listing-detail.style.css";
 
 export default function ListingDetail() {
@@ -19,6 +19,14 @@ export default function ListingDetail() {
     const [bidAmount, setBidAmount] = useState("");
     const [actionError, setActionError] = useState(null);
     const [actionSuccess, setActionSuccess] = useState(null);
+    const [showUpdateModal, setShowUpdateModal] = useState(false);
+    const [updateForm, setUpdateForm] = useState({
+        productName: "",
+        description: "",
+        productCondition: "",
+        primaryImage: null,
+        images: [],
+    });
 
     useEffect(() => {
         let isMounted = true;
@@ -137,6 +145,60 @@ export default function ListingDetail() {
         submit();
     }
 
+    function handleOpenUpdateModal() {
+        if (!listing) return;
+        setUpdateForm({
+            productName: listing.productName,
+            description: listing.description,
+            productCondition: listing.productCondition,
+            primaryImage: null,
+            images: [],
+        });
+        setShowUpdateModal(true);
+    }
+
+    function handleUpdateSubmit(e) {
+        e.preventDefault();
+        setActionError(null);
+        setActionSuccess(null);
+        // Validate max images
+        if (updateForm.images && updateForm.images.length > 20) {
+            setActionError("You can only upload a maximum of 20 additional images");
+            return;
+        }
+        async function submit() {
+            try {
+                await UpdateListing(listingId, updateForm);
+                setShowUpdateModal(false);
+                setActionSuccess("Listing updated successfully!");
+                // Refresh listing
+                const data = await GetListingPage(listingId);
+                setListing(data);
+            } catch (err) {
+                console.error("Failed to update listing:", err);
+                setActionError(err.message || "Failed to update listing");
+            }
+        }
+        submit();
+    }
+
+    function handleDeleteListing() {
+        if (!window.confirm("Are you sure you want to delete this listing?")) return;
+        setActionError(null);
+        setActionSuccess(null);
+        async function submit() {
+            try {
+                await DeleteListing(listingId);
+                setActionSuccess("Listing deleted successfully!");
+                navigate("/refurbishment-market/dashboard");
+            } catch (err) {
+                console.error("Failed to delete listing:", err);
+                setActionError(err.message || "Failed to delete listing");
+            }
+        }
+        submit();
+    }
+
     function handleNextImage() {
         setCurrentImageIndex((prev) => (prev + 1) % imageUrls.length);
     }
@@ -167,7 +229,7 @@ export default function ListingDetail() {
         );
     }
 
-    const imageUrls = listing.imageUrls && listing.imageUrls.length > 0
+    const imageUrls = listing.imageUrls.length > 0
         ? [listing.primaryImageUrl, ...listing.imageUrls.filter(url => url !== listing.primaryImageUrl)]
         : [listing.primaryImageUrl];
     const currentImage = imageUrls[currentImageIndex];
@@ -193,6 +255,18 @@ export default function ListingDetail() {
                 {actionSuccess && (
                     <div className="form-validation-success" style={{ marginBottom: "16px" }}>
                         {actionSuccess}
+                    </div>
+                )}
+
+                {/* Seller Actions */}
+                {isSeller && (
+                    <div style={{ marginBottom: "16px", display: "flex", gap: "8px" }}>
+                        <button onClick={handleOpenUpdateModal} className="listing-detail-submit-btn">
+                            Update Listing
+                        </button>
+                        <button onClick={handleDeleteListing} className="listing-detail-submit-btn" style={{ backgroundColor: "#dc3545" }}>
+                            Delete Listing
+                        </button>
                     </div>
                 )}
 
@@ -277,7 +351,7 @@ export default function ListingDetail() {
                         {/* Bids Section */}
                         <div className="listing-detail-bids">
                             <div className="listing-detail-bids-header">
-                                <h2>Bids ({listing.bids ? listing.bids.length : 0})</h2>
+                                <h2>Bids ({listing.bids.length})</h2>
                                 {isStoreOwner && !isSeller && (
                                     <button
                                         onClick={() => setShowBidForm(!showBidForm)}
@@ -306,7 +380,7 @@ export default function ListingDetail() {
                                 </form>
                             )}
 
-                            {listing.bids && listing.bids.length > 0 && (
+                            {listing.bids.length > 0 && (
                                 <div className="listing-detail-bids-list">
                                     {listing.bids.map((bid) => (
                                         <div key={bid.id} className="listing-detail-bid-item">
@@ -339,7 +413,7 @@ export default function ListingDetail() {
                                 </div>
                             )}
 
-                            {(!listing.bids || listing.bids.length === 0) && !showBidForm && (
+                            {listing.bids.length === 0 && !showBidForm && (
                                 <p className="listing-detail-no-bids">No bids yet.</p>
                             )}
                         </div>
@@ -347,7 +421,7 @@ export default function ListingDetail() {
                         {/* Q&A Section */}
                         <div className="listing-detail-qa">
                             <div className="listing-detail-qa-header">
-                                <h2>Questions & Answers ({(listing.qAs || listing.qas || listing.QAs || []).length})</h2>
+                                <h2>Questions & Answers ({listing.qAs.length})</h2>
                                 {user && user.role === "StoreOwner" && !isSeller && (
                                     <button
                                         onClick={() => setShowQuestionForm(!showQuestionForm)}
@@ -376,10 +450,10 @@ export default function ListingDetail() {
                             )}
 
                             <div className="listing-detail-qa-list">
-                                {(!listing.qAs && !listing.qas && !listing.QAs) || ((listing.qAs || listing.qas || listing.QAs || []).length === 0) ? (
+                                {listing.qAs.length === 0 ? (
                                     <p className="listing-detail-no-qa">No questions yet.</p>
                                 ) : (
-                                    (listing.qAs || listing.qas || listing.QAs || []).map((qa) => (
+                                    listing.qAs.map((qa) => (
                                         <div key={qa.id} className="listing-detail-qa-item">
                                             <div className="listing-detail-question">
                                                 <div className="listing-detail-qa-header-info">
@@ -432,6 +506,96 @@ export default function ListingDetail() {
                     </div>
                 </div>
             </div>
+
+            {/* Update Listing Modal */}
+            {showUpdateModal && (
+                <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 }} onClick={() => setShowUpdateModal(false)}>
+                    <div style={{ backgroundColor: "white", padding: "24px", borderRadius: "8px", maxWidth: "500px", width: "90%" }} onClick={(e) => e.stopPropagation()}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+                            <h2 style={{ margin: 0 }}>Update Listing</h2>
+                            <button onClick={() => setShowUpdateModal(false)} style={{ border: "none", background: "none", fontSize: "24px", cursor: "pointer" }}>×</button>
+                        </div>
+                        <form onSubmit={handleUpdateSubmit}>
+                            <div style={{ marginBottom: "12px" }}>
+                                <label style={{ display: "block", marginBottom: "4px" }}>Product Name *</label>
+                                <input
+                                    type="text"
+                                    required
+                                    minLength={3}
+                                    maxLength={400}
+                                    value={updateForm.productName}
+                                    onChange={(e) => setUpdateForm({ ...updateForm, productName: e.target.value })}
+                                    style={{ width: "100%", padding: "8px", border: "1px solid #ddd", borderRadius: "4px" }}
+                                />
+                            </div>
+                            <div style={{ marginBottom: "12px" }}>
+                                <label style={{ display: "block", marginBottom: "4px" }}>Description *</label>
+                                <textarea
+                                    required
+                                    minLength={10}
+                                    maxLength={1000}
+                                    value={updateForm.description}
+                                    onChange={(e) => setUpdateForm({ ...updateForm, description: e.target.value })}
+                                    style={{ width: "100%", padding: "8px", border: "1px solid #ddd", borderRadius: "4px", minHeight: "80px" }}
+                                    rows={4}
+                                />
+                            </div>
+                            <div style={{ marginBottom: "12px" }}>
+                                <label style={{ display: "block", marginBottom: "4px" }}>Condition *</label>
+                                <input
+                                    type="text"
+                                    required
+                                    minLength={3}
+                                    maxLength={200}
+                                    value={updateForm.productCondition}
+                                    onChange={(e) => setUpdateForm({ ...updateForm, productCondition: e.target.value })}
+                                    style={{ width: "100%", padding: "8px", border: "1px solid #ddd", borderRadius: "4px" }}
+                                />
+                            </div>
+                            <div style={{ marginBottom: "12px" }}>
+                                <label style={{ display: "block", marginBottom: "4px" }}>Primary Image (optional)</label>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => setUpdateForm({ ...updateForm, primaryImage: e.target.files[0] })}
+                                    style={{ width: "100%" }}
+                                />
+                            </div>
+                            <div style={{ marginBottom: "20px" }}>
+                                <label style={{ display: "block", marginBottom: "4px" }}>Additional Images (optional, max 20)</label>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    onChange={(e) => {
+                                        const selectedFiles = Array.from(e.target.files);
+                                        if (selectedFiles.length > 20) {
+                                            setActionError("You can only upload a maximum of 20 additional images");
+                                        } else {
+                                            setUpdateForm({ ...updateForm, images: selectedFiles });
+                                            setActionError(null);
+                                        }
+                                    }}
+                                    style={{ width: "100%" }}
+                                />
+                                {updateForm.images && updateForm.images.length > 0 && (
+                                    <div style={{ marginTop: '8px', fontSize: '0.9rem', color: '#718096' }}>
+                                        Selected {updateForm.images.length} image{updateForm.images.length > 1 ? 's' : ''}
+                                    </div>
+                                )}
+                            </div>
+                            <div style={{ display: "flex", gap: "8px" }}>
+                                <button type="button" onClick={() => setShowUpdateModal(false)} style={{ flex: 1, padding: "10px", backgroundColor: "#6c757d", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
+                                    Cancel
+                                </button>
+                                <button type="submit" style={{ flex: 1, padding: "10px", backgroundColor: "#0d6efd", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
+                                    Update
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

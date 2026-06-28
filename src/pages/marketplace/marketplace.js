@@ -21,7 +21,7 @@ export default function Marketplace() {
         description: "",
         productCondition: "",
         primaryImage: null,
-        additionalImages: [],
+        images: [],
     });
     const [actionError, setActionError] = useState(null);
     const [actionSuccess, setActionSuccess] = useState(null);
@@ -32,10 +32,12 @@ export default function Marketplace() {
         async function fetchListings() {
             setLoading(true);
             try {
-                const data = await SearchListings(searchQuery, currentPage, 9, sortBy);
+                const data = await SearchListings({ searchTerm: searchQuery, page: currentPage, pageSize: 9, sortBy });
                 if (isMounted && !controller.signal.aborted) {
+                    // Handle possible data wrappers ($values, data.items, etc.)
+                    let listingsArray = Array.isArray(data) ? data : (data?.items || data?.$values || data?.listings || []);
                     // Remove duplicates by ID
-                    const uniqueListings = (data.items || []).filter((listing, index, self) =>
+                    const uniqueListings = listingsArray.filter((listing, index, self) =>
                         index === self.findIndex((l) => l.id === listing.id)
                     );
                     setListings(uniqueListings);
@@ -62,33 +64,23 @@ export default function Marketplace() {
         setCurrentPage(1);
     }
 
-    async function uploadImage(file) {
-        if (!file) return "";
-        // TODO: Replace with actual upload endpoint when available
-        // For now, return a mock path based on filename
-        const timestamp = Date.now();
-        const filename = `${timestamp}_${file.name}`;
-        return `/uploads/marketplace/${filename}`;
-    }
-
     function handleCreateSubmit(e) {
         e.preventDefault();
         setActionError(null);
         setActionSuccess(null);
+        // Validate max images
+        if (createForm.images && createForm.images.length > 20) {
+            setActionError("You can only upload a maximum of 20 additional images");
+            return;
+        }
         async function submit() {
             try {
-                // Upload images and get URLs
-                const primaryImageUrl = await uploadImage(createForm.primaryImage);
-                const imageUrls = await Promise.all(
-                    createForm.additionalImages.map(img => uploadImage(img))
-                );
-
                 await CreateListing({
                     productName: createForm.productName,
                     description: createForm.description,
                     productCondition: createForm.productCondition,
-                    primaryImageUrl,
-                    imageUrls,
+                    primaryImage: createForm.primaryImage,
+                    images: createForm.images,
                 });
                 setShowCreateModal(false);
                 setCreateForm({
@@ -96,11 +88,11 @@ export default function Marketplace() {
                     description: "",
                     productCondition: "",
                     primaryImage: null,
-                    additionalImages: [],
+                    images: [],
                 });
                 setActionSuccess("Listing created successfully!");
                 // Refresh listings
-                const data = await SearchListings(searchTerm, 1, 9, sortBy);
+                const data = await SearchListings({ searchTerm, page: 1, pageSize: 9, sortBy });
                 setListings(data.items || []);
                 setCurrentPage(1);
             } catch (err) {
@@ -300,14 +292,27 @@ export default function Marketplace() {
                                     />
                                 </div>
                                 <div className="marketplace-form-group">
-                                    <label>Additional Images (optional)</label>
+                                    <label>Additional Images (optional, max 20)</label>
                                     <input
                                         type="file"
                                         accept="image/*"
                                         multiple
-                                        onChange={(e) => setCreateForm({ ...createForm, additionalImages: Array.from(e.target.files) })}
+                                        onChange={(e) => {
+                                            const selectedFiles = Array.from(e.target.files);
+                                            if (selectedFiles.length > 20) {
+                                                setActionError("You can only upload a maximum of 20 additional images");
+                                            } else {
+                                                setCreateForm({ ...createForm, images: selectedFiles });
+                                                setActionError(null);
+                                            }
+                                        }}
                                         className="marketplace-form-input"
                                     />
+                                    {createForm.images && createForm.images.length > 0 && (
+                                        <div style={{ marginTop: '8px', fontSize: '0.9rem', color: '#718096' }}>
+                                            Selected {createForm.images.length} image{createForm.images.length > 1 ? 's' : ''}
+                                        </div>
+                                    )}
                                 </div>
                                 <div className="marketplace-modal-actions">
                                     <button type="button" onClick={() => setShowCreateModal(false)} className="marketplace-btn-secondary">

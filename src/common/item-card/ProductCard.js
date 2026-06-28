@@ -51,7 +51,7 @@ export default function ProductCard({ product, onAddToCart = null, trustScore = 
                     </div>
                 </div>
             <div className="pc-meta">
-                <span className="pc-price">${price ?? "—"}</span>
+                <span className="pc-price">EGP {price ?? "—"}</span>
                 <div className="pc-tags">
                     {productCondition && (
                         <span className="pc-tag">{productCondition}</span>

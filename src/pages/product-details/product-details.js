@@ -144,7 +144,7 @@ export default function ProductDetails() {
                         <div className="seller-row">
                             Sold By: <span className="seller-name">{storeName}</span>
                         </div>
-                        <div className="price">${price}</div>
+                        <div className="price">EGP {price}</div>
                         <p>{description}</p>
                         <div className="product-meta">
                             <div className="meta-item">

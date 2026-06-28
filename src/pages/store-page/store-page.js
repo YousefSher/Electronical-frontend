@@ -400,7 +400,7 @@ export default function StorePage() {
                                                                     {p.ProductCondition || p.productCondition}
                                                                 </span>
                                                             </td>
-                                                            <td style={{ padding: "12px 16px", fontWeight: "bold", color: "#10b981" }}>${p.Price || p.price}</td>
+                                                            <td style={{ padding: "12px 16px", fontWeight: "bold", color: "#10b981" }}>EGP {p.Price || p.price}</td>
                                                             <td style={{ padding: "12px 16px" }}>
                                                                 <span style={{ color: (p.Stock || p.stock) > 0 ? "#334155" : "#ef4444", fontWeight: (p.Stock || p.stock) > 0 ? "normal" : "bold" }}>
                                                                     {p.Stock || p.stock}
@@ -428,6 +428,8 @@ export default function StorePage() {
                             </div>
                         </div>
                     )}
+
+
 
                     {/* All Products (Public View) */}
                     {viewMode === "public" && (

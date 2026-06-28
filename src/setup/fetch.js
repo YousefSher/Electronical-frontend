@@ -1,5 +1,6 @@
 import { authStore } from "./app-context-manager/authStore.js";
 import { refreshAccessTokenApi } from "./auth/authAPI.js";
+import { safeJson, extractErrorMessage } from "./api-helpers.js";
 
 let isRefreshing = false;
 
@@ -14,23 +15,11 @@ export async function fetchNoAuth(url, options = {}) {
     });
     return response;
 }
-async function safeJson(response) {
-    try {
-        const text = await response.text();
-        if (!text) return {};
-        try {
-            return JSON.parse(text);
-        } catch {
-            return { message: text };
-        }
-    } catch {
-        return {};
-    }
-}
+
 export async function handleResult(res, fallback = "Request failed") {
     const data = await safeJson(res);
     if (!res.ok || data.isSuccess === false) {
-        const message = data.errors?.[0]?.description || data.message || fallback;
+        const message = extractErrorMessage(data, fallback);
         const error = new Error(message);
         error.status = res.status || 500;
         throw error;
