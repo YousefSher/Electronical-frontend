@@ -29,12 +29,12 @@ export async function getPendingRequest(page = 1, pageSize = 10) {
     return data;
 }
 
-export async function requestAcceptance(user, isAccepted) {
+export async function requestAcceptance(requestId, isAccepted) {
     let response;
     if (isAccepted === true) {
-        response = await activateApi.acceptStoreOwnerRequestApi(user.id);
+        response = await activateApi.acceptStoreOwnerRequestApi(requestId);
     } else if (isAccepted === false) {
-        response = await activateApi.rejectStoreOwnerRequestApi(user.id);
+        response = await activateApi.rejectStoreOwnerRequestApi(requestId);
     }
     const data = await safeJson(response);
     if (!response.ok || data.success === false) {

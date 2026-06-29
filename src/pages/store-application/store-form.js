@@ -233,6 +233,7 @@ export default function StoreApplicationStep2(){
                     onSave={addLocation}
                     onClose={() => setMapOpen(false)}
                     timeFields={true}
+                    autoFillAddress={true}
                 />
             )}
         </div>

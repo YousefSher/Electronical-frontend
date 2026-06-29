@@ -47,7 +47,7 @@ export async function refreshAccessTokenApi() {
     refreshPromise = (async () => {
         try {
             console.log("Attempting to refresh access token...");
-            const refreshRes = await fetch("/api/auth/refresh-token", {
+            const refreshRes = await fetch(`${API_URL}/refresh-token`, {
                 method: "POST",
                 credentials: "include"
             });

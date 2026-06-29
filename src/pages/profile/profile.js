@@ -31,7 +31,6 @@ export default function ProfilePage() {
                 setLoading(true);
 
                 const data = await getProfileValues();
-
                 setValues(data);
                 const addressesArray = Array.isArray(data.addresses)
                     ? data.addresses
@@ -40,7 +39,7 @@ export default function ProfilePage() {
                     fullName: data.profileInfo?.fullName || "",
                     username: data.profileInfo?.username || "",
                     email: data.profileInfo?.email || "",
-                    creationDate: data.profileInfo?.AccountCreationDate || "",
+                    creationDate: data.profileInfo?.accountCreationDate || "",
                     phone: data.phoneNumber || "",
                     locations: addressesArray,
                     defaultLocationId:

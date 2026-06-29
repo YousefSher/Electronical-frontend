@@ -109,6 +109,7 @@ export default function Auth() {
                         Sign up
                     </span>
                 </div>
+                <br/>
                 <div className="login-box">
                     {alertData && (
                         <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
@@ -162,6 +163,7 @@ export default function Auth() {
                                     onChange={updateNameField}
                                 />
                                 <label>* Email Address</label>
+                                <small style={{ color: 'gray' }}>Only gmail is accepted.<br/>You should activate your account through this email within 30-days.</small>
                                 <input
                                     required
                                     type="email"
@@ -170,6 +172,8 @@ export default function Auth() {
                                     maxLength={256}
                                     value={form.email}
                                     onChange={updateField}
+                                    pattern=".+@gmail\.com"
+                                    title="Please enter a Gmail address"
                                 />
                                 <label>* Username</label>
                                 <input

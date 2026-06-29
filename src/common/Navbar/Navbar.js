@@ -125,6 +125,11 @@ export default function Navbar({ user, onLogout }) {
                         <Link to="/chatbot" className="navbar-pill">
                             <span>#</span> Tech Assistant
                         </Link>
+                        {user.role === "Customer" ? (
+                            <Link to="/store/application-step2" className="navbar-pill">
+                                Become A Store Owner
+                            </Link>
+                        ) : null}
                         <Link to="/discussions" className="navbar-pill">
                             <span>#</span> Discussions
                         </Link>
