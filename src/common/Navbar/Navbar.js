@@ -35,33 +35,25 @@ export default function Navbar({ user, onLogout }) {
                 console.error("Failed to check unread status:", err);
             }
         }
-
         checkUnreadStatus();
-
-        // Listen for unread status changes from SignalR
         const handleUnreadStatusChange = () => {
             checkUnreadStatus();
         };
-
         window.addEventListener("unreadStatusChanged", handleUnreadStatusChange);
-
         return () => {
             window.removeEventListener("unreadStatusChanged", handleUnreadStatusChange);
         };
     }, [user]);
-
     function handleStoreSearch(e) {
         if (e.key === "Enter") {
             navigate(`/store-search/${storeSearch.trim()}`);
         }
     }
-
     function handleItemSearch(e) {
         if (e.key === "Enter") {
             navigate(`/products/${itemSearch.trim()}`);
         }
     }
-
     return (
         <nav className="navbar">
             <div className="navbar-top">
@@ -133,7 +125,6 @@ export default function Navbar({ user, onLogout }) {
                         <Link to="/discussions" className="navbar-pill">
                             <span>#</span> Discussions
                         </Link>
-                        {/* Messaging & Notifications link — same page handles DMs and notifications */}
                         <Link to="/messaging" className={`navbar-pill ${hasUnread ? "navbar-pill--highlight" : ""}`}>
                             <FontAwesomeIcon icon={faBell} /> Messaging & Notifications
                         </Link>

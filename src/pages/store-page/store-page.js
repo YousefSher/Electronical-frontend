@@ -24,8 +24,6 @@ import "./store-page.style.css";
 
 const ALL_PAGE_SIZE = 8;
 const REV_PAGE_SIZE = 5;
-
-/* ── Helpers ─────────────────────────────────────────────────────────── */
 function Stars({ rating }) {
     const full = Math.floor(rating);
     const half = rating - full >= 0.5;
@@ -42,54 +40,38 @@ function formatTime(ts) {
     const hour = parseInt(h, 10);
     return `${hour % 12 || 12}:${m} ${hour < 12 ? "AM" : "PM"}`;
 }
-
-/* ── Main Component ─────────────────────────────────────────────────── */
 export default function StorePage() {
     const { id: storeId } = useParams();
     const { user, logout } = useAuth();
-
-    /* store data */
     const [store, setStore] = useState(null);
-    const [sections, setSections] = useState([]); // sorted by displayOrder
+    const [sections, setSections] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-
-    /* all products */
     const [allProducts, setAllProducts] = useState([]);
     const [allPage, setAllPage] = useState(1);
     const [allHasNext, setAllHasNext] = useState(false);
     const [allSearch, setAllSearch] = useState("");
     const [allSearchInput, setAllSearchInput] = useState("");
     const [allLoading, setAllLoading] = useState(false);
-
-    /* inventory (owner only) */
     const [inventory, setInventory] = useState([]);
     const [invPage, setInvPage] = useState(1);
     const [invTotalPages, setInvTotalPages] = useState(1);
     const [invLoading, setInvLoading] = useState(false);
-    const [viewMode, setViewMode] = useState("public"); // "public" or "inventory"
-
-    /* reviews */
+    const [viewMode, setViewMode] = useState("public");
     const [reviews, setReviews] = useState([]);
     const [revHasMore, setRevHasMore] = useState(false);
     const [revNextCursor, setRevNextCursor] = useState({ date: null, id: null });
-    const [revPrevStack, setRevPrevStack] = useState([]); // stack of {date,id} cursors for back
-    const [revCurCursor, setRevCurCursor] = useState({ date: null, id: null }); // current page cursor
+    const [revPrevStack, setRevPrevStack] = useState([]);
+    const [revCurCursor, setRevCurCursor] = useState({ date: null, id: null });
     const [revLoading, setRevLoading] = useState(false);
-
-    /* modals */
     const [showBranding, setShowBranding] = useState(false);
     const [showNewSection, setShowNewSection] = useState(false);
     const [showRefund, setShowRefund] = useState(false);
-    const [manageProduct, setManageProduct] = useState(null); // null = closed, {} = new, {Id...} = edit
+    const [manageProduct, setManageProduct] = useState(null);
     const [showImport, setShowImport] = useState(false);
-
-    /* selected location (for dropdown) */
     const [selectedLocIdx, setSelectedLocIdx] = useState(0);
 
     const isOwner = !!(user && store && user.userId === store.ownerUserId);
-
-    /* ── Load store page ─────────────────────────────────────────────── */
     useEffect(() => {
         if (!storeId) return;
         setLoading(true);
@@ -103,8 +85,6 @@ export default function StorePage() {
             })
             .finally(() => setLoading(false));
     }, [storeId]);
-
-    /* ── Load all products ───────────────────────────────────────────── */
     const fetchAllProducts = useCallback(async (page, search) => {
         setAllLoading(true);
         try {
@@ -119,8 +99,6 @@ export default function StorePage() {
         if (!storeId) return;
         fetchAllProducts(allPage, allSearch);
     }, [storeId, allPage, allSearch, fetchAllProducts]);
-
-    /* ── Load inventory (owner only) ─────────────────────────────────── */
     const fetchInventory = useCallback(async (page) => {
         if (!isOwner) return;
         setInvLoading(true);
@@ -137,8 +115,6 @@ export default function StorePage() {
             fetchInventory(invPage);
         }
     }, [isOwner, viewMode, invPage, fetchInventory]);
-
-    /* ── Load reviews ────────────────────────────────────────────────── */
     const fetchReviews = useCallback(async (cursor) => {
         setRevLoading(true);
         try {
@@ -154,8 +130,6 @@ export default function StorePage() {
         if (!storeId) return;
         fetchReviews({ date: null, id: null });
     }, [storeId, fetchReviews]);
-
-    /* ── Review pagination ───────────────────────────────────────────── */
     function revNextPage() {
         setRevPrevStack(s => [...s, revCurCursor]);
         setRevCurCursor(revNextCursor);
@@ -168,8 +142,6 @@ export default function StorePage() {
         setRevCurCursor(cur);
         fetchReviews(cur);
     }
-
-    /* ── Section mutations ───────────────────────────────────────────── */
     async function handleCreateSection(name, order) {
         const newSec = await createSection(name, order);
         setSections(prev =>
@@ -194,7 +166,6 @@ export default function StorePage() {
         const swapIdx = direction === "up" ? idx - 1 : idx + 1;
         const aOrder = updated[idx].displayOrder;
         const bOrder = updated[swapIdx].displayOrder;
-        // swap display orders
         updated[idx] = { ...updated[idx], displayOrder: bOrder };
         updated[swapIdx] = { ...updated[swapIdx], displayOrder: aOrder };
         setSections([...updated].sort((a, b) => a.displayOrder - b.displayOrder));
@@ -205,8 +176,6 @@ export default function StorePage() {
             ]);
         } catch (e) { alert(e.message); }
     }
-
-    /* ── Branding save ───────────────────────────────────────────────── */
     async function handleBrandingSave(logoFile, bannerFile) {
         const result = await updateStoreBranding(logoFile, bannerFile);
         setStore(prev => ({
@@ -215,8 +184,6 @@ export default function StorePage() {
             bannerUrl: result?.bannerUrl ?? (bannerFile ? URL.createObjectURL(bannerFile) : prev.bannerUrl),
         }));
     }
-
-    /* ── Refund policy ───────────────────────────────────────────────── */
     async function handleRefundSave(text) {
         await updateRefundPolicy(text);
         setStore(prev => ({ ...prev, refundPolicy: text }));
@@ -225,8 +192,6 @@ export default function StorePage() {
         await deleteRefundPolicy();
         setStore(prev => ({ ...prev, refundPolicy: null }));
     }
-
-    /* ── Product mutations ───────────────────────────────────────────── */
     async function handleDeleteProduct(prod) {
         if (!window.confirm(`Are you sure you want to delete ${prod.ProductName || prod.name}?`)) return;
         try {
@@ -237,8 +202,6 @@ export default function StorePage() {
             alert(e.message);
         }
     }
-
-    /* ── Render guards ───────────────────────────────────────────────── */
     if (loading) return <><NavBar user={user} onLogout={logout} /><div className="sp-loading">Loading store…</div></>;
     if (error) return <><NavBar user={user} onLogout={logout} /><div className="sp-error"><span>⚠ {error}</span></div></>;
     if (!store) return null;
@@ -246,8 +209,6 @@ export default function StorePage() {
     const selectedLoc = store.locations?.[selectedLocIdx];
     const hasBadges = store.badges?.length > 0;
     const hasTrust = store.trustScore > 0;
-
-    /* ── JSX ─────────────────────────────────────────────────────────── */
     return (
         <>
             <NavBar user={user} onLogout={logout} />
@@ -265,7 +226,6 @@ export default function StorePage() {
                 </div>
 
                 <div className="sp-main">
-                    {/* Identity row */}
                     <div className="sp-header">
                         <div className="sp-identity-row">
                             <div className="sp-logo-wrap">
@@ -313,23 +273,18 @@ export default function StorePage() {
                                 </span>
                             )}
                             <div className="sp-info-actions">
-                                {/* Refund Policy */}
                                 {(store.refundPolicy || isOwner) && (
                                     <button className="sp-action-btn" onClick={() => setShowRefund(true)}>
                                         📋 Refund Policy
                                     </button>
                                 )}
-                                {/* Message Store — only if not owner */}
                                 {!isOwner && (
                                     <Link to={`/messaging?with=${store.ownerUserId}&storeName=${encodeURIComponent(store.name)}&storeLogo=${encodeURIComponent(store.logoUrl || "")}`} className="sp-action-btn">
                                         💬 Message Store
                                     </Link>
                                 )}
-                                {/* Store Forum — hidden (route commented out) */}
                             </div>
                         </div>
-
-                        {/* Owner toolbar */}
                         {isOwner && (
                             <div className="sp-owner-toolbar">
                                 <button className="sp-toolbar-btn" onClick={() => setShowNewSection(true)}>
@@ -347,8 +302,6 @@ export default function StorePage() {
                             </div>
                         )}
                     </div>
-
-                    {/* Custom Sections */}
                     {sections.map((sec, idx) => (
                         <StoreSection
                             key={sec.sectionId}
@@ -363,8 +316,6 @@ export default function StorePage() {
                             onRenamed={handleSectionRenamed}
                         />
                     ))}
-
-                    {/* Inventory View (Owner Only) */}
                     {isOwner && viewMode === "inventory" && (
                         <div className="sp-all-products-section">
                             <div className="sp-all-products-header">
@@ -428,15 +379,10 @@ export default function StorePage() {
                             </div>
                         </div>
                     )}
-
-
-
-                    {/* All Products (Public View) */}
                     {viewMode === "public" && (
                         <div className="sp-all-products-section">
                             <div className="sp-all-products-header">
                                 <span className="sp-all-products-title">All Products</span>
-                                {/* section search */}
                                 <form className="sp-section-search"
                                     onSubmit={e => { e.preventDefault(); setAllPage(1); setAllSearch(allSearchInput); }}>
                                     <span style={{ color: "#94a3b8" }}>🔍</span>
@@ -474,8 +420,6 @@ export default function StorePage() {
                             </div>
                         </div>
                     )}
-
-                    {/* Store Reviews */}
                     <div className="sp-reviews-section">
                         <div className="sp-reviews-header">Store Reviews</div>
                         <div className="sp-reviews-list">
@@ -512,8 +456,6 @@ export default function StorePage() {
                     </div>
                 </div>
             </div>
-
-            {/* Modals */}
             {showBranding && (
                 <BrandingModal
                     currentLogo={store.logoUrl}
@@ -545,8 +487,8 @@ export default function StorePage() {
                     onClose={() => setManageProduct(null)}
                     onSave={(savedProduct) => {
                         setManageProduct(null);
-                        fetchAllProducts(allPage, allSearch); // reload public products
-                        if (viewMode === "inventory") fetchInventory(invPage); // reload inventory
+                        fetchAllProducts(allPage, allSearch);
+                        if (viewMode === "inventory") fetchInventory(invPage);
                     }}
                 />
             )}
@@ -554,8 +496,8 @@ export default function StorePage() {
                 <ImportProductsModal
                     onClose={() => setShowImport(false)}
                     onImported={() => {
-                        fetchAllProducts(allPage, allSearch); // reload public products
-                        if (viewMode === "inventory") fetchInventory(invPage); // reload inventory
+                        fetchAllProducts(allPage, allSearch);
+                        if (viewMode === "inventory") fetchInventory(invPage);
                     }}
                 />
             )}

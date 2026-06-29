@@ -28,8 +28,6 @@ export function ProductManagementModal({ existingProduct, onClose, onSave }) {
     const [attributes, setAttributes] = useState([]);
     const [attrName, setAttrName] = useState("");
     const [attrValue, setAttrValue] = useState("");
-
-    // Load full details for existing product
     useEffect(() => {
         if (!existingProduct) return;
         const productId = existingProduct.Id || existingProduct.id;

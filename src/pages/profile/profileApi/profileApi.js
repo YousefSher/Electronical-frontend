@@ -5,7 +5,7 @@ export async function GetProfileInfoApi(){
         method: "GET"
     });
 }
-export async function UpdateProfileInfoApi(params){//fullName, username updating
+export async function UpdateProfileInfoApi(params){
     return authFetch(`${API_URL}/profile-info`, {
         method: "PUT",
         body: JSON.stringify(params)

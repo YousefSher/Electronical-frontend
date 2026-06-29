@@ -32,35 +32,25 @@ class SignalRService {
       })
       .withAutomaticReconnect({
         nextRetryDelayInMilliseconds: retryContext => {
-          // Infinite retry logic: Try to reconnect every 5-10 seconds
           if (retryContext.elapsedMilliseconds < 60000) {
-            // First minute: try every 2-5 seconds
             return Math.random() * 3000 + 2000;
           } else {
-            // After 1 minute: try every 10 seconds indefinitely
             return 10000;
           }
         }
       })
       .configureLogging(signalR.LogLevel.Information)
       .build();
-
-    // Increase timeout values to prevent aggressive disconnections on idle
-    this.connection.serverTimeoutInMilliseconds = 120000; // 2 minutes
-    this.connection.keepAliveIntervalInMilliseconds = 30000; // 30 seconds
-
-    // Set up event handlers
+    this.connection.serverTimeoutInMilliseconds = 120000;
+    this.connection.keepAliveIntervalInMilliseconds = 30000;
     this.connection.on("ReceiveMessage", (data) => {
       console.log("SignalR: ReceiveMessage event fired", data);
       this.messageCallbacks.forEach(callback => callback(data));
     });
-
     this.connection.on("ReceiveNotification", (data) => {
       console.log("SignalR: ReceiveNotification event fired", data);
       this.notificationCallbacks.forEach(callback => callback(data));
     });
-
-    // Connection state logging
     this.connection.onreconnecting(error => {
       console.log("SignalR reconnecting:", error);
     });
@@ -71,7 +61,6 @@ class SignalRService {
 
     this.connection.onclose(error => {
       console.log("SignalR connection closed:", error);
-      // Fallback for complete failure: attempt to start again after a delay
       setTimeout(async () => {
         if (this.connection && this.connection.state === signalR.HubConnectionState.Disconnected) {
           try {
@@ -104,33 +93,24 @@ class SignalRService {
       }
     }
   }
-
   onMessage(callback) {
-    // Check if callback already exists to prevent duplicates
     if (!this.messageCallbacks.includes(callback)) {
       this.messageCallbacks.push(callback);
     }
   }
-
   onNotification(callback) {
-    // Check if callback already exists to prevent duplicates
     if (!this.notificationCallbacks.includes(callback)) {
       this.notificationCallbacks.push(callback);
     }
   }
-
   removeMessageCallback(callback) {
     this.messageCallbacks = this.messageCallbacks.filter(cb => cb !== callback);
   }
-
   removeNotificationCallback(callback) {
     this.notificationCallbacks = this.notificationCallbacks.filter(cb => cb !== callback);
   }
-
   getConnectionState() {
     return this.connection ? this.connection.state : signalR.HubConnectionState.Disconnected;
   }
 }
-
-// Export singleton instance
 export const signalRService = new SignalRService();

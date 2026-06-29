@@ -4,9 +4,6 @@ const BROWSE_URL = process.env.REACT_APP_API_URL + "/api/storebrowse";
 const STORE_URL = process.env.REACT_APP_API_URL + "/api/store";
 const PRODUCT_BROWSE_URL = process.env.REACT_APP_API_URL + "/api/productbrowse";
 const PRODUCT_URL = process.env.REACT_APP_API_URL + "/api/product";
-
-// ── Browse (public) ────────────────────────────────────────────────────────────
-
 export function getStorePageApi(storeId) {
     return fetchNoAuth(`${BROWSE_URL}/storepage?StoreId=${encodeURIComponent(storeId)}`);
 }
@@ -42,14 +39,11 @@ export function getAllStoreProductsApi(storeId, page = 1, pageSize = 8, searchTe
     if (searchTerm) params.append("SearchTerm", searchTerm);
     return fetchNoAuth(`${PRODUCT_BROWSE_URL}/products?${params.toString()}`);
 }
-
-// ── Store management (StoreOwner auth required) ────────────────────────────────
-
 export function updateStoreBrandingApi(formData) {
     return authFetch(`${STORE_URL}/branding`, {
         method: "PUT",
         body: formData,
-        headers: {} // let browser set multipart boundary
+        headers: {}
     });
 }
 
@@ -107,9 +101,6 @@ export function updateProductOrderInSectionApi(sectionId, productId, desiredOrde
         }
     );
 }
-
-// ── Owner's own products (StoreOwner auth required) ───────────────────────────
-
 export function getMyProductsApi(page = 1, pageSize = 10) {
     return authFetch(`${PRODUCT_URL}/store?page=${page}&pageSize=${pageSize}`);
 }
@@ -137,9 +128,6 @@ export function deleteProductApi(id) {
         method: "DELETE"
     });
 }
-
-// ── Bulk import (StoreOwner auth required) ────────────────────────────────
-
 export function downloadImportTemplateApi() {
     return authFetch(`${PRODUCT_URL}/import/template`);
 }

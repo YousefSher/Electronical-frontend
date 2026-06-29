@@ -67,7 +67,6 @@ export default function ListingDetail() {
                 setQuestionForm("");
                 setShowQuestionForm(false);
                 setActionSuccess("Question asked successfully!");
-                // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
@@ -89,7 +88,6 @@ export default function ListingDetail() {
                 });
                 setAnswerForm({ ...answerForm, [questionId]: "" });
                 setActionSuccess("Answer submitted successfully!");
-                // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
@@ -113,7 +111,6 @@ export default function ListingDetail() {
                 setBidAmount("");
                 setShowBidForm(false);
                 setActionSuccess("Bid placed successfully!");
-                // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
@@ -134,7 +131,6 @@ export default function ListingDetail() {
                     listingId,
                 });
                 setActionSuccess("Bid accepted successfully!");
-                // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
@@ -161,7 +157,6 @@ export default function ListingDetail() {
         e.preventDefault();
         setActionError(null);
         setActionSuccess(null);
-        // Validate max images
         if (updateForm.images && updateForm.images.length > 20) {
             setActionError("You can only upload a maximum of 20 additional images");
             return;
@@ -171,7 +166,6 @@ export default function ListingDetail() {
                 await UpdateListing(listingId, updateForm);
                 setShowUpdateModal(false);
                 setActionSuccess("Listing updated successfully!");
-                // Refresh listing
                 const data = await GetListingPage(listingId);
                 setListing(data);
             } catch (err) {
@@ -241,12 +235,9 @@ export default function ListingDetail() {
         <>
             <Navbar user={user} onLogout={logout} />
             <div className="listing-detail-page">
-                {/* Back Button */}
                 <button onClick={() => navigate("/refurbishment-market")} className="listing-detail-back">
                     ← Back to Marketplace
                 </button>
-
-                {/* Error/Success Messages */}
                 {actionError && (
                     <div className="form-validation-error" style={{ marginBottom: "16px" }}>
                         {actionError}
@@ -257,8 +248,6 @@ export default function ListingDetail() {
                         {actionSuccess}
                     </div>
                 )}
-
-                {/* Seller Actions */}
                 {isSeller && (
                     <div style={{ marginBottom: "16px", display: "flex", gap: "8px" }}>
                         <button onClick={handleOpenUpdateModal} className="listing-detail-submit-btn">
@@ -269,10 +258,7 @@ export default function ListingDetail() {
                         </button>
                     </div>
                 )}
-
-                {/* Main Content */}
                 <div className="listing-detail-content">
-                    {/* Images */}
                     <div className="listing-detail-images">
                         <div className="listing-detail-main-image">
                             <img
@@ -312,8 +298,6 @@ export default function ListingDetail() {
                             </div>
                         )}
                     </div>
-
-                    {/* Details */}
                     <div className="listing-detail-info">
                         <div className="listing-detail-header">
                             <h1 className="listing-detail-title">{listing.productName}</h1>
@@ -347,8 +331,6 @@ export default function ListingDetail() {
                             <h2>Description</h2>
                             <p>{listing.description}</p>
                         </div>
-
-                        {/* Bids Section */}
                         <div className="listing-detail-bids">
                             <div className="listing-detail-bids-header">
                                 <h2>Bids ({listing.bids.length})</h2>
@@ -417,8 +399,6 @@ export default function ListingDetail() {
                                 <p className="listing-detail-no-bids">No bids yet.</p>
                             )}
                         </div>
-
-                        {/* Q&A Section */}
                         <div className="listing-detail-qa">
                             <div className="listing-detail-qa-header">
                                 <h2>Questions & Answers ({listing.qAs.length})</h2>
@@ -506,8 +486,6 @@ export default function ListingDetail() {
                     </div>
                 </div>
             </div>
-
-            {/* Update Listing Modal */}
             {showUpdateModal && (
                 <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 1000 }} onClick={() => setShowUpdateModal(false)}>
                     <div style={{ backgroundColor: "white", padding: "24px", borderRadius: "8px", maxWidth: "500px", width: "90%" }} onClick={(e) => e.stopPropagation()}>

@@ -23,9 +23,6 @@ import {
 } from "./storePageApi.js";
 import { authFetch } from "../../../setup/fetch.js";
 import { extractErrorMessage, safeJson } from "../../../setup/api-helpers.js";
-
-// ── Public browse ──────────────────────────────────────────────────────────────
-
 export async function getStorePage(storeId) {
     const res = await getStorePageApi(storeId);
     const data = await safeJson(res);
@@ -41,7 +38,6 @@ export async function getStoreLocations(storeId) {
     if (!res.ok) {
         throw new Error(extractErrorMessage(data, "Failed to load store locations"));
     }
-    // Handle $values or value array format
     return Array.isArray(data) ? data : (data?.$values || data?.value || []);
 }
 
@@ -82,9 +78,6 @@ export async function getAllStoreProducts(storeId, page = 1, pageSize = 8, searc
         hasNextPage: data ? (data.page < data.totalPages) : false,
     };
 }
-
-// ── Owner mutations ────────────────────────────────────────────────────────────
-
 export async function updateStoreBranding(logoFile, bannerFile) {
     const formData = new FormData();
     if (logoFile) formData.append("Logo", logoFile);
@@ -223,9 +216,6 @@ export async function deleteProduct(id) {
     }
     return data;
 }
-
-// ── Bulk import ─────────────────────────────────────────────────────────────
-
 export async function downloadImportTemplate() {
     const res = await downloadImportTemplateApi();
     if (!res.ok) {

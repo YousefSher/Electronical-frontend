@@ -12,18 +12,11 @@ import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 import MessagingPage from "../../pages/messaging/messaging.js";
 import Chatbot from "../../pages/chatbot/Chatbot.js";
-
-// ── Teammate's Imports (Incoming) ──
-// import Marketplace from "../../pages/marketplace/marketplace.js";
-// import ListingDetail from "../../pages/marketplace/listing-detail.js";
-// Refurbishment Marketplace
 import Marketplace from "../../pages/marketplace/marketplace.js";
 import ListingDetail from "../../pages/marketplace/listing-detail.js";
 import MarketplaceDashboard from "../../pages/marketplace/dashboard.js";
 import MarketplaceOrderDetail from "../../pages/marketplace/orderDetail.js";
 import ProductDetails from "../../pages/product-details/product-details.js";
-
-// ── Your Imports (Mine) ──
 import StorePage from "../../pages/store-page/store-page.js";
 import CartPage from "../../pages/cart-page/cartPage.js";
 import MyOrders from "../../pages/my-orders/MyOrders.js";
@@ -43,35 +36,22 @@ export default function RoutesManager() {
 
     return (
         <Routes>
-            {/* ── Public routes ── */}
             <Route path="/login" element={<Auth />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/signup" element={<Auth />} />
             <Route path="/activate" element={<ActivatePage />} />
             <Route path="/activate-message" element={<ActivateMessage />} />
-
-            {/* ── Store application ── */}
             <Route path="/store/application-step2" element={
                 <ProtectedRoute roles={[Roles.Customer]}><StoreApplicationStep2 /></ProtectedRoute>} />
-
-            {/* ── Store search (public) ── */}
             <Route path="/store-search" element={<StoreSearch />} />
             <Route path="/store-search/:searchText" element={<StoreSearch />} />
-
-            {/* ── Refurbishment Marketplace (public) ── */}
             <Route path="/refurbishment-market" element={<Marketplace />} />
             <Route path="/refurbishment-market/:listingId" element={<ListingDetail />} />
-
-            {/* ── Marketplace Dashboard (protected) ── */}
             <Route path="/refurbishment-market/dashboard" element={
                 <ProtectedRoute roles={allRoles}><MarketplaceDashboard /></ProtectedRoute>} />
-
-            {/* ── Order Detail (protected) ── */}
             <Route path="/refurbishment-market/orders/:orderId" element={
                 <ProtectedRoute roles={allRoles}><MarketplaceOrderDetail /></ProtectedRoute>} />
-
-            {/* ── Protected routes ── */}
             <Route path="/" element={
                 <ProtectedRoute roles={allRoles}><Home /></ProtectedRoute>} />
             <Route path="/home" element={
@@ -99,16 +79,12 @@ export default function RoutesManager() {
 
             <Route path="/chatbot" element={
                 <ProtectedRoute roles={allRoles}><Chatbot /></ProtectedRoute>} />
-
-            {/* Messaging: DM conversations + notifications in one page */}
             <Route path="/messaging" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
             <Route path="/messaging/:chat" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
             <Route path="/inbox" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
-
-            {/* ── Store Page (Yours) ── */}
             <Route path="/store-page/:id" element={
                 <ProtectedRoute roles={allRoles}>
                     <StorePage />

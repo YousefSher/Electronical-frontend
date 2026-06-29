@@ -1,12 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { getMyProducts, downloadImportTemplate, importProducts } from "../API/storePageService.js";
-
-/* ── Shared backdrop ─────────────────────────────────────────────────── */
 function Backdrop({ children }) {
     return <div className="sp-modal-backdrop">{children}</div>;
 }
-
-/* ── Branding Modal (logo + banner upload) ───────────────────────────── */
 export function BrandingModal({ currentLogo, currentBanner, onSave, onClose }) {
     const [logoFile, setLogoFile] = useState(null);
     const [bannerFile, setBannerFile] = useState(null);
@@ -65,8 +61,6 @@ export function BrandingModal({ currentLogo, currentBanner, onSave, onClose }) {
         </Backdrop>
     );
 }
-
-/* ── Section Modal (create / edit) ───────────────────────────────────── */
 export function SectionModal({ existing, maxOrder, onSave, onClose }) {
     const [name, setName] = useState(existing?.sectionName || "");
     const [order, setOrder] = useState(existing?.displayOrder ?? (maxOrder + 1));
@@ -100,8 +94,6 @@ export function SectionModal({ existing, maxOrder, onSave, onClose }) {
         </Backdrop>
     );
 }
-
-/* ── Refund Policy Modal ─────────────────────────────────────────────── */
 export function RefundPolicyModal({ policy, isOwner, onSave, onDelete, onClose }) {
     const [text, setText] = useState(policy || "");
     const [saving, setSaving] = useState(false);
@@ -153,8 +145,6 @@ export function RefundPolicyModal({ policy, isOwner, onSave, onDelete, onClose }
         </Backdrop>
     );
 }
-
-/* ── Bulk Import Modal ───────────────────────────────────────────────── */
 export function ImportProductsModal({ onImported, onClose }) {
     const [file, setFile] = useState(null);
     const [downloading, setDownloading] = useState(false);
@@ -192,10 +182,6 @@ export function ImportProductsModal({ onImported, onClose }) {
             setImporting(false);
         }
     }
-
-    // Matches Application.DTOs.ProductImportResultDto. ASP.NET Core's default
-    // JSON serializer camelCases these, so that's read first; PascalCase is
-    // kept as a fallback in case that ever changes.
     const totalRows = result?.totalRows ?? result?.TotalRows ?? 0;
     const imported = result?.imported ?? result?.Imported ?? 0;
     const skipped = result?.skipped ?? result?.Skipped ?? 0;
@@ -269,10 +255,7 @@ export function AddProductModal({ sectionId, onAdd, onClose }) {
     const [hasNext, setHasNext] = useState(false);
     const [loading, setLoading] = useState(true);
     const [adding, setAdding] = useState(false);
-
-    // Load on mount
-    useEffect(() => { fetchPage(1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
+    useEffect(() => { fetchPage(1); }, []);
     async function fetchPage(p) {
         setLoading(true);
         try {
@@ -288,7 +271,6 @@ export function AddProductModal({ sectionId, onAdd, onClose }) {
         } catch (e) { alert(e.message); }
         finally { setLoading(false); }
     }
-
     async function handleAdd() {
         if (!selected) { alert("Pick a product first"); return; }
         setAdding(true);

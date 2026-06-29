@@ -39,8 +39,6 @@ export default function OrderDetail() {
     const [pickupAddressDisplay, setPickupAddressDisplay] = useState("");
     const [dropoffAddressDisplay, setDropoffAddressDisplay] = useState("");
     const [storeLocations, setStoreLocations] = useState([]);
-
-    // Customer confirm form state
     const [customerForm, setCustomerForm] = useState({
         pickupLatitude: "",
         pickupLongitude: "",
@@ -51,16 +49,12 @@ export default function OrderDetail() {
         customerPayoutNationalId: "",
         customerPayoutBankCode: "",
     });
-
-    // Store owner info form state
     const [storeOwnerForm, setStoreOwnerForm] = useState({
         dropoffLatitude: "",
         dropoffLongitude: "",
         dropoffAddress: "",
         phoneNumber: "",
     });
-
-    // Rejection reason
     const [rejectionReason, setRejectionReason] = useState("");
 
     useEffect(() => {
@@ -82,8 +76,6 @@ export default function OrderDetail() {
             fetchOrder();
         }
     }, [orderId]);
-
-    // Reverse geocode delivery coordinates when order is loaded
     useEffect(() => {
         async function reverseGeocodeCoordinates() {
             if (!order) return;
@@ -119,7 +111,6 @@ export default function OrderDetail() {
     useEffect(() => {
         async function fetchUserData() {
             try {
-                // Fetch user phone number first
                 const phoneRes = await GetPhoneNumberApi();
                 console.log("Phone response status:", phoneRes.status);
                 if (phoneRes.ok) {
@@ -146,8 +137,6 @@ export default function OrderDetail() {
                 } else {
                     console.warn("Failed to fetch phone number:", phoneRes.status);
                 }
-
-                // Fetch user addresses
                 const addressesRes = await GetUserAddressesApi();
                 console.log("Addresses response status:", addressesRes.status);
                 if (addressesRes.ok) {
@@ -157,8 +146,6 @@ export default function OrderDetail() {
                         console.log("Fetched addresses:", addresses);
                         console.log("First address object:", addresses[0]);
                         setUserAddresses(addresses);
-
-                        // Auto-select default address if available, otherwise select first address
                         const defaultAddressIndex = addresses.findIndex(addr => addr.isDefault || addr.IsDefault);
                         console.log("Default address index:", defaultAddressIndex);
                         const addressToSelectIndex = defaultAddressIndex !== -1 ? defaultAddressIndex : 0;
@@ -167,8 +154,6 @@ export default function OrderDetail() {
                             setSelectedAddressIndex(addressToSelectIndex.toString());
                             const addressToSelect = addresses[addressToSelectIndex];
                             console.log("Selected address:", addressToSelect);
-
-                            // Use reverse geocoding if fullAddress is not available
                             let addressText = addressToSelect.fullAddress || "";
                             if (!addressText && addressToSelect.latitude && addressToSelect.longitude) {
                                 try {
@@ -182,8 +167,6 @@ export default function OrderDetail() {
                                     console.error("Failed to reverse geocode:", geoErr);
                                 }
                             }
-
-                            // Explicitly set pickup location from selected address
                             setCustomerForm(prev => ({
                                 ...prev,
                                 pickupLatitude: addressToSelect.latitude?.toString() || "",
@@ -203,8 +186,6 @@ export default function OrderDetail() {
         }
         fetchUserData();
     }, []);
-
-    // Fetch store locations for store owners
     useEffect(() => {
         async function fetchStoreLocations() {
             if (user?.role === "StoreOwner" && order?.buyerStoreId) {
@@ -234,8 +215,6 @@ export default function OrderDetail() {
         e.preventDefault();
         console.log("handleCustomerConfirm called");
         console.log("Current customerForm state:", customerForm);
-
-        // Validate location is selected
         if (!customerForm.pickupLatitude || !customerForm.pickupLongitude) {
             setActionError("Please select a pickup location from your addresses or by clicking 'Select on Map'");
             return;
@@ -244,7 +223,6 @@ export default function OrderDetail() {
         setActionError(null);
         setActionLoading(true);
         try {
-            // Convert field names to match backend PascalCase format
             const dataToSend = {
                 PickupLatitude: parseFloat(customerForm.pickupLatitude),
                 PickupLongitude: parseFloat(customerForm.pickupLongitude),
@@ -258,7 +236,6 @@ export default function OrderDetail() {
             await customerConfirmOrder(orderId, dataToSend);
             setActionSuccess("Order confirmed successfully!");
             setShowCustomerConfirmForm(false);
-            // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
@@ -275,7 +252,6 @@ export default function OrderDetail() {
         setActionError(null);
         try {
             console.log("Submitting store owner form:", storeOwnerForm);
-            // Convert coordinates to decimal numbers for backend
             const dataToSend = {
                 ...storeOwnerForm,
                 dropoffLatitude: parseFloat(storeOwnerForm.dropoffLatitude),
@@ -284,7 +260,6 @@ export default function OrderDetail() {
             const result = await storeOwnerSubmitInfo(orderId, dataToSend);
             setActionSuccess("Info submitted successfully! Delivery fee: " + (result.deliveryFee || "N/A"));
             setShowStoreOwnerInfoForm(false);
-            // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
@@ -303,7 +278,6 @@ export default function OrderDetail() {
             const result = await storeOwnerConfirmOrder(orderId);
             setPaymentUrls(result);
             setActionSuccess("Order confirmed! Payment links generated.");
-            // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
@@ -318,7 +292,6 @@ export default function OrderDetail() {
         try {
             await approveInspection(orderId);
             setActionSuccess("Inspection approved successfully!");
-            // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
@@ -337,7 +310,6 @@ export default function OrderDetail() {
             setActionSuccess("Inspection rejected successfully!");
             setShowRejectInspectionForm(false);
             setRejectionReason("");
-            // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
@@ -353,7 +325,6 @@ export default function OrderDetail() {
         try {
             await cancelOrder(orderId);
             setActionSuccess("Order cancelled successfully!");
-            // Refresh order data
             const data = await getOrderById(orderId);
             setOrder(data);
         } catch (err) {
@@ -613,12 +584,8 @@ export default function OrderDetail() {
                                 </div>
                             )}
                         </div>
-
-                        {/* Actions Section */}
                         <div className="order-detail-section">
                             <h2>Actions</h2>
-
-                            {/* Customer Actions */}
                             {user?.role !== "StoreOwner" && !order.isCustomerConfirmed && order.orderState !== "Cancelled" && order.orderState !== "Completed" && (
                                 <div className="order-actions">
                                     <button
@@ -630,8 +597,6 @@ export default function OrderDetail() {
                                     </button>
                                 </div>
                             )}
-
-                            {/* Store Owner Actions */}
                             {user?.role === "StoreOwner" && order.orderState !== "Cancelled" && order.orderState !== "Completed" && (
                                 <div className="order-actions">
                                     {!order.isStoreOwnerInfoSubmitted && order.isCustomerConfirmed && (
@@ -681,8 +646,6 @@ export default function OrderDetail() {
                                     )}
                                 </div>
                             )}
-
-                            {/* Cancel Order - Both parties */}
                             {order.orderState !== "Cancelled" && order.orderState !== "Completed" && !order.isStoreOwnerConfirmed && (
                                 <div className="order-actions">
                                     <button
@@ -694,8 +657,6 @@ export default function OrderDetail() {
                                     </button>
                                 </div>
                             )}
-
-                            {/* Payment URLs */}
                             {paymentUrls && (
                                 <div className="payment-urls">
                                     <h3>Payment Links</h3>
@@ -718,8 +679,6 @@ export default function OrderDetail() {
                                 </div>
                             )}
                         </div>
-
-                        {/* Customer Confirm Form */}
                         {showCustomerConfirmForm && (
                             <div className="order-detail-section">
                                 <h2>Confirm Order</h2>
@@ -744,8 +703,6 @@ export default function OrderDetail() {
                                                     onChange={async (e) => {
                                                         const selectedAddress = userAddresses[e.target.value];
                                                         setSelectedAddressIndex(e.target.value);
-
-                                                        // Use reverse geocoding if fullAddress is not available
                                                         let addressText = selectedAddress.fullAddress || "";
                                                         if (!addressText && selectedAddress.latitude && selectedAddress.longitude) {
                                                             try {
@@ -758,8 +715,6 @@ export default function OrderDetail() {
                                                                 console.error("Failed to reverse geocode:", geoErr);
                                                             }
                                                         }
-
-                                                        // Explicitly set pickup location from selected address
                                                         setCustomerForm(prev => ({
                                                             ...prev,
                                                             pickupLatitude: selectedAddress.latitude?.toString() || "",
@@ -1037,8 +992,6 @@ export default function OrderDetail() {
                         )}
                     </>
                 )}
-
-                {/* Location Picker Modal - outside order conditional */}
                 {showLocationPicker && (
                     <div className="location-picker-modal">
                         <LocationPicker

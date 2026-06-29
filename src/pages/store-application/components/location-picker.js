@@ -28,12 +28,8 @@ export function LocationPicker({ onSave, onClose,timeFields, autoFillAddress = f
   const [openingTime, setOpeningTime] = useState("");
   const [closingTime, setClosingTime] = useState("");
   const [address, setAddress] = useState("");
-  
-  // Auto-fill address from coordinates when coords change
   useEffect(() => {
     if (coords && autoFillAddress) {
-      // Use reverse geocoding to get address from lat/lon
-      // Using OpenStreetMap Nominatim API
       fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}`)
         .then(res => res.json())
         .then(data => {

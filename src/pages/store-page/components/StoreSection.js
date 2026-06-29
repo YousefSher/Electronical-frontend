@@ -15,7 +15,7 @@ const PAGE_SIZE = 8;
 
 export default function StoreSection({
     store,
-    section,         // { sectionId, sectionName, displayOrder }
+    section,
     isOwner,
     isFirst,
     isLast,
@@ -110,11 +110,8 @@ export default function StoreSection({
 
     return (
         <div className="sp-section">
-            {/* Section header */}
             <div className="sp-section-header">
                 <span className="sp-section-name">{section.sectionName}</span>
-
-                {/* Search within section */}
                 <form className="sp-section-search" onSubmit={handleSearchSubmit}>
                     <span style={{ color: "#94a3b8" }}>🔍</span>
                     <input
@@ -123,8 +120,6 @@ export default function StoreSection({
                         placeholder="Search within section"
                     />
                 </form>
-
-                {/* Owner controls */}
                 {isOwner && (
                     <>
                         <button className="sp-icon-btn" title="Edit section" onClick={() => setShowEdit(true)}>✏️</button>
@@ -138,14 +133,11 @@ export default function StoreSection({
                     </>
                 )}
             </div>
-
-            {/* Products */}
             <div className="sp-products-body">
                 {loading ? (
                     <p className="sp-empty">Loading…</p>
                 ) : (
                     <div className="sp-products-grid">
-                        {/* Add-product tile (owner only) */}
                         {isOwner && (
                             <div className="sp-add-product-tile" onClick={() => setShowAdd(true)}>
                                 <span className="sp-add-tile-icon">＋</span>
@@ -156,7 +148,6 @@ export default function StoreSection({
                             <div key={product.id || product.productId} style={{ position: "relative" }} className="sp-product-remove-wrap">
                                 {isOwner && (
                                     <>
-                                        {/* Left/Right Reorder Controls */}
                                         <div style={{ position: "absolute", top: 8, left: 8, display: "flex", gap: "4px", zIndex: 10 }}>
                                             <button
                                                 onClick={() => handleReorderProduct(idx, "left")}
@@ -195,8 +186,6 @@ export default function StoreSection({
                                                 ▶
                                             </button>
                                         </div>
-
-                                        {/* Remove Product Control */}
                                         <button
                                             className="sp-icon-btn danger"
                                             title="Remove from section"
@@ -225,7 +214,6 @@ export default function StoreSection({
                                         </button>
                                     </>
                                 )}
-                                {/* Ensure you pass the mode="owner" to hide the rating circles! */}
                                 <ProductCard product={product} mode="owner" />
                             </div>
                         ))}
@@ -235,15 +223,11 @@ export default function StoreSection({
                     </div>
                 )}
             </div>
-
-            {/* Pagination */}
             <div className="sp-pagination">
                 <button className="sp-page-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)}>← Previous</button>
                 <span className="sp-page-num">{page}</span>
                 <button className="sp-page-btn" disabled={!hasNext} onClick={() => setPage(p => p + 1)}>Next →</button>
             </div>
-
-            {/* Modals */}
             {showEdit && (
                 <SectionModal
                     existing={section}

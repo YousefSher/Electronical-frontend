@@ -247,8 +247,6 @@
     font-weight: 700;
     font-size: 1.2rem;
 }
-
-/* Customer/Delivery Location */
 .customer-location {
     padding: 16px;
     background: #f8fafc;
@@ -267,15 +265,11 @@
     color: #5a7a8a;
     font-size: 0.85rem;
 }
-
-/* Action Buttons */
 .order-detail-actions {
     display: flex;
     gap: 10px;
     justify-content: center;
 }
-
-/* Buttons */
 .btn-primary {
     background: #2563eb;
     color: #fff;
