@@ -12,6 +12,9 @@ import StoreSearch from "../../pages/store-search/store-search.js";
 import ImageSearch from "../../pages/visual-identifier/visualIdentifier.js";
 import MessagingPage from "../../pages/messaging/messaging.js";
 import Chatbot from "../../pages/chatbot/Chatbot.js";
+import DiscussionBoard from "../../pages/discussion-board/discussionBoard.js";
+import PostDetail from "../../pages/discussion-board/postDetail.js";
+import CreatePost from "../../pages/discussion-board/createPost.js";
 
 // ── Teammate's Imports (Incoming) ──
 // import Marketplace from "../../pages/marketplace/marketplace.js";
@@ -99,6 +102,14 @@ export default function RoutesManager() {
 
             <Route path="/chatbot" element={
                 <ProtectedRoute roles={allRoles}><Chatbot /></ProtectedRoute>} />
+
+            {/* Discussion Board Routes */}
+            <Route path="/discussions" element={
+                <ProtectedRoute roles={allRoles}><DiscussionBoard /></ProtectedRoute>} />
+            <Route path="/discussions/post/:id" element={
+                <ProtectedRoute roles={allRoles}><PostDetail /></ProtectedRoute>} />
+            <Route path="/discussions/create" element={
+                <ProtectedRoute roles={allRoles}><CreatePost /></ProtectedRoute>} />
 
             {/* Messaging: DM conversations + notifications in one page */}
             <Route path="/messaging" element={
