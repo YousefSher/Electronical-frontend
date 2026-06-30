@@ -420,9 +420,14 @@
 
 /* Individual messages */
 .chat-message {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 8px !important;
+    width: 100% !important;
+    flex-direction: row !important;
+    clear: both !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 .chat-message.own {

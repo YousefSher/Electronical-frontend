@@ -91,3 +91,18 @@ export async function AcceptBidApi(request) {
         body: JSON.stringify(request),
     });
 }
+
+// Update bid on listing (requires authentication, must be bid owner)
+export async function UpdateBidApi(bidId, request) {
+    return authFetch(`${DASHBOARD_API_URL}/my-bids/${bidId}`, {
+        method: "PATCH",
+        body: JSON.stringify(request),
+    });
+}
+
+// Withdraw bid on listing (requires authentication, must be bid owner)
+export async function WithdrawBidApi(bidId) {
+    return authFetch(`${DASHBOARD_API_URL}/my-bids/${bidId}`, {
+        method: "DELETE",
+    });
+}

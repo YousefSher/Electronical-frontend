@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import Navbar from "../../common/Navbar/Navbar.js";
-import { GetListingPage, AskQuestion, AnswerQuestion, PlaceBid, AcceptBid, UpdateListing, DeleteListing } from "./API/marketplaceService.js";
+import { GetListingPage, AskQuestion, AnswerQuestion, PlaceBid, AcceptBid, UpdateListing, DeleteListing, UpdateBid, WithdrawBid } from "./API/marketplaceService.js";
 import "./listing-detail.style.css";
 
 export default function ListingDetail() {
@@ -27,6 +27,8 @@ export default function ListingDetail() {
         primaryImage: null,
         images: [],
     });
+    const [updatingBidId, setUpdatingBidId] = useState(null);
+    const [updateBidAmount, setUpdateBidAmount] = useState("");
 
     useEffect(() => {
         let isMounted = true;
@@ -52,7 +54,7 @@ export default function ListingDetail() {
             isMounted = false;
             controller.abort();
         };
-    }, [listingId]);
+    }, [listingId, user]);
 
     function handleAskQuestion(e) {
         e.preventDefault();
@@ -107,8 +109,8 @@ export default function ListingDetail() {
         async function submit() {
             try {
                 await PlaceBid({
-                    listingId,
-                    bidAmount: parseFloat(bidAmount),
+                    ListingId: listingId,
+                    BidAmount: parseFloat(bidAmount),
                 });
                 setBidAmount("");
                 setShowBidForm(false);
@@ -130,8 +132,8 @@ export default function ListingDetail() {
         async function submit() {
             try {
                 await AcceptBid({
-                    bidId,
-                    listingId,
+                    BidId: bidId,
+                    ListingId: listingId,
                 });
                 setActionSuccess("Bid accepted successfully!");
                 // Refresh listing
@@ -140,6 +142,59 @@ export default function ListingDetail() {
             } catch (err) {
                 console.error("Failed to accept bid:", err);
                 setActionError(err.message || "Failed to accept bid");
+            }
+        }
+        submit();
+    }
+
+    function handleUpdateBid(bidId, currentAmount) {
+        setUpdatingBidId(bidId);
+        setUpdateBidAmount(currentAmount.toString());
+    }
+
+    function handleCancelUpdateBid() {
+        setUpdatingBidId(null);
+        setUpdateBidAmount("");
+    }
+
+    function handleSubmitUpdateBid(e) {
+        e.preventDefault();
+        setActionError(null);
+        setActionSuccess(null);
+        const request = {
+            BidAmount: parseFloat(updateBidAmount),
+        };
+        async function submit() {
+            try {
+                await UpdateBid(updatingBidId, request);
+                setUpdatingBidId(null);
+                setUpdateBidAmount("");
+                setActionSuccess("Bid updated successfully!");
+                // Refresh listing
+                const data = await GetListingPage(listingId);
+                setListing(data);
+            } catch (err) {
+                console.error("Failed to update bid:", err);
+                setActionError(err.message || "Failed to update bid");
+            }
+        }
+        submit();
+    }
+
+    function handleWithdrawBid(bidId) {
+        if (!window.confirm("Are you sure you want to withdraw this bid?")) return;
+        setActionError(null);
+        setActionSuccess(null);
+        async function submit() {
+            try {
+                await WithdrawBid(bidId);
+                setActionSuccess("Bid withdrawn successfully!");
+                // Refresh listing
+                const data = await GetListingPage(listingId);
+                setListing(data);
+            } catch (err) {
+                console.error("Failed to withdraw bid:", err);
+                setActionError(err.message || "Failed to withdraw bid");
             }
         }
         submit();
@@ -382,34 +437,85 @@ export default function ListingDetail() {
 
                             {listing.bids.length > 0 && (
                                 <div className="listing-detail-bids-list">
-                                    {listing.bids.map((bid) => (
-                                        <div key={bid.id} className="listing-detail-bid-item">
-                                            <div className="listing-detail-bid-info">
-                                                <span className="listing-detail-bid-store">{bid.bidderStoreName}</span>
-                                                {bid.bidderStoreLogoUrl && (
-                                                    <img src={bid.bidderStoreLogoUrl} alt="" className="listing-detail-bid-logo" />
+                                    {listing.bids.map((bid) => {
+                                        // Check if current user is bid owner
+                                        const isBidOwner = user && (
+                                            String(bid.bidderUserId) === String(user.userId) || 
+                                            String(bid.bidderStoreOwnerId) === String(user.userId) || 
+                                            String(bid.bidderId) === String(user.userId) || 
+                                            String(bid.bidderUserID) === String(user.userId) ||
+                                            String(bid.BidderUserId) === String(user.userId) ||
+                                            String(bid.bidderStoreId) === String(user.storeId) ||
+                                            (bid.bidderStoreName && (user.userName === bid.bidderStoreName || user.username === bid.bidderStoreName))
+                                        );
+                                        return (
+                                            <div key={bid.id} className="listing-detail-bid-item">
+                                                <div className="listing-detail-bid-info">
+                                                    <span className="listing-detail-bid-store">{bid.bidderStoreName}</span>
+                                                    {bid.bidderStoreLogoUrl && (
+                                                        <img src={bid.bidderStoreLogoUrl} alt="" className="listing-detail-bid-logo" />
+                                                    )}
+                                                </div>
+                                                {updatingBidId === bid.id ? (
+                                                    <form onSubmit={handleSubmitUpdateBid} className="listing-detail-bid-form" style={{ flex: 1, display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            min="0.01"
+                                                            value={updateBidAmount}
+                                                            onChange={(e) => setUpdateBidAmount(e.target.value)}
+                                                            placeholder="Enter new bid amount (EGP)"
+                                                            required
+                                                            className="listing-detail-bid-input"
+                                                        />
+                                                        <button type="submit" className="listing-detail-submit-btn" style={{ whiteSpace: 'nowrap' }}>
+                                                            Update
+                                                        </button>
+                                                        <button type="button" onClick={handleCancelUpdateBid} style={{ padding: '10px 22px', backgroundColor: '#6c757d', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                                                            Cancel
+                                                        </button>
+                                                    </form>
+                                                ) : (
+                                                    <div className="listing-detail-bid-details">
+                                                        <div className="listing-detail-bid-amount">
+                                                            EGP {bid.amount}
+                                                        </div>
+                                                        <div className="listing-detail-bid-trust">
+                                                            Trust Score: {bid.bidderStoreTrustScore}
+                                                        </div>
+                                                    </div>
                                                 )}
+                                                <div className="listing-detail-bid-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                                    {isSeller && listing.listingState === "Bidding" && (
+                                                        <button
+                                                            onClick={() => handleAcceptBid(bid.id)}
+                                                            className="listing-detail-accept-btn"
+                                                        >
+                                                            Accept Bid
+                                                        </button>
+                                                    )}
+                                                    {isBidOwner && listing.listingState === "Bidding" && updatingBidId !== bid.id && (
+                                                        <>
+                                                            <button
+                                                                onClick={() => handleUpdateBid(bid.id, bid.amount)}
+                                                                className="listing-detail-accept-btn"
+                                                                style={{ backgroundColor: '#0d6efd' }}
+                                                            >
+                                                                Update
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleWithdrawBid(bid.id)}
+                                                                className="listing-detail-accept-btn"
+                                                                style={{ backgroundColor: '#dc3545' }}
+                                                            >
+                                                                Withdraw
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <div className="listing-detail-bid-details">
-                                                <div className="listing-detail-bid-amount">
-                                                    EGP {bid.amount}
-                                                </div>
-                                                <div className="listing-detail-bid-trust">
-                                                    Trust Score: {bid.bidderStoreTrustScore}
-                                                </div>
-                                            </div>
-                                            {isSeller && listing.listingState === "Bidding" && (
-                                                <div className="listing-detail-bid-actions">
-                                                    <button
-                                                        onClick={() => handleAcceptBid(bid.id)}
-                                                        className="listing-detail-accept-btn"
-                                                    >
-                                                        Accept Bid
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             )}
 

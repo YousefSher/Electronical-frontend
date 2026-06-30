@@ -198,67 +198,79 @@
 #### Order Display
 
 1.  Customers and Store Owners should be able to view their Orders and their States including
-    1.  Customer Username, Store Owner Username, Accepted Bid, Listing Details in FR 4.5.1.1.1, Pickup Location, Drop-off Location, Customer Phone Number, Store Owner Phone Number, Order Creation Date
+    1.  Seller Name, Buyer Store Name, Accepted Bid Amount, Listing Details, Pickup Location, Drop-off Location, Customer Phone Number, Store Owner Phone Number, Order Creation Date, Order State, Delivery Fee, Total Amount
+2.  Customers should be able to filter orders by Order State (All, Awaiting Confirmation, Awaiting Inspection, In Transit, Completed, Cancelled)
+3.  Store Owners should be able to filter orders by Order State (All, Awaiting Confirmation, Awaiting Inspection, In Transit, Completed, Cancelled)
 
 ### Marketplace bidding
 
 1.  Store owners should be able to place biddings on customer’s listing only in states “Active” or “Bidding”, which is the amount of money the store owner is willing to pay for the product in the listing
 2.  Customers should be able to accept only one bid from their listing and system shall change listing state to “Sold”
-3.  System shall notify the Store Owner when their bid is accepted for Store Owner
+3.  System shall notify the Store Owner when their bid is accepted
 4.  System shall notify all other Store Owners who placed bids on a listing that it has been Sold
+5.  Store Owners should be able to update their bid amount or withdraw their bid before the Customer accepts it
 
 ### Marketplace Order Management
 
-#### Marketplace Pre-Order Initialization
+#### Marketplace Order States
+
+1.  System shall support the following order states:
+    1.  AwaitingConfirmation - Bid accepted, waiting for Customer to confirm order details
+    2.  AwaitingInspection - Both parties confirmed, waiting for delivery and inspection
+    3.  InTransit - Product picked up, being delivered to Store Owner
+    4.  UnderInspection - Product delivered, Store Owner can inspect
+    5.  InspectionApproved - Inspection passed
+    6.  InspectionRejected - Inspection failed
+    7.  Completed - Order finalized
+    8.  Cancelled - Order cancelled
+
+#### Marketplace Pre-Order Initialization & Confirmation Flow
 
 1.  Customers should be able to provide the following details after bid acceptance
-    1.  Pickup address using one of his saved addresses
-    2.  Phone Number using his saved phone number
-    3.  Credit / Debit Card Details including Cardholder Name, Card Number, Expiration Date, CVV, ZIP Code \[To receive the bidding amount\]
-2.  Store Owners should be able to provide the following details after bid acceptance
-    1.  Delivery Address using one of his saved locations
-    2.  Phone Number using his saved phone number
-    3.  Credit / Debit Card Details including Cardholder Name, Card Number, Expiration Date, CVV, ZIP Code \[To pay the bidding amount and delivery fee\]
-
-#### Marketplace Order Confirmation
-
-1.  Customers should be able to confirm order creation only after entering their relevant information stated in FR 4.5.4.1.1
-2.  Store Owners should be able to confirm order creation only after entering their relevant information stated in FR 4.5.4.1.2 and Customer has confirmed order
-3.  System shall send the Store Owner the delivery fee provided by the Delivery Provider only after Store Owner has confirmed order
-4.  System shall notify Customer when order has been confirmed by Store Owner
-5.  System shall hold the Store Owner’s transaction (Accepted bid) from Store Owner’s Card and hold shall remain active until the order is in “Inspection Approved” State and charge the store owner immediately for the delivery fee
+    1.  Pickup address using one of their saved addresses
+    2.  Phone Number using their saved phone number
+    3.  Payout Account Details (to receive the bidding amount): Payout Account Identifier (IBAN/Wallet Number), Payout Name, National ID, Bank Code
+2.  After Customer confirms their order details, the order is created and Store Owner can submit their info
+3.  Store Owners should be able to provide the following details
+    1.  Dropoff Address using one of their saved store locations
+    2.  Phone Number using their saved phone number
+4.  After Store Owner submits their info, the system retrieves a delivery fee from the Delivery Provider and displays it to the Store Owner
+5.  Store Owners should be able to confirm the order after reviewing the delivery fee
+6.  After Store Owner confirmation
+    1.  The Store Owner is provided with payment URLs to pay the bid amount and delivery fee
+    2.  The order state transitions to "AwaitingInspection"
+    3.  The system sends order details to the Delivery Provider to arrange pickup from the Customer
+7.  System shall notify the Customer when the order has been confirmed by the Store Owner
+8.  The system manages payment holds and transfers via the payment provider (no direct card entry in the frontend)
 
 #### Marketplace Order Cancellation
 
 1.  System shall allow an order to be canceled by either the customer or the store owner only if the order has not been confirmed by both parties
-2.  System shall automatically cancel an order if it is not confirmed by either the customer or the store owner within 24 hours
+2.  System shall automatically cancel an order if it is not confirmed within 24 hours
 
-#### Marketplace Order Creation
+#### Marketplace Order Inspection States
 
-1.  System shall automatically create a marketplace order after order confirmation which should include data stated in Section 4.5.2.4
-2.  System shall assign the marketplace order state “Awaiting Inspection” upon order confirmation
-3.  System shall send Order Details to Delivery Provider to be able to deliver the order to the Store Owner
+1.  System shall update the order status to "InTransit" and then "UnderInspection" as the delivery progresses
+2.  Store Owners should be able to complete the inspection within 48 hours of the order status changing to "UnderInspection"
+3.  Store Owners can either
+    1.  Approve the inspection (product matches listing) → state changes to "InspectionApproved"
+    2.  Reject the inspection (product does not match listing), providing a reason → state changes to "InspectionRejected"
+4.  System shall automatically approve the inspection and assign it state "InspectionApproved" if Store Owner didn’t inspect the product in the 48-hour time frame
 
-#### Marketplace Order Under Inspection State
+#### Marketplace Order Inspection Outcomes
 
-1.  System shall update the order status to “Under Inspection_”_ and release the delivery fee to the delivery company when the delivery company confirms product pickup from the store owner
-2.  Store Owners should be able to complete the inspection within 48 hours of the order status changing to “Under Inspection”
-3.  System shall automatically approve the inspection and assign it state “Inspection Approved” if Store Owner didn’t inspect the product in the 48-hour time frame
-
-#### Marketplace Order Inspection Approved State
-
-1.  Store owners should be able to approve that the product matches the listing when it's in the “Under Inspection” state and system shall assign the order state “Inspection Approved”
-2.  System shall proceed to transfer the bidding amount from the store owner debit/credit card that was held to the customer debit/credit card and System shall notify the Customer that inspection was approved
-
-#### Marketplace Order Inspection Rejected State
-
-1.  Store Owners should be able to reject the product as non-matching the listing during the “Under Inspection” state, provide a reason for the rejection and system shall change Order state to “Inspection Rejected”
-2.  System shall release the Store Owner payment and fees shall not be transferred to Customer
-3.  System shall arrange the return of the product to the customer and pay the delivery company the return delivery fee (which is the original delivery fee)
+1.  **Inspection Approved**
+    1.  System transfers the bidding amount from the Store Owner to the Customer
+    2.  System notifies the Customer that the inspection was approved
+    3.  Order eventually transitions to "Completed"
+2.  **Inspection Rejected**
+    1.  System releases the Store Owner's held payment
+    2.  No fees are transferred to the Customer
+    3.  System arranges the return of the product to the Customer and pays the delivery company the return delivery fee
 
 #### Marketplace Order Completed State
 
-1.  System shall assign Order state “Completed” only after fees have been transferred to Customer
+1.  System shall assign Order state “Completed” only after all payments and transfers are finalized
 
 ## Discussion Board
 
