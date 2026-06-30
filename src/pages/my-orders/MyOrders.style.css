@@ -268,8 +268,6 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
-
-/* ── Buttons ─────────────────────────────────────────────────────── */
 .btn-primary {
     background: #2563eb;
     color: #fff;
@@ -331,8 +329,6 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
-
-/* ── Search Bar ─────────────────────────────────────────────────── */
 .search-bar-container {
     margin-bottom: 24px;
 }

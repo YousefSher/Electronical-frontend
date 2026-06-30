@@ -10,8 +10,6 @@ export async function safeJson(response) {
 
 export function extractErrorMessage(data, defaultMessage = "An error occurred") {
     if (!data) return defaultMessage;
-    
-    // Handle array response (like [{ description: "error" }])
     if (Array.isArray(data)) {
         if (data.length > 0) {
             const firstItem = data[0];
@@ -30,7 +28,6 @@ export function extractErrorMessage(data, defaultMessage = "An error occurred") 
         return defaultMessage;
     }
     
-    // Handle object response with errors array or object
     let errorMessage = null;
     
     if (data.errors) {
@@ -49,7 +46,6 @@ export function extractErrorMessage(data, defaultMessage = "An error occurred") 
                     (typeof firstError === 'string' ? firstError : JSON.stringify(firstError));
             }
         } else if (typeof data.errors === 'object') {
-            // If errors is an object (like { field: ["error"] }), collect all errors
             const allErrors = Object.values(data.errors).flat();
             if (allErrors.length > 0) {
                 errorMessage = allErrors.join('\n');

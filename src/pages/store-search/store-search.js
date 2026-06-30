@@ -78,8 +78,6 @@ export default function StoreSearch() {
             <div className="product-search-page">
                 <aside className="product-search-sidebar">
                     <h3 className="product-search-sidebar-title">Filter & Sort</h3>
-
-                    {/* Specialty */}
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Specialty</label>
                         <select name="Specialty" value={filters.Specialty} onChange={handleFilter} className="product-search-select full">
@@ -89,8 +87,6 @@ export default function StoreSearch() {
                             <option value="Both">Both</option>
                         </select>
                     </div>
-
-                    {/* Sort by */}
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Sort by</label>
                         <select name="SortBy" value={filters.SortBy} onChange={handleFilter} className="product-search-select full">
@@ -98,8 +94,6 @@ export default function StoreSearch() {
                             <option value="name">Name</option>
                         </select>
                     </div>
-
-                    {/* Order */}
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Order</label>
                         <select
@@ -112,8 +106,6 @@ export default function StoreSearch() {
                             <option value="true">Ascending</option>
                         </select>
                     </div>
-
-                    {/* Location filter */}
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Location</label>
                         {hasLocationFilter ? (

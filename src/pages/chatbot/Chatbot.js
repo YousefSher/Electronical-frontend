@@ -8,8 +8,6 @@ import "./chatbot.css";
 function parseBotResponse(rawText, rawRecs) {
     let generalText = rawText || "Here are some recommendations based on your request.";
     let parsedRecs = rawRecs ? [...rawRecs] : [];
-
-    // Extract products from the text if they are embedded (e.g. from history)
     const productsMatch = generalText.match(/\[Products recommended to user:\s*(.*?)\]/i);
     if (productsMatch) {
         if (parsedRecs.length === 0) {
@@ -26,7 +24,6 @@ function parseBotResponse(rawText, rawRecs) {
                 });
             }
         }
-        // Strip the embedded products string from the text
         const debugIndex = generalText.indexOf(productsMatch[0]);
         if (debugIndex !== -1) {
             generalText = generalText.substring(0, debugIndex).trim();
@@ -101,15 +98,10 @@ export default function Chatbot() {
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
-
-    // LOAD HISTORY ON MOUNT
     useEffect(() => {
         async function loadHistory() {
             const history = await getChatHistory();
-            
-            // Handle both cases: history is an array of messages, or an object with a .messages property
             const msgsArray = Array.isArray(history) ? history : history?.messages;
-
             if (msgsArray && msgsArray.length > 0) {
                 setIsNewChat(false);
 

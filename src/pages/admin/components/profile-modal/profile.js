@@ -45,7 +45,6 @@ export default function Profile({ onClose, Params }) {
                     </tr>
                     <tr>
                         <th>Roles</th>
-                        {/* FIX: added key prop */}
                         <td>{roles.length ? roles.join(", ") : "—"}</td>
                     </tr>
                     <tr>

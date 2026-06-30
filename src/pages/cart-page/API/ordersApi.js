@@ -18,13 +18,11 @@ export async function cancelOrder(orderId) {
     const res = await authFetch(`${API_URL}/${orderId}/cancel`, { method: "PATCH" });
     return await handleApiResponse(res, "Failed to cancel order");
 }
-
 export async function getStoreOrders() {
     const res = await authFetch(`${API_URL}/store-orders`, { method: "GET" });
     const data = await handleApiResponse(res, "Failed to get store orders");
     return Array.isArray(data) ? data : data?.$values || data?.value || [];
 }
-
 export async function acceptOrder(orderId, request) {
     const res = await authFetch(`${API_URL}/${orderId}/accept`, {
         method: "PATCH",
@@ -34,9 +32,7 @@ export async function acceptOrder(orderId, request) {
     console.log("Accept order response status:", res.status);
     const data = await safeJson(res);
     console.log("Accept order response data (full):", JSON.stringify(data, null, 2));
-    
     if (!res.ok) {
-        // We'll manually extract to keep our logs, but use our helper
         const message = data?.errors?.[0]?.description || 
             data?.errors?.[0] || 
             data?.message || 
@@ -71,9 +67,7 @@ export async function confirmOrder(orderId) {
     const data = await safeJson(res);
     console.log("Confirm order response status:", res.status);
     console.log("Confirm order response data:", data);
-    
     if (!res.ok) {
-        // We'll manually extract to keep our logs
         const message = data?.errors?.[0]?.description || 
             data?.errors?.[0] || 
             data?.message || 
@@ -83,7 +77,6 @@ export async function confirmOrder(orderId) {
              Array.isArray(data) && data.length > 0 ? JSON.stringify(data[0]) : 
              typeof data === "string" ? data : JSON.stringify(data)) || 
             "Failed to confirm order";
-        
         console.log("Extracted error message:", message);
         const error = new Error(message);
         error.status = res.status;

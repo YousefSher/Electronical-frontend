@@ -180,10 +180,7 @@ export default function ProductDetails() {
                 </div>
 
                 <div className="customer-row">
-                    {/* Reviews — now a self-contained component */}
                     <ReviewSection productId={productId} user={user} storeMode={storeMode} />
-
-                    {/* Q&A */}
                     <div className="question-form ">
                         <h2>Q&A</h2>
                         <div className="qa-create">

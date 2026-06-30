@@ -34,7 +34,6 @@ export default function MarketplaceDashboard() {
             setError(null);
             const listings = await getMyListings({ state: filter === "all" ? null : filter, searchTerm, sortBy: "newest" });
             console.log("Dashboard listings data:", listings);
-            // Sort by CreatedAt descending (newest first)
             const sortedListings = listings.sort((a, b) => {
                 const dateA = new Date(a.createdAt || a.CreatedAt);
                 const dateB = new Date(b.createdAt || b.CreatedAt);
@@ -55,7 +54,6 @@ export default function MarketplaceDashboard() {
             setError(null);
             const bids = await getMyBids({ searchTerm, listingState: bidFilter === "all" ? null : bidFilter, sortBy: "newest" });
             console.log("Dashboard bids data:", bids);
-            // Sort by BidPlacedAt descending (newest first)
             const sortedBids = bids.sort((a, b) => {
                 const dateA = new Date(a.bidPlacedAt || a.BidPlacedAt);
                 const dateB = new Date(b.bidPlacedAt || b.BidPlacedAt);
@@ -64,8 +62,6 @@ export default function MarketplaceDashboard() {
             setBids(sortedBids);
         } catch (err) {
             console.error("Failed to load bids:", err);
-            // For customers, bids endpoint should return empty, not error
-            // Handle any error as empty bids since customers shouldn't have bids
             setBids([]);
             setError(null);
         } finally {
@@ -79,7 +75,6 @@ export default function MarketplaceDashboard() {
             setError(null);
             const orders = await getMyOrders(orderFilter === "all" ? null : orderFilter);
             console.log("Dashboard orders data:", orders);
-            // Sort by OrderCreationDate descending (newest first)
             const sortedOrders = orders.sort((a, b) => {
                 const dateA = new Date(a.orderCreationDate || a.OrderCreationDate);
                 const dateB = new Date(b.orderCreationDate || b.OrderCreationDate);
@@ -100,7 +95,6 @@ export default function MarketplaceDashboard() {
             setError(null);
             const orders = await getStoreOrders(boughtOrderFilter === "all" ? null : boughtOrderFilter);
             console.log("Dashboard bought orders data:", orders);
-            // Sort by OrderCreationDate descending (newest first)
             const sortedOrders = orders.sort((a, b) => {
                 const dateA = new Date(a.orderCreationDate || a.OrderCreationDate);
                 const dateB = new Date(b.orderCreationDate || b.OrderCreationDate);

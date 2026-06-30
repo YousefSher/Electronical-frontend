@@ -65,7 +65,6 @@ export function addToCartApi(productId,quantity){
         body: JSON.stringify({ ProductId:productId,Quantity:quantity })
     });
 }
-// CreateProductReview
 export async function CreateProductReviewApi(productId, rating, reviewText) {
     const response = await authFetch(`${API_URL}/review/${productId}`, {
         method: "POST",
@@ -73,7 +72,6 @@ export async function CreateProductReviewApi(productId, rating, reviewText) {
     });
     return await handleResult(response, "Failed to create review");
 }
-// EditProductReview
 export async function EditProductReviewApi(reviewId, rating, reviewText) {
     const response = await authFetch(`${API_URL}/review/${reviewId}`, {
         method: "PUT",
@@ -81,7 +79,6 @@ export async function EditProductReviewApi(reviewId, rating, reviewText) {
     });
     return await handleResult(response, "Failed to edit review");
 }
-// DeleteProductReview
 export async function DeleteProductReviewApi(reviewId) {
     const response = await authFetch(`${API_URL}/review/${reviewId}`, {
         method: "DELETE"

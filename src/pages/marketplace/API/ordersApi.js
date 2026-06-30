@@ -48,7 +48,6 @@ export async function getOrderById(orderId) {
 }
 
 export async function customerConfirmOrder(orderId, data) {
-    // Remove address fields before sending to backend (only send coordinates)
     const { pickupAddress, ...dataToSend } = data;
     console.log("Sending customer confirm data:", dataToSend);
     console.log("Full request body:", JSON.stringify(dataToSend, null, 2));
@@ -70,7 +69,6 @@ export async function customerConfirmOrder(orderId, data) {
 }
 
 export async function storeOwnerSubmitInfo(orderId, data) {
-    // Remove address fields before sending to backend (only send coordinates)
     const { dropoffAddress, ...dataToSend } = data;
     console.log("Sending store owner data:", dataToSend);
     const response = await authFetch(

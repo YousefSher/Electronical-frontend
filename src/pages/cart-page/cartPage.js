@@ -45,7 +45,6 @@ export default function CartPage() {
                 console.log("phoneNumberRaw:", phoneNumberRaw);
                 console.log("addressesRaw:", addressesRaw);
                 setItems(cartItems.items ?? []);
-                
                 // Process phone number
                 let userPhone = "";
                 console.log("Processing phoneNumberRaw:", phoneNumberRaw);
@@ -59,7 +58,6 @@ export default function CartPage() {
                     ...prev,
                     phoneNumber: userPhone
                 }));
-                
                 // Process addresses
                 let userAddresses = [];
                 if (Array.isArray(addressesRaw)) {

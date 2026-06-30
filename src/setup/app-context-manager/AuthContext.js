@@ -41,7 +41,6 @@ export function AuthProvider({ children }) {
                 }
             } catch (err) {
                 console.log("Auth initialization failed (no active session):", err.message);
-                // This is normal if user is not logged in - just clear state
                 setUser(null);
                 setAccessToken(null);
                 authStore.clear();
@@ -50,9 +49,7 @@ export function AuthProvider({ children }) {
             }
         }
         init();
-    }, []); // Run once on mount
-
-    // Initialize SignalR when user is authenticated
+    }, []);
     useEffect(() => {
         if (!accessToken) return;
 
@@ -60,7 +57,6 @@ export function AuthProvider({ children }) {
 
         async function initSignalR() {
             try {
-                // Stop any existing connection first
                 if (signalRService.getConnectionState() !== signalR.HubConnectionState.Disconnected) {
                     console.log("Stopping existing SignalR connection before reinitializing");
                     await signalRService.stopConnection();
@@ -69,8 +65,6 @@ export function AuthProvider({ children }) {
                 await signalRService.startConnection();
                 signalRInitialized.current = true;
                 console.log("SignalR initialized globally");
-
-                // Register global notification handlers
                 const handleMessage = (data) => {
                     if (!mounted) return;
 
@@ -78,8 +72,6 @@ export function AuthProvider({ children }) {
 
                     const senderName = data.senderName || data.SenderName || "Unknown";
                     const messageText = data.message || data.Message || "";
-
-                    // Show browser notification
                     if ("Notification" in window) {
                         if (Notification.permission === "granted") {
                             console.log("Showing browser notification");
@@ -113,8 +105,6 @@ export function AuthProvider({ children }) {
 
                     const title = data.title || data.Title || "New Notification";
                     const message = data.message || data.Message || "";
-
-                    // Show browser notification
                     if ("Notification" in window) {
                         if (Notification.permission === "granted") {
                             console.log("Showing browser notification");
@@ -157,7 +147,6 @@ export function AuthProvider({ children }) {
         initSignalR();
 
         return () => {
-            // Don't stop connection on unmount - keep it alive
         };
     }, [accessToken]);
 

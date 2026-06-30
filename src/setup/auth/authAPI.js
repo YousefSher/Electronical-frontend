@@ -37,7 +37,6 @@ export async function registerApi(params) {
 }
 
 export async function refreshAccessTokenApi() {
-    // If already refreshing, return the existing promise
     if (isRefreshing && refreshPromise) {
         console.log("Already refreshing, waiting for existing refresh");
         return refreshPromise;
@@ -62,7 +61,6 @@ export async function refreshAccessTokenApi() {
                 throw new Error("Invalid JSON from server");
             }
             if (!refreshRes.ok) {
-                // Only clear auth store on 401/403 (session expired), not on 400 (no refresh token)
                 if (refreshRes.status === 401 || refreshRes.status === 403) {
                     console.log("Session expired, clearing auth store");
                     authStore.clear();

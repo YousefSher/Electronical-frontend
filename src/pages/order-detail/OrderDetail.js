@@ -284,8 +284,6 @@ export default function OrderDetail() {
                   )}
                 </div>
               </div>
-              
-              {/* Customer Location */}
               {(order.latitude || order.Latitude) && (order.longitude || order.Longitude) && (
                 <div className="order-detail-section">
                   <h2>Delivery Location</h2>
@@ -387,11 +385,8 @@ export default function OrderDetail() {
                   </div>
                 </div>
               )}
-
-              {/* Action buttons */}
               <div className="order-detail-section">
                 <div className="order-detail-actions">
-                  {/* Customer actions */}
                   {!isStoreOwner && order.orderState === "Accepted" && (
                     <button
                       onClick={handleConfirmOrder}
@@ -414,8 +409,6 @@ export default function OrderDetail() {
                         {actionLoading ? "Cancelling..." : "Cancel Order"}
                       </button>
                     )}
-                  
-                  {/* Store owner actions */}
                   {isStoreOwner && order.orderState === "Pending" && (
                     <>
                       <button
@@ -447,8 +440,6 @@ export default function OrderDetail() {
               </div>
             </>
           )}
-
-          {/* Accept Order Modal */}
           {showAcceptModal && (
             <div className="modal-overlay" onClick={() => setShowAcceptModal(false)}>
               <div className="modal-content" onClick={(e) => e.stopPropagation()}>

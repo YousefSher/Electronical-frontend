@@ -34,9 +34,7 @@ export default function Marketplace() {
             try {
                 const data = await SearchListings({ searchTerm: searchQuery, page: currentPage, pageSize: 9, sortBy });
                 if (isMounted && !controller.signal.aborted) {
-                    // Handle possible data wrappers ($values, data.items, etc.)
                     let listingsArray = Array.isArray(data) ? data : (data?.items || data?.$values || data?.listings || []);
-                    // Remove duplicates by ID
                     const uniqueListings = listingsArray.filter((listing, index, self) =>
                         index === self.findIndex((l) => l.id === listing.id)
                     );
@@ -68,7 +66,6 @@ export default function Marketplace() {
         e.preventDefault();
         setActionError(null);
         setActionSuccess(null);
-        // Validate max images
         if (createForm.images && createForm.images.length > 20) {
             setActionError("You can only upload a maximum of 20 additional images");
             return;
@@ -91,7 +88,6 @@ export default function Marketplace() {
                     images: [],
                 });
                 setActionSuccess("Listing created successfully!");
-                // Refresh listings
                 const data = await SearchListings({ searchTerm, page: 1, pageSize: 9, sortBy });
                 setListings(data.items || []);
                 setCurrentPage(1);
@@ -107,13 +103,10 @@ export default function Marketplace() {
         <>
             <Navbar user={user} onLogout={logout} />
             <div className="marketplace-page">
-                {/* Header */}
                 <div className="marketplace-header">
                     <h1 className="marketplace-title">Refurbishment Marketplace</h1>
                     <p className="marketplace-subtitle">Browse and list refurbished electronics</p>
                 </div>
-
-                {/* Error/Success Messages */}
                 {actionError && (
                     <div className="form-validation-error" style={{ marginBottom: "16px" }}>
                         {actionError}
@@ -124,8 +117,6 @@ export default function Marketplace() {
                         {actionSuccess}
                     </div>
                 )}
-
-                {/* Search and Filters */}
                 <div className="marketplace-controls">
                     <form onSubmit={handleSearch} className="marketplace-search-form">
                         <input
@@ -172,8 +163,6 @@ export default function Marketplace() {
                         )}
                     </div>
                 </div>
-
-                {/* Listings Grid */}
                 <div className="marketplace-main">
                     {loading ? (
                         <p className="marketplace-loading">Loading...</p>

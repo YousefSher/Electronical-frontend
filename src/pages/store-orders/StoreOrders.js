@@ -17,9 +17,7 @@ export default function StoreOrders() {
     const [alertData, setAlertData] = useState(null);
     const [searchQuery, setSearchQuery] = useState("");
     const [searchError, setSearchError] = useState(null);
-    const [geocodedAddresses, setGeocodedAddresses] = useState({}); // key: orderId, value: address
-    
-    // Helper function to reverse geocode lat/long
+    const [geocodedAddresses, setGeocodedAddresses] = useState({});
     const reverseGeocode = async (latitude, longitude, orderId) => {
         if (!latitude || !longitude) return;
         try {
@@ -43,8 +41,6 @@ export default function StoreOrders() {
                 console.log("Fetched store orders:", ordersData);
                 setOrders(ordersData);
                 setAllOrders(ordersData);
-                
-                // Reverse geocode each order's customer location
                 for (const order of ordersData) {
                     const lat = order.latitude || order.Latitude;
                     const long = order.longitude || order.Longitude;

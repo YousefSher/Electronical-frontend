@@ -6,9 +6,6 @@ import {
     MarkAsReadApi,
     MarkNotificationAsReadApi,
 } from "./messagingApi.js";
-
-// ─── Conversation list (inbox) ────────────────────────────────────────────────
-// Backend returns the DTO directly — no { success, data } wrapper.
 export async function GetConversations() {
     const response = await GetConversationListApi();
     const text = await response.text();
@@ -17,7 +14,6 @@ export async function GetConversations() {
     try {
         data = JSON.parse(text);
     } catch (e) {
-        // If JSON parsing fails, use the text as error message
         if (!response.ok) {
             const error = new Error(text || "Failed to load conversations");
             error.status = response.status;
@@ -31,11 +27,8 @@ export async function GetConversations() {
         error.status = response.status;
         throw error;
     }
-    // Backend returns array directly or wrapped — handle both shapes gracefully
     return Array.isArray(data) ? data : data.data || data.items || [];
 }
-
-// ─── Notifications ────────────────────────────────────────────────────────────
 export async function GetNotifications(pageSize = 20, cursorDate = null, cursorId = null) {
     const params = {
         PageSize: pageSize,
@@ -70,8 +63,6 @@ export async function GetNotifications(pageSize = 20, cursorDate = null, cursorI
         nextCursorId: payload.nextCursorId || null,
     };
 }
-
-// ─── Send message ─────────────────────────────────────────────────────────────
 export async function SendMessage(receiverUserId, messageText) {
     const response = await SendMessageApi(receiverUserId, messageText);
     const text = await response.text();
@@ -95,8 +86,6 @@ export async function SendMessage(receiverUserId, messageText) {
     }
     return data.data ?? data;
 }
-
-// ─── Get conversation messages ────────────────────────────────────────────────
 export async function GetConversation(
     otherUserId,
     pageSize = 20,
@@ -137,8 +126,6 @@ export async function GetConversation(
         nextCursorDate: payload.nextCursorDate || null,
     };
 }
-
-// ─── Mark as read ─────────────────────────────────────────────────────────────
 export async function MarkAsRead(otherUserId) {
     const response = await MarkAsReadApi(otherUserId);
     const text = await response.text();
@@ -162,8 +149,6 @@ export async function MarkAsRead(otherUserId) {
     }
     return data.data ?? data;
 }
-
-// ─── Mark notification as read ─────────────────────────────────────────────────
 export async function MarkNotificationAsRead(notificationId) {
     const response = await MarkNotificationAsReadApi(notificationId);
     const text = await response.text();

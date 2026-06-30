@@ -12,12 +12,8 @@ import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import { signalRService } from "../../services/signalrService.js";
 import Navbar from "../../common/Navbar/Navbar.js";
 import "./messaging.style.css";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 function timeAgo(dateStr) {
     if (!dateStr) return "";
-    // Append 'Z' to treat the date as UTC (backend sends UTC time)
     const date = new Date(dateStr + 'Z');
     const now = new Date();
     const diff = now.getTime() - date.getTime();
@@ -34,9 +30,6 @@ function timeAgo(dateStr) {
 function avatarUrl(name) {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "?")}&&background=2563eb&color=fff&bold=true`;
 }
-
-// ─── Notifications panel ──────────────────────────────────────────────────────
-
 function NotificationsPanel({ onNotificationClick }) {
     const [notifications, setNotifications] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -73,15 +66,11 @@ function NotificationsPanel({ onNotificationClick }) {
     }
 
     async function handleNotificationClick(notif) {
-        // Call the parent handler for navigation first
         if (onNotificationClick) {
             onNotificationClick(notif);
         }
-
-        // Mark as read after navigation
         try {
             await MarkNotificationAsRead(notif.id);
-            // Mark as read in local state instead of removing
             setNotifications((prev) =>
                 prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n))
             );
@@ -126,9 +115,6 @@ function NotificationsPanel({ onNotificationClick }) {
         </div>
     );
 }
-
-// ─── Conversation list (sidebar) ──────────────────────────────────────────────
-
 function ConversationList({ conversations, selectedId, onSelect }) {
     if (conversations === null)
         return <p className="msg-state-text">Loading…</p>;
@@ -166,9 +152,6 @@ function ConversationList({ conversations, selectedId, onSelect }) {
         </>
     );
 }
-
-// ─── Notification detail view ───────────────────────────────────────────────────
-
 function NotificationDetail({ notification }) {
     if (!notification) {
         return (
@@ -204,9 +187,6 @@ function NotificationDetail({ notification }) {
         </div>
     );
 }
-
-// ─── Chat panel ───────────────────────────────────────────────────────────────
-
 function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMessage }) {
     const [messages, setMessages] = useState([]);
     const [messageInput, setMessageInput] = useState("");
@@ -217,20 +197,14 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
-
-    // Handle incoming messages from SignalR
     useEffect(() => {
         if (!incomingMessage || !conversation) return;
-
-        // Check if message already exists to prevent duplicates
         const messageExists = messages.some(msg =>
             msg.content === incomingMessage.message &&
             msg.sender === incomingMessage.senderId &&
             Math.abs(new Date(msg.timestamp + 'Z').getTime() - new Date(incomingMessage.sentDate + 'Z' || Date.now()).getTime()) < 1000
         );
-
         if (messageExists) return;
-
         const newMessage = normalizeMessages([{
             id: `temp-${Date.now()}`,
             messageText: incomingMessage.message,
@@ -239,10 +213,7 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
             sentDate: incomingMessage.sentDate || new Date().toISOString(),
             isRead: false
         }], currentUserId)[0];
-
         setMessages(prev => [...prev, newMessage]);
-
-        // Clear incomingMessage after processing to prevent duplicates on tab switch
         setIncomingMessage(null);
     }, [incomingMessage, conversation, currentUserId, messages, setIncomingMessage]);
 
@@ -256,7 +227,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
             setLoading(true);
             try {
                 const data = await GetConversation(conversation.otherUserId);
-                // Reverse messages so newest are at the bottom (like WhatsApp)
                 const normalizedMessages = normalizeMessages(data.messages, currentUserId);
                 setMessages(normalizedMessages.reverse());
                 setHasMore(data.hasMore);
@@ -270,8 +240,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
         }
         loadConversation();
     }, [conversation?.otherUserId, currentUserId]);
-
-    // Clear incomingMessage when conversation changes to prevent duplicates on tab switch
     useEffect(() => {
         if (!conversation) {
             setIncomingMessage(null);
@@ -304,7 +272,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
                 nextCursor.id,
                 nextCursor.date
             );
-            // Reverse and prepend older messages (since we reversed initial messages)
             const normalizedMessages = normalizeMessages(data.messages, currentUserId);
             setMessages((prev) => [...normalizedMessages.reverse(), ...prev]);
             setHasMore(data.hasMore);
@@ -351,7 +318,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
         } catch (err) {
             console.error("Failed to send:", err);
             setMessages((prev) => prev.filter((m) => m.id !== tempId));
-            // Show error message to user
             alert(err.message || "Failed to send message");
         }
     }
@@ -373,7 +339,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
 
     return (
         <>
-            {/* Header */}
             <div className="chat-header">
                 <div className="chat-header-left">
                     <img
@@ -460,9 +425,6 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
         </>
     );
 }
-
-// ─── Main Messaging Page ──────────────────────────────────────────────────────
-
 const TABS = [
     { key: "messages", label: "Messages" },
     { key: "notifications", label: "Notifications" },
@@ -479,8 +441,6 @@ export default function MessagingPage() {
     const [selectedNotification, setSelectedNotification] = useState(null);
     const [notifications, setNotifications] = useState([]);
     const [incomingMessage, setIncomingMessage] = useState(null);
-
-    // Fetch conversations function
     const fetchConversations = useCallback(async () => {
         try {
             const raw = await GetConversations();
@@ -508,17 +468,11 @@ export default function MessagingPage() {
             return [];
         }
     }, []);
-
-    // Use refs to get current values in SignalR callbacks
     const selectedConversationRef = useRef(selectedConversation);
     const fetchConversationsRef = useRef(fetchConversations);
-
-    // Update refs when values change
     useEffect(() => {
         selectedConversationRef.current = selectedConversation;
     }, [selectedConversation]);
-
-    // Auto-select from ?with= query param
     useEffect(() => {
         const params = new URLSearchParams(location.search);
         const withUserId = params.get("with");
@@ -540,17 +494,12 @@ export default function MessagingPage() {
                     unreadCount: 0,
                 });
             }
-            // Ensure we're on the messages tab
             setActiveTab("messages");
         }
     }, [location.search, conversations]);
-
-    // Load conversations on mount (no periodic refresh - SignalR handles real-time updates)
     useEffect(() => {
         fetchConversations();
     }, [fetchConversations]);
-
-    // SignalR message handler for chat panel updates (global connection handles notifications)
     useEffect(() => {
         let mounted = true;
 
@@ -558,14 +507,10 @@ export default function MessagingPage() {
             if (!mounted) return;
 
             console.log("Chat panel: SignalR message received:", data);
-
-            // SignalR converts PascalCase to camelCase
             const senderId = data.senderId || data.SenderId;
             const senderName = data.senderName || data.SenderName || "Unknown";
             const messageText = data.message || data.Message || "";
             const sentDate = data.sentDate || data.SentDate;
-
-            // If the message is from the current conversation, add it to the messages
             const currentConv = selectedConversationRef.current;
             if (currentConv && currentConv.otherUserId === senderId) {
                 setIncomingMessage({
@@ -573,11 +518,9 @@ export default function MessagingPage() {
                     senderName,
                     message: messageText,
                     sentDate,
-                    _id: `${senderId}-${sentDate || Date.now()}` // Unique ID to prevent duplicates
+                    _id: `${senderId}-${sentDate || Date.now()}`
                 });
             }
-
-            // Refresh conversations to update last message and unread count
             fetchConversationsRef.current();
         };
 
@@ -593,14 +536,12 @@ export default function MessagingPage() {
         setSelectedConversation(conv);
         setActiveTab("messages");
         navigate(`/messaging?with=${conv.otherUserId}`, { replace: true });
-        // Clear unread badge
         setConversations((prev) =>
             prev.map((c) => (c.id === conv.id ? { ...c, unreadCount: 0 } : c))
         );
     }
 
     function handleNotificationClick(notif) {
-        // Show notification in larger view
         setSelectedNotification(notif);
     }
 
@@ -608,9 +549,7 @@ export default function MessagingPage() {
         <>
             <Navbar user={user} onLogout={logout} />
             <div className="messaging-page">
-                {/* Sidebar */}
                 <aside className="messaging-sidebar">
-                {/* Tabs */}
                 <div className="sidebar-tabs">
                     {TABS.map((tab) => (
                         <button
@@ -635,8 +574,6 @@ export default function MessagingPage() {
                     )}
                 </div>
             </aside>
-
-            {/* Main area */}
             <main className="messaging-main">
                 {activeTab === "messages" ? (
                     <ChatPanel

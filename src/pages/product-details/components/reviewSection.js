@@ -90,7 +90,6 @@ export default function ReviewSection({ productId, user, storeMode }) {
                 const items = data.items ?? [];
                 setReviews(items);
                 setTotalPages(data.totalPages ?? 1);
-                // check if current user already reviewed
                 const existing = items.find(r => (r.userId ?? r.UserId) === user?.userId);
                 setUserReview(existing ?? null);
             })

@@ -27,7 +27,6 @@
     line-height: 1.5;
 }
 
-/* Header */
 .marketplace-header {
     text-align: center;
     margin-bottom: 30px;
@@ -143,7 +142,6 @@
     background-color: #15803d;
 }
 
-/* Main Content */
 .marketplace-main {
     margin-bottom: 30px;
 }
@@ -174,7 +172,6 @@
     }
 }
 
-/* Card */
 .marketplace-card {
     background: white;
     border: 1px solid #e2e8f0;
@@ -333,7 +330,6 @@
     color: #2d3748;
 }
 
-/* Modal */
 .marketplace-modal-overlay {
     position: fixed;
     top: 0;

@@ -60,8 +60,6 @@
     width: 100%;
     min-width: 0;
 }
-
-/* Images */
 .listing-detail-images {
     display: flex;
     flex-direction: column;
@@ -139,8 +137,6 @@
 .listing-detail-thumbnail.active {
     border-color: #2563eb;
 }
-
-/* Info */
 .listing-detail-info {
     display: flex;
     flex-direction: column;
@@ -286,8 +282,6 @@
     background: #a0aec0;
 }
 
-
-/* Bids */
 .listing-detail-bids-header {
     display: flex;
     justify-content: space-between;
@@ -447,8 +441,6 @@
 .listing-detail-accept-btn:hover {
     background-color: #15803d;
 }
-
-/* Q&A */
 .listing-detail-qa {
     min-width: 0;
 }
