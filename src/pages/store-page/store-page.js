@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import NavBar from "../../common/Navbar/Navbar.js";
 import ProductCard from "../../common/item-card/ProductCard.js";
 import StoreSection from "./components/StoreSection.js";
-import { BrandingModal, SectionModal, RefundPolicyModal, ImportProductsModal } from "./components/StoreModals.js";
+import { BrandingModal, SectionModal, RefundPolicyModal, ImportProductsModal, ManageForumModal } from "./components/StoreModals.js";
 import { ProductManagementModal } from "./components/ProductManagementModal.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import defaultStoreImg from "../../assets/images/default-store-img.jpg";
@@ -70,6 +70,7 @@ export default function StorePage() {
     const [manageProduct, setManageProduct] = useState(null);
     const [showImport, setShowImport] = useState(false);
     const [selectedLocIdx, setSelectedLocIdx] = useState(0);
+    const [showManageForum, setShowManageForum] = useState(false);
 
     const isOwner = !!(user && store && user.userId === store.ownerUserId);
     useEffect(() => {
@@ -296,6 +297,9 @@ export default function StorePage() {
                                 <button className="sp-toolbar-btn" onClick={() => setShowImport(true)}>
                                     ⬆ Import Products
                                 </button>
+                                <button className="sp-toolbar-btn" onClick={() => setShowManageForum(true)}>
+                                    💬 Manage Forum
+                                </button>
                                 <button className="sp-toolbar-btn" onClick={() => setViewMode(v => v === "public" ? "inventory" : "public")}>
                                     {viewMode === "public" ? "📋 Manage Inventory" : "🏪 View Public Store"}
                                 </button>
@@ -500,6 +504,9 @@ export default function StorePage() {
                         if (viewMode === "inventory") fetchInventory(invPage);
                     }}
                 />
+            )}
+            {showManageForum && (
+                <ManageForumModal onClose={() => setShowManageForum(false)} />
             )}
         </>
     );

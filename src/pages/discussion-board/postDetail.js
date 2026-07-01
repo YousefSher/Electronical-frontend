@@ -13,6 +13,10 @@ export default function PostDetail() {
   const [loading, setLoading] = useState(true);
   const [newComment, setNewComment] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportData, setReportData] = useState(null);
+  const [reportReason, setReportReason] = useState('OffensiveContent');
+  const [submittingReport, setSubmittingReport] = useState(false);
 
   const fetchPost = async () => {
     try {
@@ -77,20 +81,69 @@ export default function PostDetail() {
   const handleDeletePost = async () => {
     if (!window.confirm("Are you sure you want to delete this post?")) return;
     try {
-      await discussionService.deletePost(id);
+      if (user && (user.role === 'Admin' || user.role === 'SuperAdmin') && user.username !== post.authorUsername) {
+        await discussionService.adminDeletePost(id);
+      } else {
+        await discussionService.deletePost(id);
+      }
       navigate('/discussions');
     } catch (err) {
       alert("Failed to delete post.");
     }
   };
 
-  const handleDeleteComment = async (commentId) => {
+  const handleDeleteComment = async (commentId, authorUsername) => {
     if (!window.confirm("Are you sure you want to delete this comment?")) return;
     try {
-      await discussionService.deleteComment(commentId);
+      if (user && (user.role === 'Admin' || user.role === 'SuperAdmin') && user.username !== authorUsername) {
+        await discussionService.adminDeleteComment(commentId);
+      } else {
+        await discussionService.deleteComment(commentId);
+      }
       fetchPost();
     } catch (err) {
       alert("Failed to delete comment.");
+    }
+  };
+
+  const handleClosePost = async () => {
+    if (!window.confirm("Are you sure you want to close this post?")) return;
+    try {
+      await discussionService.closePost(id, "Other");
+      fetchPost();
+    } catch (err) {
+      alert("Failed to close post.");
+    }
+  };
+
+  const handleReportPost = () => {
+    setReportData({ type: 'post', id: id });
+    setReportReason('OffensiveContent');
+    setReportModalOpen(true);
+  };
+
+  const handleReportComment = (commentId) => {
+    setReportData({ type: 'comment', id: commentId });
+    setReportReason('OffensiveContent');
+    setReportModalOpen(true);
+  };
+
+  const submitReport = async () => {
+    if (!reportData) return;
+    setSubmittingReport(true);
+    try {
+      if (reportData.type === 'post') {
+        await discussionService.report({ postId: reportData.id, reason: reportReason });
+        alert("Post reported successfully.");
+      } else {
+        await discussionService.report({ commentId: reportData.id, reason: reportReason });
+        alert("Comment reported successfully.");
+      }
+      setReportModalOpen(false);
+    } catch (err) {
+      alert("Failed to submit report.");
+    } finally {
+      setSubmittingReport(false);
     }
   };
 
@@ -117,6 +170,16 @@ export default function PostDetail() {
           {user && (user.username === post.authorUsername || user.role === 'Admin' || user.role === 'SuperAdmin') && (
             <button className="btn-danger" onClick={handleDeletePost} style={{marginRight: '10px'}}>
               Delete Post
+            </button>
+          )}
+          {user && (user.role === 'Admin' || user.role === 'SuperAdmin') && post.state !== 'Closed' && (
+            <button className="btn-secondary" onClick={handleClosePost} style={{marginRight: '10px'}}>
+              Close Post
+            </button>
+          )}
+          {user && (
+            <button className="btn-secondary" onClick={handleReportPost} style={{marginRight: '10px'}}>
+              Report
             </button>
           )}
           <button className="btn-secondary" onClick={() => navigate('/discussions')}>
@@ -186,8 +249,13 @@ export default function PostDetail() {
                     👎 {comment.dislikeCount || 0}
                   </button>
                   {user && (user.username === comment.authorUsername || user.role === 'Admin' || user.role === 'SuperAdmin') && (
-                    <button className="btn-react btn-react-danger" onClick={() => handleDeleteComment(comment.id)} style={{color: 'red', marginLeft: '10px'}}>
+                    <button className="btn-react btn-react-danger" onClick={() => handleDeleteComment(comment.id, comment.authorUsername)} style={{color: 'red', marginLeft: '10px'}}>
                       Delete
+                    </button>
+                  )}
+                  {user && (
+                    <button className="btn-react" onClick={() => handleReportComment(comment.id)} style={{marginLeft: '10px'}}>
+                      Report
                     </button>
                   )}
                 </div>
@@ -198,6 +266,38 @@ export default function PostDetail() {
           )}
         </div>
       </div>
+
+      {reportModalOpen && (
+        <div className="sp-modal-backdrop" style={{
+          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+          backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
+        }}>
+          <div className="sp-modal" style={{
+            backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '400px', maxWidth: '90%', boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
+          }}>
+            <h2 style={{marginTop: 0, marginBottom: '20px', fontSize: '1.4rem'}}>Report {reportData?.type === 'post' ? 'Post' : 'Comment'}</h2>
+            <div className="form-group">
+              <label className="form-label" style={{marginBottom: '10px', display: 'block', fontWeight: 600}}>Select Reason</label>
+              <select 
+                className="form-control" 
+                value={reportReason}
+                onChange={(e) => setReportReason(e.target.value)}
+                style={{width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc', marginBottom: '20px'}}
+              >
+                <option value="OffensiveContent">Offensive Content</option>
+                <option value="OffTopic">Off Topic</option>
+                <option value="InappropriateContent">Inappropriate Content</option>
+              </select>
+            </div>
+            <div style={{display: 'flex', justifyContent: 'flex-end', gap: '10px'}}>
+              <button className="btn-secondary" onClick={() => setReportModalOpen(false)} disabled={submittingReport}>Cancel</button>
+              <button className="btn-primary" onClick={submitReport} disabled={submittingReport} style={{backgroundColor: '#ef4444', color: 'white'}}>
+                {submittingReport ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
