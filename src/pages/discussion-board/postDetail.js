@@ -3,12 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { discussionService } from '../../services/discussionService.js';
 import { signalRService } from '../../services/signalrService.js';
 import { useAuth } from '../../setup/app-context-manager/AuthContext.js';
+import NavBar from "../../common/Navbar/Navbar.js";
 import './discussionBoard.css';
 
 export default function PostDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
   const [newComment, setNewComment] = useState('');
@@ -34,14 +35,13 @@ export default function PostDetail() {
     fetchPost();
 
     const handleSignalRMessage = (data) => {
-      // Example real-time update handling
       if (data.type === 'NewComment' && data.postId === parseInt(id)) {
-        fetchPost(); // Refresh on new comment
+        fetchPost();
       }
     };
 
     signalRService.onMessage(handleSignalRMessage);
-    
+
     if (signalRService.getConnectionState() !== 'Connected') {
       signalRService.startConnection().catch(console.error);
     }
@@ -59,7 +59,7 @@ export default function PostDetail() {
     try {
       await discussionService.addComment(id, newComment);
       setNewComment('');
-      fetchPost(); // Refresh to see the new comment
+      fetchPost();
     } catch (err) {
       console.error(err);
       alert('Failed to post comment.');
@@ -70,9 +70,8 @@ export default function PostDetail() {
 
   const handleReact = async (commentId, type) => {
     try {
-      // type: 1 for Like, 2 for Dislike
       await discussionService.reactToComment(commentId, type);
-      fetchPost(); // Refresh to update counts
+      fetchPost();
     } catch (err) {
       console.error('Failed to react', err);
     }
@@ -148,156 +147,148 @@ export default function PostDetail() {
   };
 
   if (loading) {
-    return <div className="discussion-container"><div className="loading-spinner">Loading post...</div></div>;
+    return <><NavBar user={user} onLogout={logout} /><div className="loading-spinner">Loading post details...</div></>;
   }
 
   if (!post) {
-    return (
-      <div className="discussion-container">
-        <div className="discussion-header">
-          <h1>Post Not Found</h1>
-          <button className="btn-secondary" onClick={() => navigate('/discussions')}>Go Back</button>
-        </div>
-      </div>
-    );
+    return <><NavBar user={user} onLogout={logout} /><div className="discussion-container"><div style={{ textAlign: 'center', padding: '50px' }}><h2>Post not found</h2><button className="btn-secondary" onClick={() => navigate('/discussions')}>Back</button></div></div></>;
   }
 
   return (
-    <div className="discussion-container">
-      <div className="discussion-header">
-        <h1>{post.title}</h1>
-        <div>
-          {user && (user.username === post.authorUsername || user.role === 'Admin' || user.role === 'SuperAdmin') && (
-            <button className="btn-danger" onClick={handleDeletePost} style={{marginRight: '10px'}}>
-              Delete Post
-            </button>
-          )}
-          {user && (user.role === 'Admin' || user.role === 'SuperAdmin') && post.state !== 'Closed' && (
-            <button className="btn-secondary" onClick={handleClosePost} style={{marginRight: '10px'}}>
-              Close Post
-            </button>
-          )}
-          {user && (
-            <button className="btn-secondary" onClick={handleReportPost} style={{marginRight: '10px'}}>
-              Report
-            </button>
-          )}
-          <button className="btn-secondary" onClick={() => navigate('/discussions')}>
-            Back to Discussions
-          </button>
-        </div>
-      </div>
+    <>
+      <NavBar user={user} onLogout={logout} />
+      <div className="discussion-container">
+        <div className="discussion-content">
 
-      <div className="discussion-content">
-        <div className="post-detail-container">
-          <div className="post-meta">
-            <span className="post-category">{post.category || 'General'}</span>
-            <span>By {post.authorUsername}</span>
-            <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+          <div className="discussion-header" style={{ marginBottom: '20px' }}>
+            <button className="btn-secondary" onClick={() => navigate('/discussions')}>
+              ← Back to Discussions
+            </button>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              {user && (user.username === post.authorUsername || user.role === 'Admin' || user.role === 'SuperAdmin') && (
+                <button className="btn-danger" onClick={handleDeletePost}>Delete Post</button>
+              )}
+              {user && (user.role === 'Admin' || user.role === 'SuperAdmin') && !post.isClosed && (
+                <button className="btn-secondary" onClick={handleClosePost}>Lock Post</button>
+              )}
+              {user && user.username !== post.authorUsername && (
+                <button className="btn-secondary" onClick={handleReportPost}>🚩 Report</button>
+              )}
+            </div>
           </div>
 
-          <div className="post-detail-body">
-            {post.description}
-          </div>
-          
-          {post.tags && post.tags.length > 0 && (
-            <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
-              {post.tags.map(tag => (
-                <span key={tag} style={{ background: '#f1f5f9', padding: '4px 8px', borderRadius: '4px', fontSize: '0.85rem' }}>
-                  #{tag}
-                </span>
+          <div className="post-detail-container">
+            <h1 className="post-title" style={{ fontSize: '2.5rem', marginBottom: '20px' }}>{post.title}</h1>
+            <div className="post-meta">
+              <span className="post-category">{post.category || 'General'}</span>
+              <span>By <strong>{post.authorUsername}</strong></span>
+              <span>{new Date(post.createdAt).toLocaleString()}</span>
+              {post.isClosed && <span style={{ color: 'red', fontWeight: 'bold' }}>[CLOSED]</span>}
+            </div>
+
+            <div className="post-detail-body">
+              {post.description.split('\n').map((line, i) => (
+                <p key={i}>{line}</p>
               ))}
             </div>
-          )}
-        </div>
+          </div>
 
-        <div className="comments-section">
-          <h3 className="comments-title">Comments ({post.comments?.length || 0})</h3>
-          
-          <div className="post-detail-container" style={{ marginBottom: '40px' }}>
-            <form onSubmit={handleAddComment}>
-              <div className="form-group">
-                <textarea 
-                  className="form-control" 
-                  placeholder="Leave a comment..."
+          <div className="comments-section">
+            <h3 className="comments-title">Comments ({post.comments?.length || 0})</h3>
+
+            {post.isClosed ? (
+              <div style={{ padding: '20px', backgroundColor: 'rgba(254, 226, 226, 0.5)', borderRadius: '12px', color: '#dc2626', marginBottom: '30px', fontWeight: 'bold', border: '1px solid #fecaca' }}>
+                This post is closed. No new comments can be added.
+              </div>
+            ) : user ? (
+              <form onSubmit={handleAddComment} className="form-group" style={{ marginBottom: '40px' }}>
+                <textarea
+                  className="form-control"
+                  style={{ minHeight: '100px', marginBottom: '15px' }}
+                  placeholder="Write a comment..."
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   required
                 />
-              </div>
-              <button type="submit" className="btn-primary" disabled={submittingComment}>
-                {submittingComment ? 'Posting...' : 'Post Comment'}
-              </button>
-            </form>
+                <button type="submit" className="btn-primary" disabled={submittingComment}>
+                  {submittingComment ? 'Posting...' : 'Post Comment'}
+                </button>
+              </form>
+            ) : (
+              <p style={{ marginBottom: '30px', color: 'var(--discussion-text-muted)' }}>You must be logged in to comment.</p>
+            )}
+
+            <div className="post-list">
+              {post.comments?.map(comment => (
+                <div key={comment.id} className="comment-card">
+                  <div className="comment-author">
+                    <span>{comment.authorUsername}</span>
+                    <span className="comment-date">{new Date(comment.createdAt).toLocaleString()}</span>
+                  </div>
+                  <div className="comment-content">
+                    {comment.content}
+                  </div>
+
+                  <div className="comment-actions">
+                    <button
+                      className={`btn-react ${comment.userReaction === 1 ? 'active' : ''}`}
+                      onClick={() => handleReact(comment.id, 1)}
+                    >
+                      👍 {comment.likes}
+                    </button>
+                    <button
+                      className={`btn-react ${comment.userReaction === 2 ? 'active' : ''}`}
+                      onClick={() => handleReact(comment.id, 2)}
+                    >
+                      👎 {comment.dislikes}
+                    </button>
+
+                    {user && user.username !== comment.authorUsername && (
+                      <button className="btn-react" onClick={() => handleReportComment(comment.id)}>
+                        🚩 Report
+                      </button>
+                    )}
+
+                    {user && (user.username === comment.authorUsername || user.role === 'Admin' || user.role === 'SuperAdmin') && (
+                      <button className="btn-danger" style={{ marginLeft: 'auto', padding: '4px 10px', fontSize: '0.8rem' }} onClick={() => handleDeleteComment(comment.id, comment.authorUsername)}>
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {post.comments?.length === 0 && (
+                <p style={{ color: 'var(--discussion-text-muted)', fontStyle: 'italic' }}>No comments yet.</p>
+              )}
+            </div>
           </div>
 
-          {post.comments && post.comments.length > 0 ? (
-            post.comments.map(comment => (
-              <div key={comment.id} className="comment-card">
-                <div className="comment-author">
-                  <span>{comment.authorUsername}</span>
-                  <span className="comment-date">{new Date(comment.createdAt).toLocaleDateString()}</span>
-                </div>
-                <div className="comment-content">
-                  {comment.content}
-                </div>
-                <div className="comment-actions">
-                  <button className="btn-react" onClick={() => handleReact(comment.id, 1)}>
-                    👍 {comment.likeCount || 0}
-                  </button>
-                  <button className="btn-react" onClick={() => handleReact(comment.id, 2)}>
-                    👎 {comment.dislikeCount || 0}
-                  </button>
-                  {user && (user.username === comment.authorUsername || user.role === 'Admin' || user.role === 'SuperAdmin') && (
-                    <button className="btn-react btn-react-danger" onClick={() => handleDeleteComment(comment.id, comment.authorUsername)} style={{color: 'red', marginLeft: '10px'}}>
-                      Delete
-                    </button>
-                  )}
-                  {user && (
-                    <button className="btn-react" onClick={() => handleReportComment(comment.id)} style={{marginLeft: '10px'}}>
-                      Report
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))
-          ) : (
-            <p>No comments yet. Be the first to share your thoughts!</p>
-          )}
         </div>
+
+        {/* Report Modal */}
+        {reportModalOpen && (
+          <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, backdropFilter: 'blur(5px)' }}>
+            <div className="post-detail-container" style={{ width: '400px', margin: 0, padding: '30px' }}>
+              <h3 style={{ marginTop: 0 }}>Report {reportData?.type === 'post' ? 'Post' : 'Comment'}</h3>
+              <div className="form-group">
+                <label className="form-label">Reason</label>
+                <select className="form-control" value={reportReason} onChange={(e) => setReportReason(e.target.value)}>
+                  <option value="OffensiveContent">Offensive Content</option>
+                  <option value="Spam">Spam</option>
+                  <option value="Harassment">Harassment</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '20px' }}>
+                <button className="btn-secondary" onClick={() => setReportModalOpen(false)}>Cancel</button>
+                <button className="btn-primary" onClick={submitReport} disabled={submittingReport}>Submit Report</button>
+              </div>
+            </div>
+          </div>
+        )}
+
       </div>
-
-      {reportModalOpen && (
-        <div className="sp-modal-backdrop" style={{
-          position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
-          backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000
-        }}>
-          <div className="sp-modal" style={{
-            backgroundColor: 'white', padding: '25px', borderRadius: '12px', width: '400px', maxWidth: '90%', boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
-          }}>
-            <h2 style={{marginTop: 0, marginBottom: '20px', fontSize: '1.4rem'}}>Report {reportData?.type === 'post' ? 'Post' : 'Comment'}</h2>
-            <div className="form-group">
-              <label className="form-label" style={{marginBottom: '10px', display: 'block', fontWeight: 600}}>Select Reason</label>
-              <select 
-                className="form-control" 
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                style={{width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #ccc', marginBottom: '20px'}}
-              >
-                <option value="OffensiveContent">Offensive Content</option>
-                <option value="OffTopic">Off Topic</option>
-                <option value="InappropriateContent">Inappropriate Content</option>
-              </select>
-            </div>
-            <div style={{display: 'flex', justifyContent: 'flex-end', gap: '10px'}}>
-              <button className="btn-secondary" onClick={() => setReportModalOpen(false)} disabled={submittingReport}>Cancel</button>
-              <button className="btn-primary" onClick={submitReport} disabled={submittingReport} style={{backgroundColor: '#ef4444', color: 'white'}}>
-                {submittingReport ? 'Submitting...' : 'Submit Report'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

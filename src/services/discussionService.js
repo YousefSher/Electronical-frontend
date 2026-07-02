@@ -1,6 +1,6 @@
 import { authStore } from "../setup/app-context-manager/authStore.js";
 
-const BASE_URL = process.env.REACT_APP_API_BASE_URL || "";
+const BASE_URL = process.env.REACT_APP_API_URL || "";
 
 const getHeaders = (isMultipart = false) => {
     const token = authStore.getToken();
@@ -24,7 +24,7 @@ export const discussionService = {
         if (params.category) queryParams.append("Category", params.category);
         if (params.sortBy) queryParams.append("SortBy", params.sortBy);
         
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_POSTS_API}?${queryParams.toString()}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/posts?${queryParams.toString()}`, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch posts");
@@ -32,7 +32,7 @@ export const discussionService = {
     },
 
     getPostDetail: async (postId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_POSTS_API}/${postId}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/posts/${postId}`, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch post details");
@@ -40,7 +40,7 @@ export const discussionService = {
     },
 
     createPost: async (postData) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_POSTS_API}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/posts`, {
             method: "POST",
             headers: getHeaders(),
             body: JSON.stringify(postData)
@@ -50,7 +50,7 @@ export const discussionService = {
     },
 
     addComment: async (postId, content) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_POSTS_API}/${postId}/comments`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/posts/${postId}/comments`, {
             method: "POST",
             headers: getHeaders(),
             body: JSON.stringify({ content })
@@ -60,15 +60,15 @@ export const discussionService = {
     },
 
     reactToComment: async (commentId, type) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_COMMENTS_API}/${commentId}/react`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/comments/${commentId}/react`, {
             method: "POST",
             headers: getHeaders(),
-            body: JSON.stringify({ type })
+            body: JSON.stringify({ commentId, type })
         });
         
         if (response.status === 409) {
             // The user already reacted. We "uncheck" their reaction by deleting it.
-            const delResp = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_COMMENTS_API}/${commentId}/react`, {
+            const delResp = await fetch(`${BASE_URL}/api/DiscussionBoard/comments/${commentId}/react`, {
                 method: "DELETE",
                 headers: getHeaders()
             });
@@ -85,7 +85,7 @@ export const discussionService = {
     },
 
     deletePost: async (postId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_POSTS_API}/${postId}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/posts/${postId}`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -94,7 +94,7 @@ export const discussionService = {
     },
 
     deleteComment: async (commentId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_COMMENTS_API}/${commentId}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/comments/${commentId}`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -103,7 +103,7 @@ export const discussionService = {
     },
 
     deleteReaction: async (commentId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_COMMENTS_API}/${commentId}/react`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/comments/${commentId}/react`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -112,7 +112,7 @@ export const discussionService = {
     },
 
     closePost: async (postId, reason) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_POSTS_API}/${postId}/close`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/posts/${postId}/close`, {
             method: "PATCH",
             headers: getHeaders(),
             body: JSON.stringify({ reason })
@@ -122,7 +122,7 @@ export const discussionService = {
     },
 
     report: async (reportData) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_REPORT_API}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/report`, {
             method: "POST",
             headers: getHeaders(),
             body: JSON.stringify(reportData)
@@ -132,7 +132,7 @@ export const discussionService = {
     },
 
     adminDeletePost: async (postId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_ADMIN_API}/posts/${postId}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/admin/posts/${postId}`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -141,7 +141,7 @@ export const discussionService = {
     },
 
     adminDeleteComment: async (commentId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_ADMIN_API}/comments/${commentId}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/admin/comments/${commentId}`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -149,8 +149,16 @@ export const discussionService = {
         return response.text();
     },
 
+    getAllForums: async (page = 1, pageSize = 20) => {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums?page=${page}&pageSize=${pageSize}`, {
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to fetch forums");
+        return response.json();
+    },
+
     createForum: async (forumData) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums`, {
             method: "POST",
             headers: getHeaders(),
             body: JSON.stringify(forumData)
@@ -160,7 +168,7 @@ export const discussionService = {
     },
 
     deleteMyForum: async () => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/mine`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/mine`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -169,7 +177,7 @@ export const discussionService = {
     },
 
     updateMyForumName: async (name) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/mine/name`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/mine/name`, {
             method: "PATCH",
             headers: getHeaders(),
             body: JSON.stringify({ name })
@@ -179,7 +187,7 @@ export const discussionService = {
     },
 
     getMyForumSubscribers: async () => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/mine/subscribers`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/mine/subscribers`, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch forum subscribers");
@@ -187,7 +195,7 @@ export const discussionService = {
     },
 
     getForumPosts: async (forumId, page = 1, pageSize = 20) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/${forumId}/posts?page=${page}&pageSize=${pageSize}`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/${forumId}/posts?page=${page}&pageSize=${pageSize}`, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch forum posts");
@@ -195,7 +203,7 @@ export const discussionService = {
     },
 
     subscribeToForum: async (forumId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/${forumId}/subscribe`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/${forumId}/subscribe`, {
             method: "POST",
             headers: getHeaders()
         });
@@ -204,7 +212,7 @@ export const discussionService = {
     },
 
     unsubscribeFromForum: async (forumId) => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/${forumId}/subscribe`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/${forumId}/subscribe`, {
             method: "DELETE",
             headers: getHeaders()
         });
@@ -213,7 +221,7 @@ export const discussionService = {
     },
 
     getMyForumSubscriptions: async () => {
-        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/subscriptions`, {
+        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/subscriptions`, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch forum subscriptions");
