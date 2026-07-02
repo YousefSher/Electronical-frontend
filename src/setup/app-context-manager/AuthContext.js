@@ -156,8 +156,27 @@ export function AuthProvider({ children }) {
     }
 
     function setUserData(userData) {
-        setUser(userData);
-        authStore.setUserData(userData);
+        let normalizedUserData = userData;
+        if (userData) {
+            const rolesRaw = userData.roles || userData.role;
+            const roles = Array.isArray(rolesRaw) 
+                ? rolesRaw 
+                : (rolesRaw ? [rolesRaw] : []);
+            
+            const normalizedRole = roles.includes("SuperAdmin") ? "SuperAdmin" 
+                : roles.includes("Admin") ? "Admin" 
+                : roles.includes("StoreOwner") ? "StoreOwner" 
+                : roles.includes("Customer") ? "Customer" 
+                : (roles[0] || null);
+
+            normalizedUserData = {
+                ...userData,
+                role: normalizedRole,
+                roles: roles
+            };
+        }
+        setUser(normalizedUserData);
+        authStore.setUserData(normalizedUserData);
     }
 
     async function logout() {

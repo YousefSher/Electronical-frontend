@@ -10,25 +10,32 @@ import visual_identifier from "../../assets/images/visual_product_finder.jpg";
 import progress_circle from "../../assets/images/trust_score_progress_circle.png";
 import NavBar from "../../common/Navbar/Navbar.js";
 import ProductCard from "../../common/item-card/ProductCard.js";
+import { searchProducts } from "../product-search/API/productSearchService.js";
 
 export default function Home(){
     const { user, logout } = useAuth();
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [topProducts, setTopProducts] = useState([]);
     useEffect(() => {
-        async function fetch() {
-            setLoading(true);
-            try {
-                //const res = await getTopProducts(5);
-                //setProducts(res.products ?? []); 
-            } catch (err) {
-                console.error(err);
-            } finally {
-                setLoading(false);
-            }
+    async function fetchTopRated() {
+        try {
+            const res = await searchProducts({
+                searchTerm: "",
+                page: 1,
+                pageSize: 5,
+                sortBy: "rating",
+                sortAscending: false,
+                includeOutOfStock: false,
+                condition:"new"
+            });
+            setTopProducts(res.products?? []);
+        } catch (err) {
+            console.error("Failed to fetch top products:", err);
         }
-        fetch();
-    }, []);
+    }
+    fetchTopRated();
+}, []);
     return (
         <>
         <NavBar user={user} onLogout={logout} />
@@ -44,9 +51,9 @@ export default function Home(){
             <div className="section top-products">
                 <h2 className="title"><span>Top</span> Performing Products</h2>
                 <div className="grid">
-                    {products.length === 0
+                    {topProducts.length === 0
                         ? <p className="product-search-empty">No products found.</p>
-                        : products.map(product => <ProductCard key={product.id} product={product} />)
+                        : topProducts.map(product => <ProductCard key={product.id} product={product} />)
                     }
                 </div>
             </div>

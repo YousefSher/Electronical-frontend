@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { discussionService } from '../../services/discussionService.js';
 import { signalRService } from '../../services/signalrService.js';
+import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
+import NavBar from "../../common/Navbar/Navbar.js";
 import './discussionBoard.css';
 
 export default function DiscussionBoard() {
@@ -9,24 +11,20 @@ export default function DiscussionBoard() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState('');
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchPosts();
-
     const handleSignalRMessage = (data) => {
       // Depending on the data structure, handle real-time new posts
       // Example: if (data.type === 'NewPost') { fetchPosts(); }
       console.log('Realtime message in DiscussionBoard:', data);
     };
-
     signalRService.onMessage(handleSignalRMessage);
-    
-    // Attempt to connect if not already
     if (signalRService.getConnectionState() !== 'Connected') {
       signalRService.startConnection().catch(console.error);
     }
-
     return () => {
       signalRService.removeMessageCallback(handleSignalRMessage);
     };
@@ -40,7 +38,6 @@ export default function DiscussionBoard() {
       if (category) params.category = category;
       
       const response = await discussionService.getPosts(params);
-      // Assuming response is directly the array or response.data
       const data = response.data || response;
       const postsArray = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.Items) ? data.Items : []));
       setPosts(postsArray);
@@ -56,7 +53,7 @@ export default function DiscussionBoard() {
     fetchPosts();
   };
 
-  return (
+  return (<><NavBar user={user} onLogout={logout} />
     <div className="discussion-container">
       <div className="discussion-header">
         <h1>Discussion Board</h1>
@@ -102,6 +99,6 @@ export default function DiscussionBoard() {
           </div>
         )}
       </div>
-    </div>
+    </div></>
   );
 }

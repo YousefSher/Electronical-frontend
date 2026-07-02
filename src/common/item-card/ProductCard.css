@@ -27,6 +27,13 @@
     transition: transform 0.3s ease;
 }
 .pc-card:hover .pc-image { transform: scale(1.04); }
+.pc-bid-btn {
+    background: #16a34a; /* Green */
+}
+
+.pc-bid-btn:hover {
+    background: #15803d;
+}
 
 .pc-fav-btn {
     position: absolute;
@@ -144,3 +151,33 @@
     transition: background 0.15s;
 }
 .pc-cart-btn:hover { background: #1d4ed8; }
+
+.pc-description {
+    font-size: 0.78rem;
+    color: #64748b;
+    padding: 4px 12px 0;
+    margin: 0;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.pc-tag-state-active {
+    background-color: #c6f6d5 !important;
+    color: #22543d !important;
+    border-color: #c6f6d5 !important;
+}
+
+.pc-tag-state-bidding {
+    background-color: #bee3f8 !important;
+    color: #2a4365 !important;
+    border-color: #bee3f8 !important;
+}
+
+.pc-tag-state-sold {
+    background-color: #fed7d7 !important;
+    color: #742a2a !important;
+    border-color: #fed7d7 !important;
+}

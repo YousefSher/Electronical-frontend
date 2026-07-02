@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import Navbar from "../../common/Navbar/Navbar.js";
 import { SearchListings, CreateListing } from "./API/marketplaceService.js";
+import ProductCard from "../../common/item-card/ProductCard.js";
 import "./marketplace.style.css";
-
+import bgImage from "../../assets/images/refurbishment_marketplace.jpg";
 export default function Marketplace() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
@@ -102,11 +103,18 @@ export default function Marketplace() {
     return (
         <>
             <Navbar user={user} onLogout={logout} />
-            <div className="marketplace-page">
-                <div className="marketplace-header">
-                    <h1 className="marketplace-title">Refurbishment Marketplace</h1>
-                    <p className="marketplace-subtitle">Browse and list refurbished electronics</p>
+            <div
+                    id="bg-image"
+                    style={{ backgroundImage: `url(${bgImage})` }}
+                >
+                    <div id="frame">
+                        <div id="bg-image-text">
+                            <h1>Refurbishment Marketplace</h1>
+                            <p>Browse and list refurbished electronics</p>
+                        </div>
+                    </div>
                 </div>
+            <div className="marketplace-page">
                 {actionError && (
                     <div className="form-validation-error" style={{ marginBottom: "16px" }}>
                         {actionError}
@@ -117,36 +125,48 @@ export default function Marketplace() {
                         {actionSuccess}
                     </div>
                 )}
+                <div className="marketplace-layout">
                 <div className="marketplace-controls">
-                    <form onSubmit={handleSearch} className="marketplace-search-form">
-                        <input
-                            type="text"
-                            placeholder="Search listings..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="marketplace-search-input"
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    handleSearch(e);
-                                }
-                            }}
-                        />
-                        <button type="submit" className="marketplace-search-btn">Search</button>
-                    </form>
+                    <h2 className="marketplace-controls-title">Filter &amp; Sort the results</h2>
 
-                    <div className="marketplace-filters">
-                        <select
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
-                            className="marketplace-select"
-                        >
-                            <option value="newest">Newest First</option>
-                            <option value="oldest">Oldest First</option>
-                        </select>
+                    <div className="marketplace-control-group">
+                        <span className="marketplace-control-label">Search:</span>
+                        <form onSubmit={handleSearch} className="marketplace-search-form">
+                            <input
+                                type="text"
+                                placeholder="Search listings..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="marketplace-search-input"
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleSearch(e);
+                                    }
+                                }}
+                            />
+                            <button type="submit" className="marketplace-search-btn">Search</button>
+                        </form>
+                    </div>
 
-                        {user && (
-                            <>
+                    <div className="marketplace-control-group">
+                        <span className="marketplace-control-label">Sort:</span>
+                        <div className="marketplace-filters">
+                            <select
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                                className="marketplace-select"
+                            >
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {user && (
+                        <div className="marketplace-control-group">
+                            <span className="marketplace-control-label">Actions:</span>
+                            <div className="marketplace-filters">
                                 <button
                                     onClick={() => navigate("/refurbishment-market/dashboard")}
                                     className="marketplace-dashboard-btn"
@@ -159,10 +179,11 @@ export default function Marketplace() {
                                 >
                                     + Create Listing
                                 </button>
-                            </>
-                        )}
-                    </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
+
                 <div className="marketplace-main">
                     {loading ? (
                         <p className="marketplace-loading">Loading...</p>
@@ -172,37 +193,17 @@ export default function Marketplace() {
                                 <p className="marketplace-empty">No listings found.</p>
                             ) : (
                                 listings.map((listing) => (
-                                    <div
-                                        key={listing.id}
-                                        className="marketplace-card"
-                                        onClick={() => navigate(`/refurbishment-market/${listing.id}`)}
-                                    >
-                                        <img
-                                            src={listing.primaryImageUrl}
-                                            alt={listing.productName}
-                                            className="marketplace-card-image"
-                                            onError={(e) => {
-                                                e.target.onerror = null;
-                                                e.target.src = "https://placehold.co/300x300/e2e8f0/718096?text=No+Image";
-                                            }}
-                                        />
-                                        <div className="marketplace-card-content">
-                                            <h3 className="marketplace-card-title" title={listing.productName}>{listing.productName}</h3>
-                                            <p className="marketplace-card-description" title={listing.description}>{listing.description}</p>
-                                            <div className="marketplace-card-meta">
-                                                <span className="marketplace-card-condition" title={listing.productCondition}>{listing.productCondition}</span>
-                                                <span className={`marketplace-card-state ${listing.listingState}`}>{listing.listingState}</span>
-                                            </div>
-                                            <div className="marketplace-card-footer">
-                                                <span className="marketplace-card-seller">{listing.sellerUserName}</span>
-                                                <span className="marketplace-card-bids">{listing.bidCount} bids</span>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <ProductCard 
+                                        key={listing.id} 
+                                        product={listing} 
+                                        isMarketplace={true} 
+                                    />
                                 ))
                             )}
                         </div>
                     )}
+                </div>
+
                 </div>
 
                 {/* Pagination */}

@@ -72,6 +72,8 @@ export default function ProfilePage() {
             fullAddress: location.fullAddress,
             latitude: location.latitude,
             longitude: location.longitude,
+            openingTime: location.openingTime.length === 5 ? location.openingTime + ":00" : location.openingTime,
+            closingTime: location.closingTime.length === 5 ? location.closingTime + ":00" : location.closingTime,
             isDefault: false
         };
 
@@ -149,7 +151,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="profile-header-info">
                     <h2>{form.username}</h2>
-                    <span className={`role-badge role-${user?.role?.toLowerCase()}`}>
+                    <span className={`role-badge role-${user?.role}`}>
                         {user?.role}
                     </span>
                 </div>
@@ -250,6 +252,7 @@ export default function ProfilePage() {
                             >
                                 <div className="location-info">
                                     <p>{loc.fullAddress || `${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}`}</p>
+                                    <p>{loc.openingTime} - {loc.closingTime}</p> 
                                     {loc.isDefault && <span className="default-badge">Default</span>}
                                 </div>
                                 {editMode && (
@@ -277,7 +280,7 @@ export default function ProfilePage() {
                     </div>
                 )}
                 {mapOpen && (
-                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={false} autoFillAddress={true} />
+                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={true} autoFillAddress={true} />
                 )}
             </div>
             <div className="profile-actions">
