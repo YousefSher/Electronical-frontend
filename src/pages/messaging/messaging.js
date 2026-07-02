@@ -247,15 +247,19 @@ function ChatPanel({ conversation, currentUserId, incomingMessage, setIncomingMe
     }, [conversation, setIncomingMessage]);
 
     function normalizeMessages(raw, userId) {
-        return (raw || []).map((msg) => ({
-            id: msg.id || msg.Id,
-            content: msg.messageText || msg.MessageText || msg.content,
-            sender: msg.senderUserId || msg.SenderUserId || msg.sender,
-            senderName: msg.senderName || msg.SenderName,
-            timestamp: msg.sentDate || msg.SentDate || msg.timestamp,
-            isOwn: (msg.senderUserId || msg.SenderUserId || msg.sender) === userId,
-            isRead: msg.isRead || msg.IsRead,
-        }));
+        return (raw || []).map((msg) => {
+            const senderId = msg.senderUserId || msg.SenderUserId || msg.sender;
+            const isOwn = String(senderId) === String(userId);
+            return {
+                id: msg.id || msg.Id,
+                content: msg.messageText || msg.MessageText || msg.content,
+                sender: senderId,
+                senderName: msg.senderName || msg.SenderName,
+                timestamp: msg.sentDate || msg.SentDate || msg.timestamp,
+                isOwn,
+                isRead: msg.isRead || msg.IsRead,
+            };
+        });
     }
 
     async function handleLoadMore() {

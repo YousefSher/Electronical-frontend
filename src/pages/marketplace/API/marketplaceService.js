@@ -9,6 +9,8 @@ import {
     AnswerQuestionApi,
     PlaceBidApi,
     AcceptBidApi,
+    UpdateBidApi,
+    WithdrawBidApi,
 } from "./marketplaceApi.js";
 export async function SearchListings(params) {
     const response = await SearchListingsApi(params);
@@ -55,4 +57,18 @@ export async function PlaceBid(request) {
 export async function AcceptBid(request) {
     const response = await AcceptBidApi(request);
     return handleApiResponse(response, "Failed to accept bid");
+}
+
+// ─── Update Bid ────────────────────────────────────────────────────────────
+
+export async function UpdateBid(bidId, request) {
+    const response = await UpdateBidApi(bidId, request);
+    return handleApiResponse(response, "Failed to update bid");
+}
+
+// ─── Withdraw Bid ────────────────────────────────────────────────────────────
+
+export async function WithdrawBid(bidId) {
+    const response = await WithdrawBidApi(bidId);
+    return handleApiResponse(response, "Failed to withdraw bid");
 }

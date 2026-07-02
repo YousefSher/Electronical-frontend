@@ -266,10 +266,16 @@ export default function MarketplaceDashboard() {
                                 All
                             </button>
                             <button 
-                                className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "AwaitingConfirmation" ? "active" : ""}`}
-                                onClick={() => activeTab === "orders" ? setOrderFilter("AwaitingConfirmation") : setBoughtOrderFilter("AwaitingConfirmation")}
+                                className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "PendingConfirmation" ? "active" : ""}`}
+                                onClick={() => activeTab === "orders" ? setOrderFilter("PendingConfirmation") : setBoughtOrderFilter("PendingConfirmation")}
                             >
-                                Awaiting Confirmation
+                                Pending Confirmation
+                            </button>
+                            <button 
+                                className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "AwaitingPaymentConfirmation" ? "active" : ""}`}
+                                onClick={() => activeTab === "orders" ? setOrderFilter("AwaitingPaymentConfirmation") : setBoughtOrderFilter("AwaitingPaymentConfirmation")}
+                            >
+                                Awaiting Payment
                             </button>
                             <button 
                                 className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "AwaitingInspection" ? "active" : ""}`}
@@ -278,10 +284,10 @@ export default function MarketplaceDashboard() {
                                 Awaiting Inspection
                             </button>
                             <button 
-                                className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "InTransit" ? "active" : ""}`}
-                                onClick={() => activeTab === "orders" ? setOrderFilter("InTransit") : setBoughtOrderFilter("InTransit")}
+                                className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "UnderInspection" ? "active" : ""}`}
+                                onClick={() => activeTab === "orders" ? setOrderFilter("UnderInspection") : setBoughtOrderFilter("UnderInspection")}
                             >
-                                In Transit
+                                Under Inspection
                             </button>
                             <button 
                                 className={`filter-btn ${(activeTab === "orders" ? orderFilter : boughtOrderFilter) === "Completed" ? "active" : ""}`}

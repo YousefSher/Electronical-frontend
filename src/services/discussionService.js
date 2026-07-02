@@ -129,5 +129,94 @@ export const discussionService = {
         });
         if (!response.ok) throw new Error("Failed to report");
         return response.text();
+    },
+
+    adminDeletePost: async (postId) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_ADMIN_API}/posts/${postId}`, {
+            method: "DELETE",
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to delete post as admin");
+        return response.text();
+    },
+
+    adminDeleteComment: async (commentId) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_ADMIN_API}/comments/${commentId}`, {
+            method: "DELETE",
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to delete comment as admin");
+        return response.text();
+    },
+
+    createForum: async (forumData) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}`, {
+            method: "POST",
+            headers: getHeaders(),
+            body: JSON.stringify(forumData)
+        });
+        if (!response.ok) throw new Error("Failed to create forum");
+        return response.json();
+    },
+
+    deleteMyForum: async () => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/mine`, {
+            method: "DELETE",
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to delete forum");
+        return response.text();
+    },
+
+    updateMyForumName: async (name) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/mine/name`, {
+            method: "PATCH",
+            headers: getHeaders(),
+            body: JSON.stringify({ name })
+        });
+        if (!response.ok) throw new Error("Failed to update forum name");
+        return response.text();
+    },
+
+    getMyForumSubscribers: async () => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/mine/subscribers`, {
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to fetch forum subscribers");
+        return response.json();
+    },
+
+    getForumPosts: async (forumId, page = 1, pageSize = 20) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/${forumId}/posts?page=${page}&pageSize=${pageSize}`, {
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to fetch forum posts");
+        return response.json();
+    },
+
+    subscribeToForum: async (forumId) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/${forumId}/subscribe`, {
+            method: "POST",
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to subscribe to forum");
+        return response.text();
+    },
+
+    unsubscribeFromForum: async (forumId) => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/${forumId}/subscribe`, {
+            method: "DELETE",
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to unsubscribe from forum");
+        return response.text();
+    },
+
+    getMyForumSubscriptions: async () => {
+        const response = await fetch(`${BASE_URL}${process.env.REACT_APP_DISCUSSION_FORUMS_API}/subscriptions`, {
+            headers: getHeaders()
+        });
+        if (!response.ok) throw new Error("Failed to fetch forum subscriptions");
+        return response.json();
     }
 };

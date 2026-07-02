@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { getMyProducts, downloadImportTemplate, importProducts } from "../API/storePageService.js";
+import { discussionService } from "../../../services/discussionService.js";
 function Backdrop({ children }) {
     return <div className="sp-modal-backdrop">{children}</div>;
 }
@@ -313,6 +314,101 @@ export function AddProductModal({ sectionId, onAdd, onClose }) {
                         {adding ? "Adding…" : "Add"}
                     </button>
                 </div>
+            </div>
+        </Backdrop>
+    );
+}
+
+export function ManageForumModal({ onClose }) {
+    const [loading, setLoading] = useState(true);
+    const [hasForum, setHasForum] = useState(false);
+    const [subscriberCount, setSubscriberCount] = useState(0);
+    const [forumName, setForumName] = useState("");
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        checkForum();
+    }, []);
+
+    async function checkForum() {
+        setLoading(true);
+        try {
+            const data = await discussionService.getMyForumSubscribers();
+            setHasForum(true);
+            setSubscriberCount(data || 0);
+        } catch (e) {
+            setHasForum(false);
+        }
+        setLoading(false);
+    }
+
+    async function handleCreate() {
+        if (!forumName.trim()) return alert("Name required");
+        setSaving(true);
+        try {
+            await discussionService.createForum({ name: forumName });
+            checkForum();
+            alert("Forum created!");
+        } catch (e) {
+            alert("Failed to create forum.");
+        }
+        setSaving(false);
+    }
+
+    async function handleRename() {
+        if (!forumName.trim()) return alert("Name required");
+        setSaving(true);
+        try {
+            await discussionService.updateMyForumName(forumName);
+            alert("Forum renamed!");
+        } catch (e) {
+            alert("Failed to rename.");
+        }
+        setSaving(false);
+    }
+
+    async function handleDelete() {
+        if (!window.confirm("Delete your forum forever?")) return;
+        setSaving(true);
+        try {
+            await discussionService.deleteMyForum();
+            setHasForum(false);
+            setForumName("");
+            alert("Forum deleted.");
+        } catch (e) {
+            alert("Failed to delete.");
+        }
+        setSaving(false);
+    }
+
+    return (
+        <Backdrop>
+            <div className="sp-modal">
+                <p className="sp-modal-title">Manage Store Forum</p>
+                {loading ? <p>Loading...</p> : (
+                    hasForum ? (
+                        <>
+                            <p style={{marginBottom: "15px"}}>You currently have a store forum with <strong>{subscriberCount}</strong> subscribers.</p>
+                            <label className="sp-modal-label">Rename Forum (New Name)</label>
+                            <input className="sp-modal-input" value={forumName} onChange={e => setForumName(e.target.value)} placeholder="New Name" />
+                            <div className="sp-modal-actions">
+                                <button className="sp-modal-btn danger" onClick={handleDelete} disabled={saving}>Delete Forum</button>
+                                <button className="sp-modal-btn" onClick={onClose}>Close</button>
+                                <button className="sp-modal-btn primary" onClick={handleRename} disabled={saving}>Rename</button>
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <p style={{marginBottom: "15px"}}>You do not have a store forum yet. Create one to engage with customers!</p>
+                            <label className="sp-modal-label">Forum Name</label>
+                            <input className="sp-modal-input" value={forumName} onChange={e => setForumName(e.target.value)} placeholder="Store Name Community" />
+                            <div className="sp-modal-actions">
+                                <button className="sp-modal-btn" onClick={onClose}>Cancel</button>
+                                <button className="sp-modal-btn primary" onClick={handleCreate} disabled={saving}>Create Forum</button>
+                            </div>
+                        </>
+                    )
+                )}
             </div>
         </Backdrop>
     );
