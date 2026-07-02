@@ -1,14 +1,15 @@
 import "./profile.css";
 export default function Profile({ onClose, Params }) {
     if (!Params) return null;
-    const userId= Params.userId?? Params.UserId;
-    const username= Params.username?? Params.Username;
-    const fullName= Params.fullName?? Params.FullName;
-    const email= Params.email?? Params.Email;
-    const phoneNumber= Params.phoneNumber?? Params.PhoneNumber;
-    const accountCreationDate= Params.accountCreationDate?? Params.AccountCreationDate;
-    const roles= Params.roles?? Params.Roles?? [];
-    const addresses= Params.addresses?? Params.Addresses?? [];
+    const actualData = Params.data || Params;
+    const userId= actualData.userId?? actualData.UserId;
+    const username= actualData.username?? actualData.Username;
+    const fullName= actualData.fullName?? actualData.FullName;
+    const email= actualData.email?? actualData.Email;
+    const phoneNumber= actualData.phoneNumber?? actualData.PhoneNumber;
+    const accountCreationDate= actualData.accountCreationDate?? actualData.AccountCreationDate;
+    const roles= actualData.roles?? actualData.Roles?? [];
+    const addresses= actualData.addresses?? actualData.Addresses?? [];
     return (
         <div className="profile-modal-backdrop" onClick={onClose}>
             <div className="map-modal" onClick={e => e.stopPropagation()}>
@@ -51,9 +52,10 @@ export default function Profile({ onClose, Params }) {
                         <th>Addresses</th>
                         <td>
                             {addresses.length
-                            ? addresses.map((addr, i) => (
-                                <div key={i}>{addr}</div>
-                            ))
+                            ? addresses.map((addr, i) => {
+                                const addrStr = typeof addr === 'object' ? (addr.fullAddress || addr.FullAddress || JSON.stringify(addr)) : addr;
+                                return <div key={i}>{addrStr}</div>;
+                            })
                             : "—"}
                         </td>
                     </tr>

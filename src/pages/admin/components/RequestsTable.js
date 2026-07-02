@@ -44,12 +44,29 @@ export default function RequestsTable({ data, summaryKeys, onAccept, onReject })
                     <button className="modal-close" onClick={() => setSelected(null)}>X</button>
                     <table>
                     <tbody>
-                        {allKeys.map(k => (
-                        <tr key={k}>
-                            <th>{k}</th>
-                            <td>{selected[k] ?? ""}</td>
-                        </tr>
-                        ))}
+                        {allKeys.map(k => {
+                            const val = selected[k];
+                            let displayVal = val ?? "";
+                            if (val && typeof val === "object") {
+                                if (Array.isArray(val)) {
+                                    displayVal = val.map((v, i) => (
+                                        <div key={i} style={{ marginBottom: "4px", padding: "4px", background: "#f8fafc", borderRadius: "4px", border: "1px solid #e2e8f0" }}>
+                                            {typeof v === "object" ? Object.entries(v).map(([subK, subV]) => (
+                                                <div key={subK}><strong>{subK}:</strong> {String(subV)}</div>
+                                            )) : String(v)}
+                                        </div>
+                                    ));
+                                } else {
+                                    displayVal = <pre style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: "0.85rem" }}>{JSON.stringify(val, null, 2)}</pre>;
+                                }
+                            }
+                            return (
+                                <tr key={k}>
+                                    <th>{k}</th>
+                                    <td>{displayVal}</td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                     </table>
                 </div>

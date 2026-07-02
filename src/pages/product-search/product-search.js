@@ -265,8 +265,8 @@ export default function ProductSearch() {
                                 ? <p className="products-search-empty">No products found.</p>
                                 : products.map(product => (
                                     <ProductCard key={product.id ?? product.productId} product={product} onAddToCart={true} 
-                                    trustScore={storeInfo[product.storeId]?.score ?? null}
-                                    storeImage={storeInfo[product.storeId]?.image ?? null}
+                                    trustScore={storeInfo[product.storeId]?.score}
+                                    storeImage={storeInfo[product.storeId]?.image}
                                     handleAlert={handleAlert}
                                     />
                                 ))

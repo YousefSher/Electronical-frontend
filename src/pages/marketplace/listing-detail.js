@@ -4,7 +4,9 @@ import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import Navbar from "../../common/Navbar/Navbar.js";
 import { GetListingPage, AskQuestion, AnswerQuestion, PlaceBid, AcceptBid, UpdateListing, DeleteListing, UpdateBid, WithdrawBid } from "./API/marketplaceService.js";
 import "./listing-detail.style.css";
-
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faStar } from "@fortawesome/free-solid-svg-icons";
+import ProgressCircle from "../../common/progress-circle/progress.js";
 export default function ListingDetail() {
     const { user, logout } = useAuth();
     const { listingId } = useParams();
@@ -377,7 +379,7 @@ export default function ListingDetail() {
                             <div className="listing-detail-meta-item">
                                 <span className="listing-detail-label">Listed:</span>
                                 <span className="listing-detail-value">
-                                    {new Date(listing.createdAt + 'Z').toLocaleDateString()}
+                                    {new Date(listing.createdAt).toLocaleDateString()}
                                 </span>
                             </div>
                         </div>
@@ -433,9 +435,32 @@ export default function ListingDetail() {
                                         return (
                                             <div key={bid.id} className="listing-detail-bid-item">
                                                 <div className="listing-detail-bid-info">
-                                                    <span className="listing-detail-bid-store">{bid.bidderStoreName}</span>
                                                     {bid.bidderStoreLogoUrl && (
-                                                        <img src={bid.bidderStoreLogoUrl} alt="" className="listing-detail-bid-logo" />
+                                                            <img
+                                                                src={bid.bidderStoreLogoUrl}
+                                                                alt=""
+                                                                className="listing-detail-bid-logo"
+                                                            />
+                                                        )}
+                                                    <div>
+                                                        <span className="listing-detail-bid-store">
+                                                            <a href={`/store-page/${bid.bidderStoreId}`} target="_blank" rel="noopener noreferrer">
+                                                                {bid.bidderStoreName}
+                                                            </a>
+                                                        </span>
+                                                        
+                                                        <div className="store-card-metrics">
+                                                        </div>
+                                                    </div>
+                                                    {bid.bidderStoreBadges?.length > 0 && (
+                                                        <div className="store-card-badges-row">
+                                                            <span className="store-card-badges-label">Badges:</span>
+                                                            {bid.bidderStoreBadges.map((badge, i) => (
+                                                                <span key={i} className="store-card-badge">
+                                                                    {badge}
+                                                                </span>
+                                                            ))}
+                                                        </div>
                                                     )}
                                                 </div>
                                                 {updatingBidId === bid.id ? (
@@ -462,8 +487,16 @@ export default function ListingDetail() {
                                                         <div className="listing-detail-bid-amount">
                                                             EGP {bid.amount}
                                                         </div>
+                                                        <span className="store-card-rating">
+                                                                <FontAwesomeIcon icon={faStar} /> {bid.averageRating?? 0}
+                                                            </span>
                                                         <div className="listing-detail-bid-trust">
-                                                            Trust Score: {bid.bidderStoreTrustScore}
+                                                            <div className="store-card-trust-score">
+                                                                <ProgressCircle
+                                                                    progress={bid.bidderStoreTrustScore}
+                                                                    size={50}
+                                                                />
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 )}

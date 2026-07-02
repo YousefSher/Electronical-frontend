@@ -204,7 +204,7 @@ export default function ProfilePage() {
                         <label>Account Created</label>
                         <input
                             name="creationDate"
-                            value={form.creationDate}
+                            value={new Date(form.creationDate).toLocaleDateString()}
                             disabled
                             type="text"
                         />

@@ -49,7 +49,9 @@ export default function ProductCard({ product, onAddToCart = null, trustScore = 
                 <div className="pc-image-bottom">
                     <div className="pc-store-left">
                         <img src={defaultStore} alt={storeName} className="pc-avatar" />
-                        <span className="pc-store-name">{storeName ?? "Store Name"}</span>
+                        {(!isMarketplace && product.storeId !== null) ? (
+                            <span className="pc-store-name"><a style={{color:"white"}} href={`/store-page/${product.storeId}`}>{storeName ?? "Store Name"}</a></span>
+                        ):( <span className="pc-store-name">{storeName ?? "Store Name"}</span>)}
                     </div>
                     {trustScore !== null && (
                         <div className="pc-trust">
