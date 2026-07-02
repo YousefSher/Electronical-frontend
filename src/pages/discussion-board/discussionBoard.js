@@ -14,7 +14,6 @@ export default function DiscussionBoard() {
   const [category, setCategory] = useState('');
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const { user } = useAuth();
   const [subscriptions, setSubscriptions] = useState([]);
   const [showManageForum, setShowManageForum] = useState(false);
 
