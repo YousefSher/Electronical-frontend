@@ -39,8 +39,9 @@ export const getProfileValues = async () => {
     return { profileInfo, phoneNumber, addresses };
 };
 
-function buildUpdateInfoTask(data, tasks) {
-    if (data.fullName?.trim() && data.username?.trim()) {
+function buildUpdateInfoTask(data, prevData, tasks) {
+    const hasChanged = data.fullName?.trim() !== prevData.fullName?.trim() || data.username?.trim() !== prevData.username?.trim();
+    if (hasChanged && data.fullName?.trim() && data.username?.trim()) {
         tasks.push(UpdateProfileInfoApi({
             fullName: data.fullName.trim(),
             username: data.username.trim(),
@@ -90,11 +91,16 @@ function buildLocationTasks(data, prevLocations, tasks) {
     console.log("New locations to add:", newLocations);
     const removedLocations = getRemovedLocations(data, prevLocations);
     const changedDefault = getChangedDefault(data, prevLocations);
-
-    newLocations.forEach(loc =>
-        tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude).then(safeJson))
-    );
-    console.log("new locations added to tasks:", newLocations);
+    try{
+        newLocations.forEach(loc =>
+            tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude))
+        );
+        console.log("mew locations added to tasks:", newLocations);
+    } catch (e) {
+        const error = new Error(e?.message || "An error occurred while adding new locations.");
+        error.status = e?.status || 500;
+        throw error;
+    }
     removedLocations.forEach(loc =>
         tasks.push(deleteAddressApi(loc.id).then(safeJson))
     );
@@ -110,12 +116,12 @@ export const updateProfile = async (data, prevData) => {
     if (!data.username?.trim()) throw new Error("Username is required.");
     const tasks = [];
 
-    buildUpdateInfoTask(data, tasks);
+    buildUpdateInfoTask(data, prevData, tasks);
     buildPhoneTask(data, prevData.phone, tasks);
     buildLocationTasks(data, prevData.locations, tasks);
 
     await Promise.all(tasks);
-    }catch(e){
+    } catch (e) {
         const error = new Error(e?.message || "An error occurred while updating the profile.");
         error.status = e?.status || 500;
         throw error;
