@@ -8,6 +8,7 @@ import './discussionBoard.css';
 
 // Manage Forum Modal specifically for the Discussion Board
 function ManageForumModal({ onClose }) {
+    const { user } = useAuth();
     const [loading, setLoading] = useState(true);
     const [hasForum, setHasForum] = useState(false);
     const [subscriberCount, setSubscriberCount] = useState(0);
@@ -59,11 +60,32 @@ function ManageForumModal({ onClose }) {
         if (!window.confirm("Delete your forum forever?")) return;
         setSaving(true);
         try {
+            // Find our forum ID first
+            const forumsResp = await discussionService.getAllForums();
+            const forums = forumsResp.data || forumsResp.items || forumsResp.Items || forumsResp;
+            const myForum = forums.find(f => f.ownerUsername === user.username);
+            
+            if (myForum) {
+                // Fetch all posts for this forum to delete them (bypassing backend FK constraints)
+                const postsResp = await discussionService.getForumPosts(myForum.id, 1, 1000);
+                const postsData = postsResp.data || postsResp.items || postsResp.Items || postsResp;
+                const posts = Array.isArray(postsData) ? postsData : (postsData.items || postsData.Items || []);
+                
+                for (const post of posts) {
+                    try {
+                        await discussionService.deletePost(post.id);
+                    } catch (err) {
+                        console.error("Failed to delete post:", post.id, err);
+                    }
+                }
+            }
+
             await discussionService.deleteMyForum();
             setHasForum(false);
             setForumName("");
             alert("Forum deleted.");
         } catch (e) {
+            console.error("Error deleting forum:", e);
             alert("Failed to delete.");
         }
         setSaving(false);
