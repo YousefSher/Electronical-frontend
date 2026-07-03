@@ -5,9 +5,25 @@ import {
 } from "./profileApi";
 async function safeJson(response) {
     const text = await response.text();
-
+    if (!response.ok || response.status === 400) {
+        let errorMsg = `API request failed with status ${response.status}`;
+        try {
+            const errData = JSON.parse(text);
+            if (Array.isArray(errData) && errData.length > 0 && errData[0].description) {
+                errorMsg = errData[0].description;
+            } else if (errData.message) {
+                errorMsg = errData.message;
+            } else if (errData.errors && errData.errors.length > 0) {
+                errorMsg = errData.errors[0].message || errData.errors[0];
+            }
+        } catch {
+            if (text) errorMsg = text;
+        }
+        const error = new Error(errorMsg);
+        error.status = response.status;
+        throw error;
+    }
     if (!text || text.trim() === "") return null;
-
     try {
         return JSON.parse(text);
     } catch {
@@ -28,7 +44,7 @@ function buildUpdateInfoTask(data, tasks) {
         tasks.push(UpdateProfileInfoApi({
             fullName: data.fullName.trim(),
             username: data.username.trim(),
-        }));
+        }).then(safeJson));
     }
 }
 
@@ -36,9 +52,9 @@ function buildPhoneTask(data, prevPhone, tasks) {
     const phone = data.phone?.trim();
     const isValid = phone && /^\+?[0-9]{7,15}$/.test(phone);
     if (isValid) {
-        tasks.push(UpdatePhoneNumberApi(phone));
+        tasks.push(UpdatePhoneNumberApi(phone).then(safeJson));
     } else if (!phone && prevPhone) {
-        tasks.push(DeletePhoneNumberApi());
+        tasks.push(DeletePhoneNumberApi().then(safeJson));
     }
 }
 
@@ -81,14 +97,15 @@ function buildLocationTasks(data, prevLocations, tasks) {
         throw errorMessage;
     }
     removedLocations.forEach(loc =>
-        tasks.push(deleteAddressApi(loc.id))
+        tasks.push(deleteAddressApi(loc.id).then(safeJson))
     );
     if (changedDefault) {
-        tasks.push(SetDefaultAddress(changedDefault.id));
+        tasks.push(SetDefaultAddress(changedDefault.id).then(safeJson));
     }
 }
 
 export const updateProfile = async (data, prevData) => {
+    try{
     if (!data || !prevData) throw new Error("Missing update data.");
     if (!data.fullName?.trim()) throw new Error("Full name is required.");
     if (!data.username?.trim()) throw new Error("Username is required.");
@@ -99,4 +116,9 @@ export const updateProfile = async (data, prevData) => {
     buildLocationTasks(data, prevData.locations, tasks);
 
     await Promise.all(tasks);
+    }catch(e){
+        const errorMessage = e?.message || "An error occurred while updating the profile.";
+        errorMessage.status = e?.status || 500;
+        throw errorMessage;
+    }
 };

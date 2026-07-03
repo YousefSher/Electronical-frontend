@@ -148,10 +148,6 @@ export default function ProfilePage() {
                 phone: data.phoneNumber || "",
                 locations: addressesArray
             });
-            setAlert({
-                    id: Date.now(),
-                    statusCode: 200, message: "Profile updated successfully." 
-                });
             setEditMode(false);
         } catch (err) {
             setAlert({ id: Date.now(),statusCode: 500, message: err.message || "Failed to update profile." });
