@@ -48,12 +48,16 @@ export default function ProfilePage() {
 
                 setForm(initialForm);
                 setPrevData({
-                    phone: data.phoneNumber?.phoneNumber || "",
+                    phone: data.phoneNumber || "",
                     locations: addressesArray
                 });
 
             } catch (err) {
-                setAlert({ statusCode: 500, message: err.message || "Failed to load profile." });
+                setAlert({
+                    id: Date.now(),
+                    statusCode: 500,
+                    message: err.message || "Failed to load profile."
+                });
             } finally {
                 setLoading(false);
             }
@@ -72,9 +76,16 @@ export default function ProfilePage() {
             fullAddress: location.fullAddress,
             latitude: location.latitude,
             longitude: location.longitude,
-            openingTime: location.openingTime.length === 5 ? location.openingTime + ":00" : location.openingTime,
-            closingTime: location.closingTime.length === 5 ? location.closingTime + ":00" : location.closingTime,
-            isDefault: false
+            openingTime:
+                (location.openingTime ?? "").length === 5
+                    ? location.openingTime + ":00"
+                    : location.openingTime,
+
+            closingTime:
+                (location.closingTime ?? "").length === 5
+                    ? location.closingTime + ":00"
+                    : location.closingTime,
+        isDefault: false
         };
 
         setForm(prev => ({
@@ -87,7 +98,11 @@ export default function ProfilePage() {
 
     function removeLocation(id) {
         if (id === form.defaultLocationId) {
-            setAlert({ statusCode: 400, message: "Cannot remove default location. Please set another location as default before removing this one." });
+            setAlert({
+                id: Date.now(),
+                statusCode: 400,
+                message: "Cannot remove default location. Please set another location as default before removing this one."
+            });
             return;
         }
         setForm(prev => ({
@@ -129,8 +144,8 @@ export default function ProfilePage() {
             fullName: values.profileInfo?.fullName || "",
             username: values.profileInfo?.username || "",
             email: values.profileInfo?.email || "",
-            creationDate: values.profileInfo?.creationDate || "",
-            phone: values.phoneNumber?.phoneNumber || "",
+            creationDate: values.profileInfo?.accountCreationDate || "",
+            phone: values.phoneNumber || "",
             locations: addressesArray,
             defaultLocationId: addressesArray.find(a => a.isDefault)?.id || null
         });
@@ -160,7 +175,7 @@ export default function ProfilePage() {
 
             {alert && (
                 <Alert
-                    key={alert.message}
+                    key={alert.id}
                     message={alert.message}
                     statusCode={alert.statusCode}
                 />
@@ -252,7 +267,6 @@ export default function ProfilePage() {
                             >
                                 <div className="location-info">
                                     <p>{loc.fullAddress || `${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}`}</p>
-                                    <p>{loc.openingTime} - {loc.closingTime}</p> 
                                     {loc.isDefault && <span className="default-badge">Default</span>}
                                 </div>
                                 {editMode && (
@@ -280,7 +294,7 @@ export default function ProfilePage() {
                     </div>
                 )}
                 {mapOpen && (
-                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={true} autoFillAddress={true} />
+                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={false} autoFillAddress={true} />
                 )}
             </div>
             <div className="profile-actions">
