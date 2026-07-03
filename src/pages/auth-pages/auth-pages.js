@@ -6,10 +6,9 @@ import authImage from "./../../assets/images/login_back.png";
 import { login, register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
-import NavBar from "../../common/Navbar/Navbar.js";
 export default function Auth() {
     const location = useLocation();
-    const { setUserData, setToken, user } = useAuth();
+    const { setUserData, setToken } = useAuth();
     const navigate = useNavigate();
     const [mode, setMode] = useState("login");
     const [alertData, setAlertData] = useState(null);
