@@ -85,11 +85,11 @@ export default function Navbar({ user, onLogout }) {
                 </div>
 
                 <div className="navbar-actions">
-                    <Link to="/visual-finder" className="navbar-btn navbar-btn--blue">
-                        <FontAwesomeIcon icon={faCamera} /> Visual Search
-                    </Link>
                     {user && (
                         <>
+                            <Link to="/visual-finder" className="navbar-btn navbar-btn--blue">
+                                <FontAwesomeIcon icon={faCamera} /> Visual Search
+                            </Link>
                             <button className="navbar-btn navbar-btn--dark" onClick={() => {
                                 onLogout();
                             }}>
