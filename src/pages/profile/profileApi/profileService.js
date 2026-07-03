@@ -5,7 +5,7 @@ import {
 } from "./profileApi";
 async function safeJson(response) {
     const text = await response.text();
-    if (!response.ok || response.status === 400) {
+    if (!response.ok) {
         let errorMsg = `API request failed with status ${response.status}`;
         try {
             const errData = JSON.parse(text);
@@ -50,11 +50,15 @@ function buildUpdateInfoTask(data, tasks) {
 
 function buildPhoneTask(data, prevPhone, tasks) {
     const phone = data.phone?.trim();
-    const isValid = phone && /^\+?[0-9]{7,15}$/.test(phone);
+    // Egyptian phone number validation: +20 followed by 10 digits, or 01 followed by 10 digits
+    const egyptianPhoneRegex = /^(\+20|01)[0-9]{9}$/;
+    const isValid = phone && egyptianPhoneRegex.test(phone);
     if (isValid) {
         tasks.push(UpdatePhoneNumberApi(phone).then(safeJson));
     } else if (!phone && prevPhone) {
         tasks.push(DeletePhoneNumberApi().then(safeJson));
+    } else if (phone && !isValid) {
+        throw new Error("Please enter a valid Egyptian phone number (e.g., +201234567890 or 01234567890)");
     }
 }
 
@@ -86,16 +90,11 @@ function buildLocationTasks(data, prevLocations, tasks) {
     console.log("New locations to add:", newLocations);
     const removedLocations = getRemovedLocations(data, prevLocations);
     const changedDefault = getChangedDefault(data, prevLocations);
-    try{
-        newLocations.forEach(loc =>
-            tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude))
-        );
-        console.log("mew locations added to tasks:", newLocations);
-    }catch(e){
-        const errorMessage = e?.message || "An error occurred while adding new locations.";
-        errorMessage.status = e?.status || 500;
-        throw errorMessage;
-    }
+
+    newLocations.forEach(loc =>
+        tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude).then(safeJson))
+    );
+    console.log("new locations added to tasks:", newLocations);
     removedLocations.forEach(loc =>
         tasks.push(deleteAddressApi(loc.id).then(safeJson))
     );
@@ -117,8 +116,8 @@ export const updateProfile = async (data, prevData) => {
 
     await Promise.all(tasks);
     }catch(e){
-        const errorMessage = e?.message || "An error occurred while updating the profile.";
-        errorMessage.status = e?.status || 500;
-        throw errorMessage;
+        const error = new Error(e?.message || "An error occurred while updating the profile.");
+        error.status = e?.status || 500;
+        throw error;
     }
 };

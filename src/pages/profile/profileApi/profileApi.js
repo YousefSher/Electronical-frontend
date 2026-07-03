@@ -33,7 +33,7 @@ export async function GetUserAddressesApi(){
     });
 }
 export async function addAddressApi(address, latitude, longitude) {
-    const response = await authFetch(`${API_URL}/address`, {
+    return authFetch(`${API_URL}/address`, {
         method: "POST",
         body: JSON.stringify({
             fullAddress: address,
@@ -41,16 +41,6 @@ export async function addAddressApi(address, latitude, longitude) {
             longitude: longitude
         })
     });
-
-    const text = await response.text();
-    if (!response.ok) {
-        const errData = text ? JSON.parse(text) : {};
-        const error = new Error(errData.message || "Failed to add address");
-        error.status = response.status;
-        throw error;
-    }
-
-    return text ? JSON.parse(text) : null;
 }
 export async function deleteAddressApi(addressId){
     return authFetch(`${API_URL}/address/${addressId}`, {

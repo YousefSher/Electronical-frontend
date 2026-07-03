@@ -1,15 +1,21 @@
 import { useSearchParams } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Alert from "../../common/alert/Alert.js";
 import { activate } from "./API/activationService.js";
 import { Link } from "react-router-dom";
+
 export function ActivatePage() {
     const [searchParams] = useSearchParams();
     const userId = searchParams.get("userId");
     const token = searchParams.get("token");
     const [alertData, setAlertData] = useState(null);
     const [activated, setActivated] = useState(null);
+    const hasActivated = useRef(false);
+
     useEffect(() => {
+        if (hasActivated.current) return;
+        hasActivated.current = true;
+
         const activateAccount = async () => {
             try {
                 const response = await activate(userId, token);
