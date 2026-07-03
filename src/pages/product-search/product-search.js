@@ -52,7 +52,7 @@ export default function ProductSearch() {
                     page: currentPage,
                     pageSize: 10,
                     categories: filters.categories ?? [],
-                    subCategories: filters.subCategories ? [filters.subCategories] :[],
+                    subCategories: filters.subCategories?.length > 0 ? filters.subCategories : [],
                     storeName: filters.storeName ?? "",
                     minPrice: filters.minPrice === "" ? null : Number(filters.minPrice),
                     maxPrice: filters.maxPrice === "" ? null : Number(filters.maxPrice),
@@ -64,7 +64,7 @@ export default function ProductSearch() {
                     condition:"new"
                 });
                 setProducts(res.products ?? res.items ?? []);
-                if(!brands)setBrands(res.brands ?? []);
+                if(brands.length === 0 && res.brands?.length > 0) setBrands(res.brands);
                 setTotalPages(res.totalPages ?? 1);
             } catch (err) {
                 setAlertData({ message: err.message || "Error searching", statusCode: err.status || 500, id: Date.now() });
@@ -73,7 +73,7 @@ export default function ProductSearch() {
             }
         }
         fetch();
-    }, [searchText, storeName, currentPage, filters,brands]);
+    }, [searchText, storeName, currentPage, filters]);
     const fetchedStoreIds = useRef(new Set());
 
     useEffect(() => {
@@ -177,7 +177,7 @@ export default function ProductSearch() {
                                         }));
                                     }}
                                 />
-                                {brand.name}
+                                {brand.name+" "}
                             </label>
                         ))}
                     </div>
