@@ -39,8 +39,9 @@ export const getProfileValues = async () => {
     return { profileInfo, phoneNumber, addresses };
 };
 
-function buildUpdateInfoTask(data, tasks) {
-    if (data.fullName?.trim() && data.username?.trim()) {
+function buildUpdateInfoTask(data, prevData, tasks) {
+    const hasChanged = data.fullName?.trim() !== prevData.fullName?.trim() || data.username?.trim() !== prevData.username?.trim();
+    if (hasChanged && data.fullName?.trim() && data.username?.trim()) {
         tasks.push(UpdateProfileInfoApi({
             fullName: data.fullName.trim(),
             username: data.username.trim(),
@@ -49,7 +50,7 @@ function buildUpdateInfoTask(data, tasks) {
 }
 
 function buildPhoneTask(data, prevPhone, tasks) {
-    const phone = data.phone?.trim();
+    const phone = data.phone?.toString()?.trim();
     const isValid = phone && /^\+?[0-9]{7,15}$/.test(phone);
     if (isValid) {
         tasks.push(UpdatePhoneNumberApi(phone).then(safeJson));
@@ -91,10 +92,10 @@ function buildLocationTasks(data, prevLocations, tasks) {
             tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude))
         );
         console.log("mew locations added to tasks:", newLocations);
-    }catch(e){
-        const errorMessage = e?.message || "An error occurred while adding new locations.";
-        errorMessage.status = e?.status || 500;
-        throw errorMessage;
+    } catch (e) {
+        const error = new Error(e?.message || "An error occurred while adding new locations.");
+        error.status = e?.status || 500;
+        throw error;
     }
     removedLocations.forEach(loc =>
         tasks.push(deleteAddressApi(loc.id).then(safeJson))
@@ -111,14 +112,14 @@ export const updateProfile = async (data, prevData) => {
     if (!data.username?.trim()) throw new Error("Username is required.");
     const tasks = [];
 
-    buildUpdateInfoTask(data, tasks);
+    buildUpdateInfoTask(data, prevData, tasks);
     buildPhoneTask(data, prevData.phone, tasks);
     buildLocationTasks(data, prevData.locations, tasks);
 
     await Promise.all(tasks);
-    }catch(e){
-        const errorMessage = e?.message || "An error occurred while updating the profile.";
-        errorMessage.status = e?.status || 500;
-        throw errorMessage;
+    } catch (e) {
+        const error = new Error(e?.message || "An error occurred while updating the profile.");
+        error.status = e?.status || 500;
+        throw error;
     }
 };

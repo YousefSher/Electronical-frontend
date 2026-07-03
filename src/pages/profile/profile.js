@@ -48,6 +48,8 @@ export default function ProfilePage() {
 
                 setForm(initialForm);
                 setPrevData({
+                    fullName: data.profileInfo?.fullName || "",
+                    username: data.profileInfo?.username || "",
                     phone: data.phoneNumber || "",
                     locations: addressesArray
                 });
@@ -145,6 +147,8 @@ export default function ProfilePage() {
             });
 
             setPrevData({
+                fullName: data.profileInfo?.fullName || "",
+                username: data.profileInfo?.username || "",
                 phone: data.phoneNumber || "",
                 locations: addressesArray
             });
