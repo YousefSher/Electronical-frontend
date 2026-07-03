@@ -6,10 +6,9 @@ import authImage from "./../../assets/images/login_back.png";
 import { login, register } from "./../../setup/auth/authService.js";
 import { useAuth } from "./../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
-import NavBar from "../../common/Navbar/Navbar.js";
 export default function Auth() {
     const location = useLocation();
-    const { setUserData, setToken, user } = useAuth();
+    const { setUserData, setToken } = useAuth();
     const navigate = useNavigate();
     const [mode, setMode] = useState("login");
     const [alertData, setAlertData] = useState(null);
@@ -22,15 +21,6 @@ export default function Auth() {
         username: "",
         password: ""
     });
-    const step1Data = location.state?.step1Data;
-    const alertR = location.state?.alertData;
-    useEffect(() => {
-        if (alertR) setAlertData(alertR);
-        if (step1Data) {
-            setForm({ ...step1Data });
-            setMode("signup");
-        }
-    }, []);
     function resetForm() {
         setForm({ role: "Customer", first: "", middle: "", last: "", email: "", username: "", password: "" });
     }
@@ -92,7 +82,6 @@ export default function Auth() {
     }
     return (
         <>
-            <NavBar />
             <div className="login-container">
                 <div className="login-left">
                     <div className="login-tabs">

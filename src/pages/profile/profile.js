@@ -48,19 +48,23 @@ export default function ProfilePage() {
 
                 setForm(initialForm);
                 setPrevData({
-                    phone: data.phoneNumber?.phoneNumber || "",
+                    phone: data.phoneNumber || "",
                     locations: addressesArray
                 });
 
             } catch (err) {
-                setAlert({ statusCode: 500, message: err.message || "Failed to load profile." });
+                setAlert({
+                    id: Date.now(),
+                    statusCode: 500,
+                    message: err.message || "Failed to load profile."
+                });
             } finally {
                 setLoading(false);
             }
         }
 
         fetchProfile();
-    }, [user, authLoading]);
+    }, [user, authLoading,navigate]);
 
     function handleChange(e) {
         const { name, value } = e.target;
@@ -72,9 +76,16 @@ export default function ProfilePage() {
             fullAddress: location.fullAddress,
             latitude: location.latitude,
             longitude: location.longitude,
-            openingTime: location.openingTime.length === 5 ? location.openingTime + ":00" : location.openingTime,
-            closingTime: location.closingTime.length === 5 ? location.closingTime + ":00" : location.closingTime,
-            isDefault: false
+            openingTime:
+                (location.openingTime ?? "").length === 5
+                    ? location.openingTime + ":00"
+                    : location.openingTime,
+
+            closingTime:
+                (location.closingTime ?? "").length === 5
+                    ? location.closingTime + ":00"
+                    : location.closingTime,
+        isDefault: false
         };
 
         setForm(prev => ({
@@ -87,7 +98,11 @@ export default function ProfilePage() {
 
     function removeLocation(id) {
         if (id === form.defaultLocationId) {
-            setAlert({ statusCode: 400, message: "Cannot remove default location. Please set another location as default before removing this one." });
+            setAlert({
+                id: Date.now(),
+                statusCode: 400,
+                message: "Cannot remove default location. Please set another location as default before removing this one."
+            });
             return;
         }
         setForm(prev => ({
@@ -112,11 +127,30 @@ export default function ProfilePage() {
         try {
             setAlert(null);
             await updateProfile(form, prevData);
-            setPrevData({ phone: form.phone, locations: form.locations });
-            setAlert({ statusCode: 200, message: "Profile updated successfully." });
+            const data = await getProfileValues();
+            setValues(data);
+
+            const addressesArray = Array.isArray(data.addresses)
+                ? data.addresses
+                : data.addresses?.$values || [];
+
+            setForm({
+                fullName: data.profileInfo?.fullName || "",
+                username: data.profileInfo?.username || "",
+                email: data.profileInfo?.email || "",
+                creationDate: data.profileInfo?.accountCreationDate || "",
+                phone: data.phoneNumber || "",
+                locations: addressesArray,
+                defaultLocationId: addressesArray.find(a => a.isDefault)?.id || null
+            });
+
+            setPrevData({
+                phone: data.phoneNumber || "",
+                locations: addressesArray
+            });
             setEditMode(false);
         } catch (err) {
-            setAlert({ statusCode: 500, message: err.message || "Failed to update profile." });
+            setAlert({ id: Date.now(),statusCode: 500, message: err.message || "Failed to update profile." });
         }
     }
 
@@ -129,13 +163,12 @@ export default function ProfilePage() {
             fullName: values.profileInfo?.fullName || "",
             username: values.profileInfo?.username || "",
             email: values.profileInfo?.email || "",
-            creationDate: values.profileInfo?.creationDate || "",
-            phone: values.phoneNumber?.phoneNumber || "",
+            creationDate: values.profileInfo?.accountCreationDate || "",
+            phone: values.phoneNumber || "",
             locations: addressesArray,
             defaultLocationId: addressesArray.find(a => a.isDefault)?.id || null
         });
         setEditMode(false);
-        setAlert(null);
     }
 
     if (loading) return <div className="profile-status">Loading profile...</div>;
@@ -160,7 +193,7 @@ export default function ProfilePage() {
 
             {alert && (
                 <Alert
-                    key={alert.message}
+                    key={alert.id}
                     message={alert.message}
                     statusCode={alert.statusCode}
                 />
@@ -177,6 +210,8 @@ export default function ProfilePage() {
                             onChange={handleChange}
                             disabled={!editMode}
                             type="text"
+                            maxLength={50}
+                            minLength={3}
                             placeholder="Full Name"
                         />
                     </div>
@@ -185,6 +220,8 @@ export default function ProfilePage() {
                         <input
                             name="username"
                             value={form.username}
+                            minLength={3}
+                            maxLength={20}
                             onChange={handleChange}
                             disabled={!editMode}
                             type="text"
@@ -252,7 +289,6 @@ export default function ProfilePage() {
                             >
                                 <div className="location-info">
                                     <p>{loc.fullAddress || `${loc.latitude?.toFixed(4)}, ${loc.longitude?.toFixed(4)}`}</p>
-                                    <p>{loc.openingTime} - {loc.closingTime}</p> 
                                     {loc.isDefault && <span className="default-badge">Default</span>}
                                 </div>
                                 {editMode && (
@@ -280,7 +316,7 @@ export default function ProfilePage() {
                     </div>
                 )}
                 {mapOpen && (
-                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={true} autoFillAddress={true} />
+                    <LocationPicker onSave={addLocation} onClose={() => setMapOpen(false)} timeFields={false} autoFillAddress={true} />
                 )}
             </div>
             <div className="profile-actions">
