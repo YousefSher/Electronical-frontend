@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { discussionService } from '../../services/discussionService.js';
 import { useAuth } from '../../setup/app-context-manager/AuthContext.js';
+import NavBar from "../../common/Navbar/Navbar.js";
 import './discussionBoard.css';
 
 export default function StoreForum() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,11 +16,13 @@ export default function StoreForum() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subLoading, setSubLoading] = useState(false);
   const [forumName, setForumName] = useState("Store Forum");
+  const [checkingSub, setCheckingSub] = useState(false);
 
   useEffect(() => {
     fetchPosts(1);
     if (user) {
-      checkSubscription();
+      setCheckingSub(true);
+      checkSubscription().finally(() => setCheckingSub(false));
     }
   }, [id, user]);
 
@@ -78,58 +81,70 @@ export default function StoreForum() {
   };
 
   return (
-    <div className="discussion-container">
-      <div className="discussion-header">
-        <h1>{forumName}</h1>
-        <div>
-          {user && (
-            <button 
-              className={isSubscribed ? "btn-secondary" : "btn-primary"} 
-              onClick={isSubscribed ? handleUnsubscribe : handleSubscribe}
-              disabled={subLoading}
-              style={{ marginRight: '10px' }}
-            >
-              {subLoading ? "Wait..." : isSubscribed ? "Unsubscribe" : "Subscribe"}
-            </button>
-          )}
-          <button className="btn-secondary" onClick={() => navigate('/discussions')}>
-            Back to Discussions
+    <>
+      <NavBar user={user} onLogout={logout} />
+      <div className="discussion-container">
+        
+        <div className="discussion-header" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '20px' }}>
+          <button className="btn-secondary" onClick={() => navigate('/discussions')} style={{ alignSelf: 'flex-start' }}>
+            ← Back to Discussions
           </button>
-        </div>
-      </div>
-
-      <div className="discussion-content">
-        {loading ? (
-          <div className="loading-spinner">Loading posts...</div>
-        ) : (
-          <div className="post-list">
-            {posts.length === 0 ? (
-              <p>No posts found in this forum. Be the first to start a discussion!</p>
-            ) : (
-              posts.map(post => (
-                <Link to={`/discussions/post/${post.id}`} key={post.id} className="post-card">
-                  <h2 className="post-title">{post.title}</h2>
-                  <div className="post-meta">
-                    <span className="post-category">{post.category || 'General'}</span>
-                    <span>By {post.authorUsername}</span>
-                    <span>{post.commentCount} comments</span>
-                    <span>{new Date(post.createdAt).toLocaleDateString()}</span>
-                  </div>
-                  <div className="post-snippet">
-                    {post.description}
-                  </div>
-                </Link>
-              ))
-            )}
-            
-            <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between' }}>
-              <button className="btn-secondary" disabled={page === 1} onClick={() => fetchPosts(page - 1)}>← Prev</button>
-              <span>Page {page}</span>
-              <button className="btn-secondary" disabled={!hasNext} onClick={() => fetchPosts(page + 1)}>Next →</button>
+          
+          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginTop: '20px' }}>
+            <h1 style={{ fontSize: '3rem', margin: 0 }}>{forumName}</h1>
+            <div>
+              {user && (
+                <button 
+                  className={isSubscribed ? "btn-secondary" : "btn-primary"} 
+                  onClick={isSubscribed ? handleUnsubscribe : handleSubscribe}
+                  disabled={subLoading || checkingSub}
+                  style={{ minWidth: '150px' }}
+                >
+                  {checkingSub ? "Loading..." : subLoading ? "Processing..." : isSubscribed ? "✓ Subscribed" : "+ Subscribe"}
+                </button>
+              )}
             </div>
           </div>
-        )}
+        </div>
+
+        <div className="discussion-content">
+          {loading ? (
+            <div className="loading-spinner">Loading forum posts...</div>
+          ) : (
+            <div className="post-list">
+              {posts.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '50px', backgroundColor: 'rgba(255,255,255,0.5)', borderRadius: '16px' }}>
+                  <h3 style={{ color: 'var(--discussion-text-muted)' }}>No posts found in this forum.</h3>
+                  <p>Be the first to start a discussion!</p>
+                </div>
+              ) : (
+                posts.map(post => (
+                  <Link to={`/discussions/post/${post.id}`} key={post.id} className="post-card">
+                    <h2 className="post-title">{post.title}</h2>
+                    <div className="post-meta">
+                      <span className="post-category">{post.category || 'General'}</span>
+                      <span>By <strong>{post.authorUsername}</strong></span>
+                      <span>{post.commentCount} comments</span>
+                      <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <div className="post-snippet">
+                      {post.description}
+                    </div>
+                  </Link>
+                ))
+              )}
+              
+              {(page > 1 || hasNext) && (
+                <div style={{ marginTop: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <button className="btn-secondary" disabled={page === 1} onClick={() => fetchPosts(page - 1)}>← Previous</button>
+                  <span style={{ fontWeight: 'bold' }}>Page {page}</span>
+                  <button className="btn-secondary" disabled={!hasNext} onClick={() => fetchPosts(page + 1)}>Next →</button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

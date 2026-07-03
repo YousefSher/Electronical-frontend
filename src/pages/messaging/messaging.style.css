@@ -55,13 +55,16 @@
 .sidebar-body::-webkit-scrollbar {
     width: 5px;
 }
+
 .sidebar-body::-webkit-scrollbar-track {
     background: transparent;
 }
+
 .sidebar-body::-webkit-scrollbar-thumb {
     background: #d1d5db;
     border-radius: 3px;
 }
+
 .conv-item {
     display: flex;
     align-items: center;
@@ -133,6 +136,7 @@
     flex-shrink: 0;
     white-space: nowrap;
 }
+
 .notif-list {
     padding: 8px 0;
 }
@@ -195,6 +199,7 @@
     font-size: 11px;
     color: #9ca3af;
 }
+
 .msg-state-text {
     text-align: center;
     color: #9ca3af;
@@ -232,6 +237,7 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
 .notification-detail {
     display: flex;
     flex-direction: column;
@@ -300,6 +306,7 @@
     background: #f3f4f6;
     border-radius: 8px;
 }
+
 .messaging-main {
     flex: 1;
     display: flex;
@@ -331,6 +338,7 @@
     font-size: 15px;
     margin: 0;
 }
+
 .chat-header {
     padding: 16px 20px;
     border-bottom: 1px solid #e5e7eb;
@@ -366,6 +374,7 @@
     color: #6b7280;
     margin: 2px 0 0;
 }
+
 .chat-messages {
     flex: 1;
     overflow-y: auto;
@@ -379,9 +388,11 @@
 .chat-messages::-webkit-scrollbar {
     width: 5px;
 }
+
 .chat-messages::-webkit-scrollbar-track {
     background: transparent;
 }
+
 .chat-messages::-webkit-scrollbar-thumb {
     background: #d1d5db;
     border-radius: 3px;
@@ -497,13 +508,16 @@
     white-space: nowrap;
     flex-shrink: 0;
 }
+
 .chat-send-btn:hover:not(:disabled) {
     background: #1d4ed8;
 }
+
 .chat-send-btn:disabled {
     background: #d1d5db;
     cursor: not-allowed;
 }
+
 @media (max-width: 900px) {
     .messaging-sidebar {
         width: 280px;
@@ -513,6 +527,7 @@
         max-width: 72%;
     }
 }
+
 @media (max-width: 640px) {
     .messaging-page {
         flex-direction: column;
