@@ -16,11 +16,13 @@ export default function StoreForum() {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [subLoading, setSubLoading] = useState(false);
   const [forumName, setForumName] = useState("Store Forum");
+  const [checkingSub, setCheckingSub] = useState(false);
 
   useEffect(() => {
     fetchPosts(1);
     if (user) {
-      checkSubscription();
+      setCheckingSub(true);
+      checkSubscription().finally(() => setCheckingSub(false));
     }
   }, [id, user]);
 
@@ -95,10 +97,10 @@ export default function StoreForum() {
                 <button 
                   className={isSubscribed ? "btn-secondary" : "btn-primary"} 
                   onClick={isSubscribed ? handleUnsubscribe : handleSubscribe}
-                  disabled={subLoading}
+                  disabled={subLoading || checkingSub}
                   style={{ minWidth: '150px' }}
                 >
-                  {subLoading ? "Processing..." : isSubscribed ? "✓ Subscribed" : "+ Subscribe"}
+                  {checkingSub ? "Loading..." : subLoading ? "Processing..." : isSubscribed ? "✓ Subscribed" : "+ Subscribe"}
                 </button>
               )}
             </div>
