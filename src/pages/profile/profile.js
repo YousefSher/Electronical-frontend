@@ -64,7 +64,7 @@ export default function ProfilePage() {
         }
 
         fetchProfile();
-    }, [user, authLoading]);
+    }, [user, authLoading,navigate]);
 
     function handleChange(e) {
         const { name, value } = e.target;
@@ -127,11 +127,34 @@ export default function ProfilePage() {
         try {
             setAlert(null);
             await updateProfile(form, prevData);
-            setPrevData({ phone: form.phone, locations: form.locations });
-            setAlert({ statusCode: 200, message: "Profile updated successfully." });
+            const data = await getProfileValues();
+            setValues(data);
+
+            const addressesArray = Array.isArray(data.addresses)
+                ? data.addresses
+                : data.addresses?.$values || [];
+
+            setForm({
+                fullName: data.profileInfo?.fullName || "",
+                username: data.profileInfo?.username || "",
+                email: data.profileInfo?.email || "",
+                creationDate: data.profileInfo?.accountCreationDate || "",
+                phone: data.phoneNumber || "",
+                locations: addressesArray,
+                defaultLocationId: addressesArray.find(a => a.isDefault)?.id || null
+            });
+
+            setPrevData({
+                phone: data.phoneNumber || "",
+                locations: addressesArray
+            });
+            setAlert({
+                    id: Date.now(),
+                    statusCode: 200, message: "Profile updated successfully." 
+                });
             setEditMode(false);
         } catch (err) {
-            setAlert({ statusCode: 500, message: err.message || "Failed to update profile." });
+            setAlert({ id: Date.now(),statusCode: 500, message: err.message || "Failed to update profile." });
         }
     }
 
@@ -150,7 +173,6 @@ export default function ProfilePage() {
             defaultLocationId: addressesArray.find(a => a.isDefault)?.id || null
         });
         setEditMode(false);
-        setAlert(null);
     }
 
     if (loading) return <div className="profile-status">Loading profile...</div>;
@@ -192,6 +214,8 @@ export default function ProfilePage() {
                             onChange={handleChange}
                             disabled={!editMode}
                             type="text"
+                            maxLength={50}
+                            minLength={3}
                             placeholder="Full Name"
                         />
                     </div>
@@ -200,6 +224,8 @@ export default function ProfilePage() {
                         <input
                             name="username"
                             value={form.username}
+                            minLength={3}
+                            maxLength={20}
                             onChange={handleChange}
                             disabled={!editMode}
                             type="text"

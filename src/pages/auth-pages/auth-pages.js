@@ -21,15 +21,6 @@ export default function Auth() {
         username: "",
         password: ""
     });
-    const step1Data = location.state?.step1Data;
-    const alertR = location.state?.alertData;
-    useEffect(() => {
-        if (alertR) setAlertData(alertR);
-        if (step1Data) {
-            setForm({ ...step1Data });
-            setMode("signup");
-        }
-    }, []);
     function resetForm() {
         setForm({ role: "Customer", first: "", middle: "", last: "", email: "", username: "", password: "" });
     }
