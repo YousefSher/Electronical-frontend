@@ -92,7 +92,6 @@ export default function Auth() {
     }
     return (
         <>
-            <NavBar />
             <div className="login-container">
                 <div className="login-left">
                     <div className="login-tabs">
