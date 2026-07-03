@@ -3,7 +3,59 @@ import { CreateProductReviewApi, EditProductReviewApi, DeleteProductReviewApi } 
 import { getProductReviews } from "../API/productPageService";
 import Pagination from "../../../common/Pagination/Pagination";
 import Alert from "../../../common/alert/Alert";
-import "../product-details.style.css"
+import "../product-details.style.css";
+
+const STAR_OPTS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+
+function StarDisplay({ rating, max = 5 }) {
+    const filled = Math.round((rating ?? 0) * 2) / 2;
+    return (
+        <span className="rev-stars" aria-label={`${filled} out of ${max} stars`}>
+            {[1, 2, 3, 4, 5].map(i => {
+                const pct = Math.min(Math.max(filled - (i - 1), 0), 1);
+                return (
+                    <span key={i} className="rev-star-wrap">
+                        <span className="rev-star rev-star--bg">★</span>
+                        <span className="rev-star rev-star--fill" style={{ width: `${pct * 100}%` }}>★</span>
+                    </span>
+                );
+            })}
+        </span>
+    );
+}
+
+function Avatar({ name }) {
+    const initials = (name ?? "?").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    const hue = [...(name ?? "")].reduce((acc, c) => acc + c.charCodeAt(0), 0) % 360;
+    return (
+        <span className="rev-avatar" style={{ background: `hsl(${hue},55%,48%)` }}>
+            {initials}
+        </span>
+    );
+}
+
+function RatingSelect({ value, onChange }) {
+    return (
+        <div className="rev-rating-row">
+            <label className="rev-rating-label">Your rating</label>
+            <div className="rev-star-picker">
+                {STAR_OPTS.map(n => (
+                    <button
+                        key={n}
+                        type="button"
+                        className={`rev-star-pick-btn${value >= n ? " active" : ""}`}
+                        onClick={() => onChange(n)}
+                        title={`${n} stars`}
+                    >
+                        ★
+                    </button>
+                ))}
+                <span className="rev-rating-val">{value} / 5</span>
+            </div>
+        </div>
+    );
+}
+
 function CreateReviewForm({ onSubmit }) {
     const [rating, setRating] = useState(5);
     const [reviewText, setReviewText] = useState("");
@@ -16,22 +68,18 @@ function CreateReviewForm({ onSubmit }) {
     }
 
     return (
-        <div className="review-form">
-            <h3>Write a Review</h3>
-            <div className="review-form-rating">
-                <label>Rating</label>
-                <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
-                    {[1, 2, 3, 4, 5].map(n => (
-                        <option key={n} value={n}>{n} ⭐</option>
-                    ))}
-                </select>
-            </div>
+        <div className="rev-form-card">
+            <h3 className="rev-form-title">Write a Review</h3>
+            <RatingSelect value={rating} onChange={setRating} />
             <textarea
-                placeholder="Write your review... (optional)"
+                className="rev-textarea"
+                placeholder="Share your experience with this product… (optional)"
                 value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
+                onChange={e => setReviewText(e.target.value)}
             />
-            <button onClick={handleSubmit}>Post Review</button>
+            <button className="rev-submit-btn" onClick={handleSubmit}>
+                Post Review
+            </button>
         </div>
     );
 }
@@ -43,37 +91,42 @@ function EditReviewForm({ review, onEdit, onDelete }) {
 
     if (!editing) {
         return (
-            <div className="review-form">
-                <p>You reviewed this product: {"⭐".repeat(rating)}</p>
-                <button onClick={() => setEditing(true)}>Edit</button>
-                <button onClick={onDelete}>Delete</button>
+            <div className="rev-own-card">
+                <span className="rev-own-label">Your review</span>
+                <StarDisplay rating={rating} />
+                <p className="rev-own-text">{reviewText || <em>No comment left.</em>}</p>
+                <div className="rev-own-actions">
+                    <button className="rev-edit-btn" onClick={() => setEditing(true)}>Edit</button>
+                    <button className="rev-delete-btn" onClick={onDelete}>Delete</button>
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="review-form">
-            <h3>Edit Your Review</h3>
-            <div className="review-form-rating">
-                <label>Rating</label>
-                <select value={rating} onChange={(e) => setRating(Number(e.target.value))}>
-                    {[1, 2, 3, 4, 5].map(n => (
-                        <option key={n} value={n}>{n} ⭐</option>
-                    ))}
-                </select>
-            </div>
+        <div className="rev-form-card">
+            <h3 className="rev-form-title">Edit Your Review</h3>
+            <RatingSelect value={rating} onChange={setRating} />
             <textarea
+                className="rev-textarea"
                 value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
+                onChange={e => setReviewText(e.target.value)}
             />
-            <button onClick={() => { onEdit(rating, reviewText); setEditing(false); }}>Save</button>
-            <button onClick={() => setEditing(false)}>Cancel</button>
+            <div className="rev-form-actions">
+                <button className="rev-cancel-btn" onClick={() => setEditing(false)}>Cancel</button>
+                <button className="rev-submit-btn" onClick={() => { onEdit(rating, reviewText); setEditing(false); }}>
+                    Save Changes
+                </button>
+            </div>
         </div>
     );
 }
 
-function renderStars(rating) {
-    return "⭐".repeat(Math.round(rating ?? 0));
+function formatDate(raw) {
+    if (!raw) return "";
+    try {
+        return new Date(raw).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    } catch { return raw; }
 }
 
 export default function ReviewSection({ productId, user, storeMode }) {
@@ -139,17 +192,37 @@ export default function ReviewSection({ productId, user, storeMode }) {
         <div className="customer-reviews">
             <h2>Product Reviews</h2>
             {alert && <Alert key={alert.id} statusCode={alert.statusCode} message={alert.message} />}
-            {reviews.length === 0 && <p>No reviews yet.</p>}
-            {reviews.map((review) => (
-                <div className="review-card" key={review.id ?? review.Id}>
-                    <div className="review-top">
-                        <strong>{review.customerUserName ?? review.CustomerUserName}</strong>
-                        <span>{renderStars(review.rating ?? review.Rating)}</span>
-                        <span>{review.reviewDate ?? review.ReviewDate}</span>
-                    </div>
-                    <p>{review.reviewText ?? review.ReviewText}</p>
+
+            {reviews.length === 0 && (
+                <div className="rev-empty">
+                    <span className="rev-empty-icon">💬</span>
+                    <p>No reviews yet. Be the first to review this product!</p>
                 </div>
-            ))}
+            )}
+
+            {reviews.map(review => {
+                const name = review.customerUserName ?? review.CustomerUserName ?? "User";
+                const rating = review.rating ?? review.Rating ?? 0;
+                const text = review.reviewText ?? review.ReviewText;
+                const date = formatDate(review.reviewDate ?? review.ReviewDate);
+                return (
+                    <div className="review-card" key={review.id ?? review.Id}>
+                        <div className="review-top">
+                            <Avatar name={name} />
+                            <div className="rev-meta">
+                                <span className="rev-username">{name}</span>
+                                <span className="rev-date">{date}</span>
+                            </div>
+                            <div className="rev-badge-wrap">
+                                <StarDisplay rating={rating} />
+                                <span className="rev-rating-num">{rating}/5</span>
+                            </div>
+                        </div>
+                        {text && <p className="rev-text">{text}</p>}
+                    </div>
+                );
+            })}
+
             {!storeMode && (
                 canReview ? (
                     userReview
@@ -159,6 +232,7 @@ export default function ReviewSection({ productId, user, storeMode }) {
                     <p className="review-disabled">You must purchase this product to leave a review.</p>
                 )
             )}
+
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
     );

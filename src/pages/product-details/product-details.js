@@ -181,47 +181,81 @@ export default function ProductDetails() {
 
                 <div className="customer-row">
                     <ReviewSection productId={productId} user={user} storeMode={storeMode} />
-                    <div className="question-form ">
+                    <div className="qa-panel customer-reviews">
                         <h2>Q&A</h2>
-                        <div className="qa-create">
+
+                        {/* Ask form */}
+                        <div className="qa-ask-form">
                             <textarea
-                                placeholder="Ask a question..."
+                                className="rev-textarea"
+                                placeholder="Ask a question about this product…"
                                 value={question}
                                 onChange={(e) => setQuestion(e.target.value)}
+                                rows={3}
                             />
-                            <button onClick={handleQuestionSubmit}>Post Question</button>
+                            <button className="rev-submit-btn" onClick={handleQuestionSubmit}>
+                                Post Question
+                            </button>
                         </div>
-                        {qnas.length === 0 && <p>No questions yet.</p>}
-                        {qnas.map((qna) => (
-                            <div className="qa-card" key={qna.id ?? qna.Id}>
-                                <p>
-                                    <strong>{qna.customerName ?? qna.CustomerName}:</strong>{" "}
-                                    {qna.question ?? qna.Question}
-                                </p>
-                                {(qna.answer ?? qna.Answer) ? (
-                                    <p className="answer">
-                                        <strong>{storeName}:</strong>{" "}
-                                        {qna.answer ?? qna.Answer}
-                                    </p>
-                                ) : (
-                                    storeMode && (
-                                        <div className="answer-form footer-form">
+
+                        {qnas.length === 0 && (
+                            <div className="rev-empty">
+                                <p>No questions yet. Be the first to ask!</p>
+                            </div>
+                        )}
+
+                        {qnas.map((qna) => {
+                            const id = qna.id ?? qna.Id;
+                            const asker = qna.customerName ?? qna.CustomerName ?? "Customer";
+                            const questionText = qna.question ?? qna.Question;
+                            const answerText = qna.answer ?? qna.Answer;
+                            const hue = [...asker].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+                            const initials = asker.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+                            return (
+                                <div className="qa-card" key={id}>
+                                    {/* Question row */}
+                                    <div className="qa-q-row">
+                                        <span className="rev-avatar" style={{ background: `hsl(${hue},55%,48%)` }}>
+                                            {initials}
+                                        </span>
+                                        <div className="qa-q-body">
+                                            <div className="qa-q-meta">
+                                                <span className="rev-username">{asker}</span>
+                                                {answerText
+                                                    ? <span className="qa-badge qa-badge--answered">✓ Answered</span>
+                                                    : <span className="qa-badge qa-badge--pending">Awaiting answer</span>}
+                                            </div>
+                                            <p className="qa-question-text">{questionText}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Answer */}
+                                    {answerText ? (
+                                        <div className="qa-answer-row">
+                                            <span className="qa-store-label">🏪 {storeName}</span>
+                                            <p className="qa-answer-text">{answerText}</p>
+                                        </div>
+                                    ) : storeMode && (
+                                        <div className="qa-reply-form">
                                             <textarea
-                                                placeholder="Write answer..."
-                                                value={answers[qna.id ?? qna.Id] || ""}
-                                                onChange={(e) => setAnswers(prev => ({
-                                                    ...prev,
-                                                    [qna.id ?? qna.Id]: e.target.value
-                                                }))}
+                                                className="rev-textarea"
+                                                placeholder="Write your answer…"
+                                                rows={2}
+                                                value={answers[id] || ""}
+                                                onChange={(e) => setAnswers(prev => ({ ...prev, [id]: e.target.value }))}
                                             />
-                                            <button onClick={() => handleAnswerSubmit(qna.id ?? qna.Id)}>
+                                            <button
+                                                className="rev-submit-btn"
+                                                onClick={() => handleAnswerSubmit(id)}
+                                            >
                                                 Post Answer
                                             </button>
                                         </div>
-                                    )
-                                )}
-                            </div>
-                        ))}
+                                    )}
+                                </div>
+                            );
+                        })}
+
                         <Pagination page={qnasPage} totalPages={qnasTotalPages} onPageChange={setQnasPage} />
                     </div>
                 </div>
