@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
             await requestPasswordReset(email);
             setSent(true);
         } catch (err) {
-            setAlert({ message: err.message, statusCode: err.status });
+            setAlert({id: Date.now(), message: err.message, statusCode: err.status });
         } finally {
             setLoading(false);
         }
@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
                 <p className="rp-subtitle">
                     Enter your email and we'll send you a link to reset your password.
                 </p>
-                {alert && <Alert message={alert.message} statusCode={alert.statusCode} />}
+                {alert && <Alert key={alert.id} message={alert.message} statusCode={alert.statusCode} />}
                 <form onSubmit={handleSubmit}>
                     <div className="rp-field">
                         <label>Email Address</label>

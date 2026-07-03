@@ -40,7 +40,7 @@ export default function ResetPasswordPage() {
             await resetPassword(userId, token, form.newPassword);
             setDone(true);
         } catch (err) {
-            setAlert({ message: err.message, statusCode: err.status || 400 });
+            setAlert({id: Date.now(), message: err.message, statusCode: err.status || 400 });
         } finally {
             setLoading(false);
         }
@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
             <div className="rp-box">
                 <h2>Set New Password</h2>
                 <p className="rp-subtitle">Your new password must be at least 8 characters.</p>
-                {alert && <Alert message={alert.message} statusCode={alert.statusCode} />}
+                {alert && <Alert key={alert.id} message={alert.message} statusCode={alert.statusCode} />}
                 <form onSubmit={handleSubmit}>
                     <div className="rp-field">
                         <label>New Password</label>
