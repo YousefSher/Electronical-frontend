@@ -14,6 +14,11 @@ class SignalRService {
       return this.connection;
     }
 
+    if (this.connection && this.connection.state === signalR.HubConnectionState.Connecting) {
+      console.log("SignalR already connecting, waiting...");
+      return this.connection;
+    }
+
     const token = authStore.getToken();
     const apiUrl = process.env.REACT_APP_API_URL || "https://localhost:7001";
 
@@ -94,20 +99,24 @@ class SignalRService {
     }
   }
   onMessage(callback) {
-    if (!this.messageCallbacks.includes(callback)) {
+    const callbackString = callback.toString();
+    if (!this.messageCallbacks.some(cb => cb.toString() === callbackString)) {
       this.messageCallbacks.push(callback);
     }
   }
   onNotification(callback) {
-    if (!this.notificationCallbacks.includes(callback)) {
+    const callbackString = callback.toString();
+    if (!this.notificationCallbacks.some(cb => cb.toString() === callbackString)) {
       this.notificationCallbacks.push(callback);
     }
   }
   removeMessageCallback(callback) {
-    this.messageCallbacks = this.messageCallbacks.filter(cb => cb !== callback);
+    const callbackString = callback.toString();
+    this.messageCallbacks = this.messageCallbacks.filter(cb => cb.toString() !== callbackString);
   }
   removeNotificationCallback(callback) {
-    this.notificationCallbacks = this.notificationCallbacks.filter(cb => cb !== callback);
+    const callbackString = callback.toString();
+    this.notificationCallbacks = this.notificationCallbacks.filter(cb => cb.toString() !== callbackString);
   }
   getConnectionState() {
     return this.connection ? this.connection.state : signalR.HubConnectionState.Disconnected;
