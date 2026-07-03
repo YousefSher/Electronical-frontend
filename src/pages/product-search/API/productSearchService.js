@@ -65,7 +65,7 @@ export async function getStoreTrustScoreAndImage(storeId) {
             error.status = res.status || 500;
             throw error;
         }
-        return { score: data.trustScore ?? 0, image: data.logoUrl ?? null };
+        return { score: data.trustScore, image: data.logoUrl};
     } catch (error) {
         throw { message: error.message || "Failed to fetch store data", status: error.status };
     }

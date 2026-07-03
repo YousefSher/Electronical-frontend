@@ -32,7 +32,7 @@ export default function Auth() {
         }
     }, []);
     function resetForm() {
-        setForm({ role: "Customer", first: "",middle: "",last: "", email: "", username: "", password: "" });
+        setForm({ role: "Customer", first: "", middle: "", last: "", email: "", username: "", password: "" });
     }
     function updateField(e) {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -51,7 +51,7 @@ export default function Auth() {
                     role: responseData.role || form.role,
                     email: responseData.email,
                     username: responseData.username,
-                    fullName: responseData.first +' '+responseData.middle+' '+responseData.last,
+                    fullName: responseData.first + ' ' + responseData.middle + ' ' + responseData.last,
                     storeId: responseData.storeId
                 };
 
@@ -69,7 +69,7 @@ export default function Auth() {
                     role: responseData.role || form.role,
                     email: responseData.email,
                     username: responseData.username,
-                    fullName: responseData.first +' '+responseData.middle+' '+responseData.last,
+                    fullName: responseData.first + ' ' + responseData.middle + ' ' + responseData.last,
                     storeId: responseData.storeId
                 };
 
@@ -92,135 +92,135 @@ export default function Auth() {
     }
     return (
         <>
-        <NavBar/>
-        <div className="login-container">
-            <div className="login-left">
-                <div className="login-tabs">
-                    <span
-                        className={mode === "login" ? "active" : ""}
-                        onClick={() => setMode("login")}
-                    >
-                        Login
-                    </span>
-                    <span
-                        className={mode === "signup" ? "active" : ""}
-                        onClick={() => setMode("signup")}
-                    >
-                        Sign up
-                    </span>
-                </div>
-                <br/>
-                <div className="login-box">
-                    {alertData && (
-                        <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
-                    )}
-                    <div className="logo-title">
-                        <img src={logo} alt="logo" />
-                        <h2>
-                            {mode === "login"
-                                ? "Welcome back!"
-                                : "Join Electronica Today!"}
-                        </h2>
+            <NavBar />
+            <div className="login-container">
+                <div className="login-left">
+                    <div className="login-tabs">
+                        <span
+                            className={mode === "login" ? "active" : ""}
+                            onClick={() => setMode("login")}
+                        >
+                            Login
+                        </span>
+                        <span
+                            className={mode === "signup" ? "active" : ""}
+                            onClick={() => setMode("signup")}
+                        >
+                            Sign up
+                        </span>
                     </div>
-                    <form onSubmit={handleSubmit}>
-                        {mode === "signup" && (
-                            <>
-                                <label>* Role</label>
-                                <select
-                                    required
-                                    name="role"
-                                    value={form.role} onChange={updateField}
-                                >
-                                    <option value="Customer">Customer</option>
-                                    <option value="StoreOwner">Store Owner</option>
-                                </select>
-                                <label>* Full name</label>
-                                <input
-                                    name="first"
-                                    type="text"
-                                    placeholder="First Name"
-                                    value={form.first ?? ""}
-                                    onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
-                                    onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
-                                    onChange={updateNameField}
-                                />
-                                <input
-                                    name="middle"
-                                    type="text"
-                                    placeholder="Middle Name"
-                                    value={form.middle ?? ""}
-                                    onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
-                                    onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
-                                    onChange={updateNameField}
-                                />
-                                <input
-                                    name="last"
-                                    type="text"
-                                    placeholder="Last Name"
-                                    value={form.last ?? ""}
-                                    onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
-                                    onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
-                                    onChange={updateNameField}
-                                />
-                                <label>* Email Address</label>
-                                <small style={{ color: 'gray' }}>Only gmail is accepted.<br/>You should activate your account through this email within 30-days.</small>
-                                <input
-                                    required
-                                    type="email"
-                                    name="email"
-                                    placeholder="Email Address"
-                                    maxLength={256}
-                                    value={form.email}
-                                    onChange={updateField}
-                                    pattern=".+@gmail\.com"
-                                    title="Please enter a Gmail address"
-                                />
-                                <label>* Username</label>
-                                <input
-                                    required
-                                    name="username"
-                                    placeholder="Username"
-                                    value={form.username}
-                                    onChange={updateField}
-                                    maxLength={20}
-                                />
-                            </>
+                    <br />
+                    <div className="login-box">
+                        {alertData && (
+                            <Alert key={alertData.id} message={alertData.message} statusCode={alertData.statusCode} />
                         )}
+                        <div className="logo-title">
+                            <img src={logo} alt="logo" />
+                            <h2>
+                                {mode === "login"
+                                    ? "Welcome back!"
+                                    : "Join Electronica Today!"}
+                            </h2>
+                        </div>
+                        <form onSubmit={handleSubmit}>
+                            {mode === "signup" && (
+                                <>
+                                    <label>* Role</label>
+                                    <select
+                                        required
+                                        name="role"
+                                        value={form.role} onChange={updateField}
+                                    >
+                                        <option value="Customer">Customer</option>
+                                        <option value="StoreOwner">Store Owner</option>
+                                    </select>
+                                    <label>* Full name</label>
+                                    <input
+                                        name="first"
+                                        type="text"
+                                        placeholder="First Name"
+                                        value={form.first ?? ""}
+                                        onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
+                                        onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
+                                        onChange={updateNameField}
+                                    />
+                                    <input
+                                        name="middle"
+                                        type="text"
+                                        placeholder="Middle Name"
+                                        value={form.middle ?? ""}
+                                        onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
+                                        onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
+                                        onChange={updateNameField}
+                                    />
+                                    <input
+                                        name="last"
+                                        type="text"
+                                        placeholder="Last Name"
+                                        value={form.last ?? ""}
+                                        onKeyDown={(e) => { if (/[0-9]/.test(e.key)) e.preventDefault(); }}
+                                        onPaste={(e) => { if (/[0-9]/.test(e.clipboardData.getData("text"))) e.preventDefault(); }}
+                                        onChange={updateNameField}
+                                    />
+                                    <label>* Email Address</label>
+                                    <small style={{ display: 'block', color: 'gray', fontSize: '12px', marginTop: '-2px', marginBottom: '8px', lineHeight: '1.5' }}>You should activate your account through this email within 30-days.</small>
+                                    <input
+                                        required
+                                        type="email"
+                                        name="email"
+                                        placeholder="Email Address"
+                                        maxLength={256}
+                                        value={form.email}
+                                        onChange={updateField}
+                                        pattern=".+@gmail\.com"
+                                        title="Please enter a Gmail address"
+                                    />
+                                    <label>* Username</label>
+                                    <input
+                                        required
+                                        name="username"
+                                        placeholder="Username"
+                                        value={form.username}
+                                        onChange={updateField}
+                                        maxLength={20}
+                                    />
+                                </>
+                            )}
+                            {mode === "login" && (
+                                <>
+                                    <label >* Username or Email</label>
+                                    <input
+                                        name="email"
+                                        value={form.email}
+                                        placeholder="Enter your username or email"
+                                        onChange={updateField}
+                                        maxLength="256"
+                                    />
+                                </>
+                            )}
+                            <label>* Password</label>
+                            <input
+                                type="password"
+                                name="password"
+                                value={form.password}
+                                placeholder="Password"
+                                onChange={updateField}
+                                maxLength="100"
+                            />
+                            <button type="submit">
+                                {mode === "login" ? "Login" : "Join"}
+                            </button>
+                        </form>
                         {mode === "login" && (
-                            <>
-                                <label >* Username or Email</label>
-                                <input
-                                    name="email"
-                                    value={form.email}
-                                    placeholder="Enter your username or email"
-                                    onChange={updateField}
-                                    maxLength="256"
-                                />
-                            </>
+                            <Link to="/forgot-password" className="reset-password">
+                                Forgot Password?
+                            </Link>
                         )}
-                        <label>* Password</label>
-                        <input
-                            type="password"
-                            name="password"
-                            value={form.password}
-                            placeholder="Password"
-                            onChange={updateField}
-                            maxLength="100"
-                        />
-                        <button type="submit">
-                            {mode === "login" ? "Login" : "Join"}
-                        </button>
-                    </form>
-                    {mode === "login" && (
-                        <Link to="/forgot-password" className="reset-password">
-                            Forgot Password?
-                        </Link>
-                    )}
+                    </div>
                 </div>
-            </div>
-            <div className="login-right">
-                <img src={authImage} alt="auth illustration" />
-            </div>
-        </div></>
+                <div className="login-right">
+                    <img src={authImage} alt="auth illustration" />
+                </div>
+            </div></>
     );
 }
