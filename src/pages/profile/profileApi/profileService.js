@@ -5,7 +5,7 @@ import {
 } from "./profileApi";
 async function safeJson(response) {
     const text = await response.text();
-    if (!response.ok || response.status === 400) {
+    if (!response.ok) {
         let errorMsg = `API request failed with status ${response.status}`;
         try {
             const errData = JSON.parse(text);
@@ -50,12 +50,32 @@ function buildUpdateInfoTask(data, prevData, tasks) {
 }
 
 function buildPhoneTask(data, prevPhone, tasks) {
-    const phone = data.phone?.toString()?.trim();
-    const isValid = phone && /^\+?[0-9]{7,15}$/.test(phone);
-    if (isValid) {
+    const phone = data.phone?.trim();
+    
+    // Match backend's EgyptianPhoneAttribute validation logic
+    let isValid = false;
+    if (phone) {
+        const normalized = phone.trim().replace(/\s/g, '').replace(/-/g, '');
+        let normalizedPhone = normalized;
+        
+        if (normalized.startsWith('+20')) {
+            normalizedPhone = '0' + normalized.slice(3);
+        } else if (normalized.startsWith('20') && normalized.length === 12) {
+            normalizedPhone = '0' + normalized.slice(2);
+        }
+        
+        const egyptianPhoneRegex = /^01[0125]\d{8}$/;
+        isValid = egyptianPhoneRegex.test(normalizedPhone);
+    }
+    
+    const hasChanged = phone !== prevPhone?.trim();
+    
+    if (isValid && hasChanged) {
         tasks.push(UpdatePhoneNumberApi(phone).then(safeJson));
     } else if (!phone && prevPhone) {
         tasks.push(DeletePhoneNumberApi().then(safeJson));
+    } else if (phone && !isValid) {
+        throw new Error("Phone number must be a valid Egyptian mobile number (e.g. 01XXXXXXXXX). Supported prefixes: 010, 011, 012, 015.");
     }
 }
 
@@ -79,7 +99,7 @@ function getChangedDefault(data, prevLocations) {
     }
     return null;
 }
-function buildLocationTasks(data, prevLocations, tasks) {
+async function buildLocationTasks(data, prevLocations, tasks) {
     console.log("Building location tasks with data:", data, "and prevLocations:", prevLocations);
     if (!data.locations) return;
 
@@ -87,21 +107,23 @@ function buildLocationTasks(data, prevLocations, tasks) {
     console.log("New locations to add:", newLocations);
     const removedLocations = getRemovedLocations(data, prevLocations);
     const changedDefault = getChangedDefault(data, prevLocations);
-    try{
-        newLocations.forEach(loc =>
-            tasks.push(addAddressApi(loc.fullAddress, loc.latitude, loc.longitude))
-        );
-        console.log("mew locations added to tasks:", newLocations);
-    } catch (e) {
-        const error = new Error(e?.message || "An error occurred while adding new locations.");
-        error.status = e?.status || 500;
-        throw error;
+    
+    // First add new locations and wait for them to get real IDs
+    for (const loc of newLocations) {
+        const result = await addAddressApi(loc.fullAddress, loc.latitude, loc.longitude).then(safeJson);
+        tasks.push(Promise.resolve(result)); // Still add to tasks for Promise.all
     }
+    
     removedLocations.forEach(loc =>
         tasks.push(deleteAddressApi(loc.id).then(safeJson))
     );
+    
     if (changedDefault) {
-        tasks.push(SetDefaultAddress(changedDefault.id).then(safeJson));
+        // Only set default if it's not a new location (we don't have its real ID yet)
+        const isNewLocation = newLocations.some(l => l.id === changedDefault.id);
+        if (!isNewLocation) {
+            tasks.push(SetDefaultAddress(changedDefault.id).then(safeJson));
+        }
     }
 }
 
@@ -114,7 +136,7 @@ export const updateProfile = async (data, prevData) => {
 
     buildUpdateInfoTask(data, prevData, tasks);
     buildPhoneTask(data, prevData.phone, tasks);
-    buildLocationTasks(data, prevData.locations, tasks);
+    await buildLocationTasks(data, prevData.locations, tasks);
 
     await Promise.all(tasks);
     } catch (e) {

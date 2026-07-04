@@ -424,9 +424,9 @@ export default function ListingDetail() {
                                     {listing.bids.map((bid) => {
                                         // Check if current user is bid owner
                                         const isBidOwner = user && (
-                                            String(bid.bidderUserId) === String(user.userId) || 
-                                            String(bid.bidderStoreOwnerId) === String(user.userId) || 
-                                            String(bid.bidderId) === String(user.userId) || 
+                                            String(bid.bidderUserId) === String(user.userId) ||
+                                            String(bid.bidderStoreOwnerId) === String(user.userId) ||
+                                            String(bid.bidderId) === String(user.userId) ||
                                             String(bid.bidderUserID) === String(user.userId) ||
                                             String(bid.BidderUserId) === String(user.userId) ||
                                             String(bid.bidderStoreId) === String(user.storeId) ||
@@ -488,7 +488,7 @@ export default function ListingDetail() {
                                                             EGP {bid.amount}
                                                         </div>
                                                         <span className="store-card-rating">
-                                                                <FontAwesomeIcon icon={faStar} /> {bid.averageRating?? 0}
+                                                                <FontAwesomeIcon icon={faStar} /> {bid.bidderStoreAverageRating ?? 0}
                                                             </span>
                                                         <div className="listing-detail-bid-trust">
                                                             <div className="store-card-trust-score">
