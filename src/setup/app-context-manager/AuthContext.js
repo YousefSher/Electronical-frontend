@@ -40,10 +40,15 @@ export function AuthProvider({ children }) {
                     authStore.clear();
                 }
             } catch (err) {
-                console.log("Auth initialization failed (no active session):", err.message);
-                setUser(null);
-                setAccessToken(null);
-                authStore.clear();
+                console.log("Auth initialization failed:", err.message);
+                // If it's a network error (no status code), the server might just be restarting.
+                // Don't log the user out, just fail gracefully and let them retry later.
+                if (err.status === 401 || err.status === 403 || err.status === 400 || err.message.includes("Invalid")) {
+                    console.log("Clearing auth store due to invalid session");
+                    setUser(null);
+                    setAccessToken(null);
+                    authStore.clear();
+                }
             } finally {
                 setLoading(false);
             }

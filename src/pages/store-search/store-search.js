@@ -15,7 +15,7 @@ export default function StoreSearch() {
         MinRating:"",
         Latitude:"",
         Longitude:"",
-        SortBy:"rating",
+        SortBy:"default",
         SortAscending: false,
     });
     const [currentPage,setCurrentPage]= useState(1);
@@ -90,10 +90,13 @@ export default function StoreSearch() {
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Sort by</label>
                         <select name="SortBy" value={filters.SortBy} onChange={handleFilter} className="product-search-select full">
+                            <option value="default">Relevance</option>
                             <option value="rating">Rating</option>
+                            <option value="trust">Trust Score</option>
                             <option value="name">Name</option>
                         </select>
                     </div>
+                    {filters.SortBy !== "default" && (
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Order</label>
                         <select
@@ -106,6 +109,7 @@ export default function StoreSearch() {
                             <option value="true">Ascending</option>
                         </select>
                     </div>
+                    )}
                     <div className="product-search-filter-group">
                         <label className="product-search-label">Location</label>
                         {hasLocationFilter ? (

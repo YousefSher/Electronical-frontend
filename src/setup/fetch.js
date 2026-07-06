@@ -36,10 +36,12 @@ export async function authFetch(url, options = {}) {
         }
     });
     if (response.status === 401 || response.status === 403) {
+        let errorMessage = "";
         try {
-            const errorText = await response.text();
+            const clonedResponse = response.clone();
+            const errorText = await clonedResponse.text();
             const errorData = JSON.parse(errorText);
-            const errorMessage = errorData.message || errorData.Message || "";
+            errorMessage = errorData.message || errorData.Message || "";
             const businessLogicErrors = [
                 "cannot message",
                 "not allowed",
@@ -60,7 +62,9 @@ export async function authFetch(url, options = {}) {
         }
 
         if (isRefreshing) {
-            await new Promise(resolve => setTimeout(resolve, 100));
+            while (isRefreshing) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
             const newToken = authStore.getToken();
             if (newToken) {
                 return await fetch(url, {
@@ -97,9 +101,13 @@ export async function authFetch(url, options = {}) {
             });
         } catch (refreshError) {
             console.error("Refresh token error:", refreshError);
-            authStore.clear();
-            window.location.href = "/login";
+            if (refreshError.status === 401 || refreshError.status === 403 || refreshError.status === 400 || refreshError.message?.includes("Invalid")) {
+                authStore.clear();
+                window.location.href = "/login";
+            }
             throw refreshError;
+        } finally {
+            isRefreshing = false;
         }
     }
     return response;

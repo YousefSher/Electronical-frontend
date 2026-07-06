@@ -11,7 +11,7 @@ export default function ProductSearch() {
     const { user, logout } = useAuth();
     const [alertData,setAlertData] = useState(null);
     const [filters, setFilters] = useState({
-        sortBy: "price",
+        sortBy: "default",
         sortAscending: false,
         brands: [],
         categories: [],
@@ -235,11 +235,14 @@ export default function ProductSearch() {
                     <div className="products-search-filter-group">
                         <label className="products-search-label">Sort by</label>
                         <select name="sortBy" value={filters.sortBy} onChange={handleFilter} className="products-search-select full">
+                            <option value="default">Relevance</option>
                             <option value="price">Price</option>
                             <option value="name">Name</option>
                             <option value="rating">Rating</option>
+                            <option value="newest">Newest</option>
                         </select>
                     </div>
+                    {filters.sortBy !== "default" && (
                     <div className="products-search-filter-group">
                         <label className="products-search-label">Order</label>
                         <select
@@ -252,6 +255,7 @@ export default function ProductSearch() {
                             <option value="true">Ascending</option>
                         </select>
                     </div>
+                    )}
                 </aside>
                 <main className="products-search-main">
                     {alertData && (

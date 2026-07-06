@@ -139,7 +139,7 @@ function ConversationList({ conversations, selectedId, onSelect }) {
                     />
                     <div className="conv-text">
                         <p className="conv-name">
-                            {conv.name}
+                            <span className="conv-name-text">{conv.name}</span>
                             {conv.unreadCount > 0 && (
                                 <span className="conv-badge">{conv.unreadCount}</span>
                             )}

@@ -157,6 +157,7 @@ export default function Marketplace() {
                                 onChange={(e) => setSortBy(e.target.value)}
                                 className="marketplace-select"
                             >
+                                <option value="default">Relevance</option>
                                 <option value="newest">Newest First</option>
                                 <option value="oldest">Oldest First</option>
                             </select>
