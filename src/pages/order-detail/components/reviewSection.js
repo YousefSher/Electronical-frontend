@@ -170,16 +170,6 @@ export default function ReviewSection({ order, user }) {
 
     return (
         <div className="customer-reviews">
-            <h2>Rate Your Experience</h2>
-            {/* FIX: was alert.id which was always undefined — added id: Date.now() above */}
-            {alert && <Alert key={alert.id} statusCode={alert.statusCode} message={alert.message} />}
-
-            {reviews.length === 0 && (
-                <div className="rev-empty">
-                    <span className="rev-empty-icon">💬</span>
-                    <p>No reviews yet. Be the first to review this store!</p>
-                </div>
-            )}
 
             {reviews.map(review => {
                 const name = review.customerUserName ?? review.CustomerUserName ?? "User";
