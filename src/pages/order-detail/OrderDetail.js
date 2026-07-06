@@ -13,7 +13,7 @@ import { getStoreLocations } from "../store-page/API/storePageService.js";
 import { useAuth } from "../../setup/app-context-manager/AuthContext.js";
 import Alert from "../../common/alert/Alert.js";
 import "./OrderDetail.style.css";
-import OrderReviewSection from "./components/OrderReviewSection.js";
+import ReviewSection from "./components/reviewSection.js";
 export default function OrderDetail() {
   const { orderId } = useParams();
   const navigate = useNavigate();
@@ -439,7 +439,7 @@ export default function OrderDetail() {
                 </div>
               </div>
               {order && (
-                <OrderReviewSection order={order} user={user} />
+                <ReviewSection order={order} user={user} />
             )}
             </>
           )}

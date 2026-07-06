@@ -60,8 +60,7 @@ export default function ProductSearch() {
                     includeOutOfStock: filters.includeOutOfStock ?? false,
                     sortBy: filters.sortBy ?? "price",
                     sortAscending: filters.sortAscending ?? false,
-                    //condition: filters.condition === "all" ? "" : (filters.condition ?? "")
-                    condition:"new"
+                    condition: filters.condition === "all" ? "" : (filters.condition ?? "")
                 });
                 setProducts(res.products ?? res.items ?? []);
                 if(brands.length === 0 && res.brands?.length > 0) setBrands(res.brands);
@@ -106,10 +105,10 @@ export default function ProductSearch() {
         }));
         setCurrentPage(1);
     }
-    // function handleCondition(val) {
-    //     setFilters(prev => ({ ...prev, condition: val }));
-    //     setCurrentPage(1);
-    // }
+    function handleCondition(val) {
+        setFilters(prev => ({ ...prev, condition: val }));
+        setCurrentPage(1);
+    }
     function handleSubCategory(e) {
         const value = e.target.value;
 
@@ -188,7 +187,7 @@ export default function ProductSearch() {
                             <input name="maxPrice" type="number" placeholder="Max" value={filters.maxPrice} onChange={handleFilter} className="products-search-input" />
                         </div>
                     </div>
-                    {/* <div className="products-search-filter-group">
+                    <div className="products-search-filter-group">
                         <label className="products-search-label">Condition</label>
                         <div className="products-search-condition-row">
                             {["all", "new", "refurbished"].map(c => (
@@ -203,7 +202,7 @@ export default function ProductSearch() {
                                 </label>
                             ))}
                         </div>
-                    </div> */}
+                    </div>
                     <div className="products-search-filter-group">
                         <label className="products-search-label">Store Name</label>
                         <div className="products-search-condition-row">
