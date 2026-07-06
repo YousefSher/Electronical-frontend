@@ -238,6 +238,7 @@ export default function StoreSection({
             )}
             {showAdd && (
                 <AddProductModal
+                    storeId={store.storeId}
                     sectionId={section.sectionId}
                     onAdd={handleAddProduct}
                     onClose={() => setShowAdd(false)}

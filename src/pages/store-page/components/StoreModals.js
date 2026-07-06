@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { getMyProducts, downloadImportTemplate, importProducts } from "../API/storePageService.js";
+import { getMyProducts, downloadImportTemplate, importProducts, getAllStoreProducts } from "../API/storePageService.js";
 import { discussionService } from "../../../services/discussionService.js";
 function Backdrop({ children }) {
     return <div className="sp-modal-backdrop">{children}</div>;
@@ -249,28 +249,32 @@ export function ImportProductsModal({ onImported, onClose }) {
         </Backdrop>
     );
 }
-export function AddProductModal({ sectionId, onAdd, onClose }) {
+export function AddProductModal({ storeId, sectionId, onAdd, onClose }) {
     const [products, setProducts] = useState([]);
     const [selected, setSelected] = useState(null);
     const [page, setPage] = useState(1);
     const [hasNext, setHasNext] = useState(false);
     const [loading, setLoading] = useState(true);
     const [adding, setAdding] = useState(false);
-    useEffect(() => { fetchPage(1); }, []);
-    async function fetchPage(p) {
+    const [search, setSearch] = useState("");
+    const [searchInput, setSearchInput] = useState("");
+    useEffect(() => { fetchPage(1, ""); }, [storeId]);
+    async function fetchPage(p, s) {
         setLoading(true);
         try {
-            const data = await getMyProducts(p, 10);
-            const items = data?.items ?? data?.products ?? [];
+            const data = await getAllStoreProducts(storeId, p, 10, s);
+            const items = data?.products ?? [];
             setProducts(items);
-            const hasMore = data?.hasNextPage
-                ?? data?.HasNextPage
-                ?? (items.length === 10);
-            setHasNext(hasMore);
+            setHasNext(data?.hasNextPage ?? false);
             setPage(p);
             setSelected(null);
         } catch (e) { alert(e.message); }
         finally { setLoading(false); }
+    }
+    function handleSearchSubmit(e) {
+        e.preventDefault();
+        setSearch(searchInput);
+        fetchPage(1, searchInput);
     }
     async function handleAdd() {
         if (!selected) { alert("Pick a product first"); return; }
@@ -284,6 +288,15 @@ export function AddProductModal({ sectionId, onAdd, onClose }) {
         <Backdrop>
             <div className="sp-modal sp-modal-lg">
                 <p className="sp-modal-title">Add Product to Section</p>
+                <form className="sp-section-search" onSubmit={handleSearchSubmit} style={{ marginBottom: "16px" }}>
+                    <span style={{ color: "#94a3b8" }}>🔍</span>
+                    <input
+                        value={searchInput}
+                        onChange={e => setSearchInput(e.target.value)}
+                        placeholder="Search products…"
+                    />
+                    <button type="submit" style={{ display: "none" }}></button>
+                </form>
                 {loading ? <p style={{ textAlign: "center", color: "#64748b" }}>Loading…</p> : (
                     <>
                         <div className="sp-picker-grid">
@@ -296,15 +309,15 @@ export function AddProductModal({ sectionId, onAdd, onClose }) {
                                         onError={e => { e.target.style.display = "none"; }} />
                                     <div className="sp-picker-info">
                                         <div className="sp-picker-name">{p.productName}</div>
-                                        <div className="sp-picker-price">${p.price}</div>
+                                        <div className="sp-picker-price">EGP {p.price}</div>
                                     </div>
                                 </div>
                             ))}
                         </div>
                         <div className="sp-picker-pagination">
-                            <button className="sp-page-btn" disabled={page === 1} onClick={() => fetchPage(page - 1)}>← Prev</button>
+                            <button className="sp-page-btn" disabled={page === 1} onClick={() => fetchPage(page - 1, search)}>← Prev</button>
                             <span className="sp-page-num">{page}</span>
-                            <button className="sp-page-btn" disabled={!hasNext} onClick={() => fetchPage(page + 1)}>Next →</button>
+                            <button className="sp-page-btn" disabled={!hasNext} onClick={() => fetchPage(page + 1, search)}>Next →</button>
                         </div>
                     </>
                 )}
