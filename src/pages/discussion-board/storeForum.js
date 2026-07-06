@@ -17,6 +17,7 @@ export default function StoreForum() {
   const [subLoading, setSubLoading] = useState(false);
   const [forumName, setForumName] = useState("Store Forum");
   const [checkingSub, setCheckingSub] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     fetchPosts(1);
@@ -26,10 +27,10 @@ export default function StoreForum() {
     }
   }, [id, user]);
 
-  const fetchPosts = async (p) => {
+  const fetchPosts = async (p, search = searchTerm) => {
     try {
       setLoading(true);
-      const response = await discussionService.getForumPosts(id, p, 20);
+      const response = await discussionService.getForumPosts(id, p, 20, search);
       const data = response.data || response;
       const items = Array.isArray(data) ? data : (data.items || data.Items || []);
       setPosts(items);
@@ -108,6 +109,18 @@ export default function StoreForum() {
         </div>
 
         <div className="discussion-content">
+          <form onSubmit={(e) => { e.preventDefault(); fetchPosts(1, searchTerm); }} className="form-group" style={{ display: 'flex', gap: '15px', marginBottom: '30px' }}>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Search posts in this forum..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ flex: 1 }}
+            />
+            <button type="submit" className="btn-primary" style={{ padding: '0 30px' }}>Search</button>
+          </form>
+
           {loading ? (
             <div className="loading-spinner">Loading forum posts...</div>
           ) : (

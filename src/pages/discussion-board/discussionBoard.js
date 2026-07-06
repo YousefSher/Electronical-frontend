@@ -132,13 +132,13 @@ function BrowseForumsModal({ onClose }) {
     const [forums, setForums] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [searchTerm, setSearchTerm] = useState('');
 
-    useEffect(() => {
-        async function fetchForums() {
-            setLoading(true);
-            setError(null);
-            try {
-                const response = await discussionService.getAllForums();
+    const fetchForums = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const response = await discussionService.getAllForums(1, 100, searchTerm);
                 const data = response.data || response;
                 const forumsArray = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.Items) ? data.Items : []));
                 setForums(forumsArray);
@@ -147,14 +147,34 @@ function BrowseForumsModal({ onClose }) {
                 setError("Failed to fetch forums. Did you restart the backend?");
             }
             setLoading(false);
-        }
+    };
+
+    useEffect(() => {
         fetchForums();
     }, []);
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+        fetchForums();
+    };
 
     return (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000, backdropFilter: 'blur(5px)' }}>
             <div className="post-detail-container" style={{ width: '500px', maxHeight: '80vh', overflowY: 'auto', margin: 0, padding: '30px', display: 'flex', flexDirection: 'column' }}>
                 <h3 style={{ marginTop: 0, marginBottom: '20px' }}>Discover Store Forums</h3>
+                
+                <form onSubmit={handleSearch} className="search-bar" style={{ marginBottom: '20px', display: 'flex', gap: '10px' }}>
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Search forums by name or store..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        style={{ flex: 1 }}
+                    />
+                    <button type="submit" className="btn-primary">Search</button>
+                </form>
+
                 {loading ? <div className="loading-spinner" style={{ height: '100px' }}>Loading...</div> : (
                     error ? (
                         <p style={{ color: 'var(--discussion-error, #dc3545)' }}>{error}</p>

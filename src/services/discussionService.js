@@ -65,21 +65,6 @@ export const discussionService = {
             headers: getHeaders(),
             body: JSON.stringify({ commentId, type })
         });
-        
-        if (response.status === 409) {
-            // The user already reacted. We "uncheck" their reaction by deleting it.
-            const delResp = await fetch(`${BASE_URL}/api/DiscussionBoard/comments/${commentId}/react`, {
-                method: "DELETE",
-                headers: getHeaders()
-            });
-            if (!delResp.ok) {
-                const text = await delResp.text();
-                console.error("Delete reaction failed with:", delResp.status, text);
-                throw new Error(`Failed to remove reaction: ${delResp.status} ${text}`);
-            }
-            return delResp.text();
-        }
-
         if (!response.ok) throw new Error("Failed to react to comment");
         return response.text();
     },
@@ -149,8 +134,10 @@ export const discussionService = {
         return response.text();
     },
 
-    getAllForums: async (page = 1, pageSize = 20) => {
-        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums?page=${page}&pageSize=${pageSize}`, {
+    getAllForums: async (page = 1, pageSize = 20, search = "") => {
+        let url = `${BASE_URL}/api/DiscussionBoard/forums?page=${page}&pageSize=${pageSize}`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+        const response = await fetch(url, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch forums");
@@ -194,8 +181,10 @@ export const discussionService = {
         return response.json();
     },
 
-    getForumPosts: async (forumId, page = 1, pageSize = 20) => {
-        const response = await fetch(`${BASE_URL}/api/DiscussionBoard/forums/${forumId}/posts?page=${page}&pageSize=${pageSize}`, {
+    getForumPosts: async (forumId, page = 1, pageSize = 20, search = "") => {
+        let url = `${BASE_URL}/api/DiscussionBoard/store-forums/${forumId}/posts?page=${page}&pageSize=${pageSize}`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+        const response = await fetch(url, {
             headers: getHeaders()
         });
         if (!response.ok) throw new Error("Failed to fetch forum posts");

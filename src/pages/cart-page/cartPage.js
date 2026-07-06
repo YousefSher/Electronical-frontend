@@ -92,26 +92,35 @@ export default function CartPage() {
     async function updateQuantity(id, diff) {
         try {
             const item = items.find(i => i.productDto.id === id);
+            const newQuantity = item.quantity + diff;
+            if (newQuantity <= 0) {
+                await updateItemQuantity(id, 0);
+                setItems(prev => prev.filter(item => item.productDto.id !== id));
+                setAlertData({
+                    message: "Item removed from cart",
+                    statusCode: 200,
+                    id: Date.now()
+                });
+            } else {
+                await updateItemQuantity(id, newQuantity);
+                setItems(prev =>
+                    prev.map(item =>
+                        item.productDto.id === id
+                            ? {
+                                ...item,
+                                quantity: newQuantity,
+                                subTotal: item.unitPrice * newQuantity
+                            }
+                            : item
+                    )
+                );
 
-            await updateItemQuantity(id, item.quantity + diff);
-
-            setItems(prev =>
-                prev.map(item =>
-                    item.productDto.id === id
-                        ? {
-                            ...item,
-                            quantity: Math.max(1, item.quantity + diff),
-                            subTotal: item.unitPrice * Math.max(1, item.quantity + diff)
-                        }
-                        : item
-                )
-            );
-
-            setAlertData({
-                message: "Item quantity updated",
-                statusCode: 200,
-                id: Date.now()
-            });
+                setAlertData({
+                    message: "Item quantity updated",
+                    statusCode: 200,
+                    id: Date.now()
+                });
+            }
         } catch (error) {
             setAlertData({
                 message: error.message || "Error updating item quantity",
