@@ -71,8 +71,7 @@ export default function RoutesManager() {
             <Route path="/profile" element={
                 <ProtectedRoute roles={allRoles}><ProfilePage /></ProtectedRoute>} />
 
-            <Route path="/product-details/:productId" element={
-                <ProtectedRoute roles={allRoles}><ProductDetails /></ProtectedRoute>} />
+            <Route path="/product-details/:productId" element={<ProductDetails />} />
             <Route path="/visual-finder" element={
                 <ProtectedRoute roles={allRoles}><ImageSearch /></ProtectedRoute>} />
             <Route path="/cart" element={
@@ -104,11 +103,7 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
             <Route path="/inbox" element={
                 <ProtectedRoute roles={allRoles}><MessagingPage /></ProtectedRoute>} />
-            <Route path="/store-page/:id" element={
-                <ProtectedRoute roles={allRoles}>
-                    <StorePage />
-                </ProtectedRoute>}
-            />
+            <Route path="/store-page/:id" element={<StorePage />} />
 
             <Route path="/admin-panel" element={
                 <ProtectedRoute roles={[Roles.Admin, Roles.SuperAdmin]}>

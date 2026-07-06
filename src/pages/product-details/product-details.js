@@ -9,6 +9,7 @@ import Pagination from "../../common/Pagination/Pagination.js";
 import NavBar from "../../common/Navbar/Navbar.js";
 import { addToCartApi } from "./API/productPageApi.js";
 import ReviewSection from "./components/reviewSection.js";
+import { handleResult } from "../../setup/fetch.js";
 
 export default function ProductDetails() {
     const { user, loading: authLoading, logout } = useAuth();
@@ -26,8 +27,6 @@ export default function ProductDetails() {
     const [qnasTotalPages, setQnasTotalPages] = useState(1);
 
     useEffect(() => {
-        if (authLoading) return;
-        if (!user) { navigate("/login"); return; }
         async function fetchDetails() {
             try {
                 const [questionsData, productData] = await Promise.all([
@@ -44,7 +43,7 @@ export default function ProductDetails() {
             }
         }
         fetchDetails();
-    }, [productId, authLoading, user, navigate]);
+    }, [productId]);
 
     useEffect(() => {
         if (qnasPage === 1) return;
@@ -55,40 +54,6 @@ export default function ProductDetails() {
             })
             .catch(err => setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to load questions." }));
     }, [qnasPage]);
-
-    async function handleQuestionSubmit() {
-        if (!question.trim()) return;
-        try {
-            await postQuestion(productId, user.userId, question);
-            const updated = await getProductQuestions(productId);
-            setQnas(updated.items ?? []);
-            setQuestion("");
-        } catch (err) {
-            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post question." });
-        }
-    }
-
-    async function handleAnswerSubmit(questionId) {
-        const answerText = answers[questionId];
-        if (!answerText?.trim()) return;
-        try {
-            await postAnswer(questionId, user.userId, answerText);
-            const updated = await getProductQuestions(productId);
-            setQnas(updated.items ?? []);
-            setAnswers(prev => ({ ...prev, [questionId]: "" }));
-        } catch (err) {
-            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post answer." });
-        }
-    }
-
-    async function handleCart() {
-        try {
-            await addToCartApi(productId, quantity);
-            setAlert({ statusCode: 200, message: "Item added to cart" });
-        } catch (err) {
-            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to add to cart." });
-        }
-    }
 
     if (loading) return <div className="details-loading">Loading...</div>;
     if (!product) return <div className="details-loading">Product not found.</div>;
@@ -109,7 +74,57 @@ export default function ProductDetails() {
         attributes = [],
     } = product;
 
-    const storeMode = user.roles?.includes("StoreOwner") && user?.storeId === storeId;
+    const storeMode = user?.roles?.includes("StoreOwner") && user?.storeId === storeId;
+
+    async function handleQuestionSubmit() {
+        if (!user) {
+            setAlert({ statusCode: 401, message: "Please log in to post a question." });
+            return;
+        }
+        if (!question.trim()) return;
+        try {
+            await postQuestion(productId, user.userId, question);
+            const updated = await getProductQuestions(productId);
+            setQnas(updated.items ?? []);
+            setQuestion("");
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post question." });
+        }
+    }
+
+    async function handleAnswerSubmit(questionId) {
+        if (!user) {
+            setAlert({ statusCode: 401, message: "Please log in to post an answer." });
+            return;
+        }
+        const answerText = answers[questionId];
+        if (!answerText?.trim()) return;
+        try {
+            await postAnswer(questionId, user.userId, answerText);
+            const updated = await getProductQuestions(productId);
+            setQnas(updated.items ?? []);
+            setAnswers(prev => ({ ...prev, [questionId]: "" }));
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to post answer." });
+        }
+    }
+
+    async function handleCart() {
+        if (!user) {
+            setAlert({ statusCode: 401, message: "Please log in to add to cart." });
+            return;
+        }
+        if (quantity > stock) {
+            setAlert({ statusCode: 400, message: `Cannot add ${quantity} items. Only ${stock} in stock.` });
+            return;
+        }
+        try {
+            await handleResult(await addToCartApi(productId, quantity), "Failed to add to cart");
+            setAlert({ statusCode: 200, message: "Item added to cart" });
+        } catch (err) {
+            setAlert({ statusCode: err?.status || 500, message: err?.message || "Failed to add to cart." });
+        }
+    }
 
     function renderStars(rating) {
         return "⭐".repeat(Math.round(rating ?? 0));
@@ -171,7 +186,16 @@ export default function ProductDetails() {
                                     min="1"
                                     max={stock}
                                     value={quantity}
-                                    onChange={(e) => setQuantity(Number(e.target.value))}
+                                    onChange={(e) => {
+                                    const value = Number(e.target.value);
+                                    if (value > stock) {
+                                        setQuantity(stock);
+                                    } else if (value < 1) {
+                                        setQuantity(1);
+                                    } else {
+                                        setQuantity(value);
+                                    }
+                                }}
                                 />
                                 <button className="add-cart-btn" onClick={handleCart}>Add to cart</button>
                             </div>
