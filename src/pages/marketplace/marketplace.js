@@ -33,7 +33,7 @@ export default function Marketplace() {
         async function fetchListings() {
             setLoading(true);
             try {
-                const data = await SearchListings({ searchTerm: searchQuery, page: currentPage, pageSize: 9, sortBy });
+                const data = await SearchListings({ searchTerm: searchQuery, page: currentPage, pageSize: 20, sortBy });
                 if (isMounted && !controller.signal.aborted) {
                     let listingsArray = Array.isArray(data) ? data : (data?.items || data?.$values || data?.listings || []);
                     const uniqueListings = listingsArray.filter((listing, index, self) =>

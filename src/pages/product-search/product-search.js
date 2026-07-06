@@ -50,7 +50,7 @@ export default function ProductSearch() {
                 const res = await searchProducts({
                     searchTerm: searchText ?? "",
                     page: currentPage,
-                    pageSize: 10,
+                    pageSize: 20,
                     categories: filters.categories ?? [],
                     subCategories: filters.subCategories?.length > 0 ? filters.subCategories : [],
                     storeName: filters.storeName ?? "",
