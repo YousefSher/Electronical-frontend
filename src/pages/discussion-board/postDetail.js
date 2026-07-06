@@ -234,13 +234,13 @@ export default function PostDetail() {
                       className={`btn-react ${comment.userReaction === 1 ? 'active' : ''}`}
                       onClick={() => handleReact(comment.id, 1)}
                     >
-                      👍 {comment.likes}
+                      👍 {comment.likeCount}
                     </button>
                     <button
-                      className={`btn-react ${comment.userReaction === 2 ? 'active' : ''}`}
+                      className={`btn-react ${comment.userReaction === 2 ? 'active-dislike' : ''}`}
                       onClick={() => handleReact(comment.id, 2)}
                     >
-                      👎 {comment.dislikes}
+                      👎 {comment.dislikeCount}
                     </button>
 
                     {user && user.username !== comment.authorUsername && (
@@ -275,9 +275,8 @@ export default function PostDetail() {
                 <label className="form-label">Reason</label>
                 <select className="form-control" value={reportReason} onChange={(e) => setReportReason(e.target.value)}>
                   <option value="OffensiveContent">Offensive Content</option>
-                  <option value="Spam">Spam</option>
-                  <option value="Harassment">Harassment</option>
-                  <option value="Other">Other</option>
+                  <option value="OffTopic">Off Topic</option>
+                  <option value="InappropriateContent">Inappropriate Content</option>
                 </select>
               </div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '20px' }}>
