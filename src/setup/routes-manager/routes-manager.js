@@ -61,18 +61,16 @@ export default function RoutesManager() {
                 <ProtectedRoute roles={allRoles}><MarketplaceDashboard /></ProtectedRoute>} />
             <Route path="/refurbishment-market/orders/:orderId" element={
                 <ProtectedRoute roles={allRoles}><MarketplaceOrderDetail /></ProtectedRoute>} />
-            <Route path="/" element={
-                <ProtectedRoute roles={allRoles}><Home /></ProtectedRoute>} />
-            <Route path="/home" element={
-                <ProtectedRoute roles={allRoles}><Home /></ProtectedRoute>} />
+                
+            <Route path="/" element={<Home />}/>
+            <Route path="/home" element={<Home />}/>
+
+            <Route path="/products" element={<MarketplacePage />}/>
+            <Route path="/products/:searchText" element={<MarketplacePage />}/>
 
             <Route path="/profile" element={
                 <ProtectedRoute roles={allRoles}><ProfilePage /></ProtectedRoute>} />
 
-            <Route path="/products" element={
-                <ProtectedRoute roles={allRoles}><MarketplacePage /></ProtectedRoute>} />
-            <Route path="/products/:searchText" element={
-                <ProtectedRoute roles={allRoles}><MarketplacePage /></ProtectedRoute>} />
             <Route path="/product-details/:productId" element={
                 <ProtectedRoute roles={allRoles}><ProductDetails /></ProtectedRoute>} />
             <Route path="/visual-finder" element={
